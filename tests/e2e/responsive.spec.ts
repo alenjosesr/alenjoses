@@ -33,3 +33,16 @@ test.describe('360px phone', () => {
     await expect(game).toHaveAttribute('data-phase', /running|over/);
   });
 });
+
+for (const width of [800, 1024, 1440]) {
+  test(`nav stays on one row at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const hi = page.getByRole('link', { name: 'say hi' });
+    await expect(hi).toHaveAttribute('href', 'mailto:alenjosesr@gmail.com');
+    const items = page.locator('.bar a.host, .bar nav a, .bar .say-hi, .bar [data-cmdk-open], .bar [data-theme-toggle]');
+    const centers = await items.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.top + r.height / 2); }));
+    expect(centers.length).toBe(8);
+    expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(4);
+  });
+}

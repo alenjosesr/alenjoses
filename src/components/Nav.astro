@@ -1,5 +1,6 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
+import { resume } from '../data/resume';
 const path = Astro.url.pathname;
 const links = [
   { href: '/work/', label: 'work' },
@@ -20,6 +21,7 @@ const isCurrent = (href: string) => path.startsWith(href);
         ))}
       </ul>
     </nav>
+    <a class="say-hi" href={`mailto:${resume.email}`}>say hi</a>
     <button class="cmdk-btn" type="button" data-cmdk-open><span class="keys">⌘K</span><span class="visually-hidden"> jump menu</span></button>
     <ThemeToggle />
   </div>
@@ -37,8 +39,11 @@ const isCurrent = (href: string) => path.startsWith(href);
   nav a:hover { color: var(--ink); }
   nav a[aria-current='page'] { color: var(--accent-ink); }
   nav a[aria-current='page']::before { content: '> '; }
+  .say-hi { color: var(--on-accent); background: var(--accent); text-decoration: none; height: 2rem; display: inline-flex; align-items: center; padding: 0 var(--space-3); white-space: nowrap; font-weight: 500; }
+  .say-hi:hover { background: var(--ink); }
   .cmdk-btn { font: inherit; color: var(--muted); background: none; border: 1px solid var(--rule); height: 2rem; padding: 0 var(--space-2); cursor: pointer; white-space: nowrap; }
   .cmdk-btn:hover { color: var(--accent-ink); border-color: var(--accent-ink); }
+  @media (max-width: 960px) { .status { visibility: hidden; width: 0; overflow: hidden; } }
   @media (max-width: 720px) {
     .status { display: none; }
     .host { margin-right: auto; }
