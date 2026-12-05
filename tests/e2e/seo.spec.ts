@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-export const SEO_ROUTES = ['/', '/work/', '/work/art-triage-agent/', '/blog/', '/resume/', '/play/', '/play/spot-the-injection/'];
+export const SEO_ROUTES = ['/', '/work/', '/work/art-triage-agent/', '/blog/', '/resume/', '/play/', '/play/spot-the-injection/', '/play/lost-page/'];
 
 for (const route of SEO_ROUTES) {
   test(`SEO basics on ${route}`, async ({ page }) => {
