@@ -35,7 +35,7 @@ export function initMotion(): () => void {
     return teardown;
   }
 
-  const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+  const lenis = new Lenis({ lerp: 0.1, smoothWheel: true, allowNestedScroll: true });
   live++;
   mark();
   let raf = requestAnimationFrame(function loop(t) {

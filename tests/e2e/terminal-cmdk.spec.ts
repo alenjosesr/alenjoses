@@ -65,3 +65,16 @@ test('jump menu still works after client-side navigation', async ({ page }) => {
   await page.keyboard.press('ArrowDown');
   await expect(dialog.getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'true');
 });
+
+test('mouse wheel scrolls the terminal output, not the page', async ({ page }) => {
+  await page.goto('/');
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.lenisInstances)).toBe('1');
+  const input = page.getByRole('textbox', { name: 'Type a command' });
+  for (let i = 0; i < 3; i++) { await input.fill('help'); await input.press('Enter'); }
+  const out = page.locator('[data-term-out]');
+  const before = await out.evaluate((el) => el.scrollTop);
+  expect(before).toBeGreaterThan(0);
+  await out.hover();
+  await page.mouse.wheel(0, -400);
+  await expect.poll(() => out.evaluate((el) => el.scrollTop)).toBeLessThan(before);
+});
