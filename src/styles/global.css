@@ -75,3 +75,9 @@ html.js:not(.reduced) .reveal:not(.is-visible) { opacity: 0; transform: translat
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+@media print {
+  :root, [data-theme] { color-scheme: light; }
+  html, body { background: #fff !important; background-image: none !important; color: #111 !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

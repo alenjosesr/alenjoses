@@ -95,21 +95,28 @@ const period = (start: string, end: string | null) => `${month(start)} – ${end
   @media (max-width: 640px) { .skills { grid-template-columns: 1fr; } .skills dd { margin-bottom: var(--space-3); } }
 
   @media print {
-    @page { size: A4; margin: 14mm; }
-    :global(html), :global(body) { background: #fff !important; color: #111 !important; }
+    @page { size: A4; margin: 12mm 13mm; }
     :global(.bar), :global(.footer), :global(.skip-link), .screen-only { display: none !important; }
-    .cv { width: 100%; max-width: none; padding: 0; font-size: 9.5pt; }
+    .cv { width: 100%; max-width: none; padding: 0; font-size: 8.6pt; line-height: 1.35; }
     .cv * { color: #111 !important; }
     .cv a { text-decoration: none; }
-    h1 { font-size: 22pt; }
-    h2 { font-size: 11pt; border-bottom: 1px solid #999; padding-bottom: 2pt; margin-bottom: 6pt; }
+    .cv-head { padding-bottom: 6pt; border-bottom: 1.5pt solid #111; }
+    .cv-head h1 { font-size: 20pt; margin: 0 0 2pt; }
+    .headline { font-size: 9pt; margin: 0 0 2pt; }
+    .contact, .where, .when, .skills dt { font-size: 8pt; }
+    .contact { gap: 0 12pt; margin: 0; }
+    .muted { color: #444 !important; }
+    section { padding-top: 7pt; }
+    h2 { font-size: 10.5pt; border-bottom: 0.75pt solid #999; padding-bottom: 1.5pt; margin-bottom: 4pt; }
     h2::before { content: none; }
-    h3 { font-size: 10pt; }
-    section { padding-top: 10pt; }
-    .body { font-size: 9pt; line-height: 1.4; }
-    .role { padding-bottom: 6pt; break-inside: avoid; }
-    .role + .role { padding-top: 6pt; border-top: 0; }
-    .skills { grid-template-columns: 13rem 1fr; gap: 2pt 10pt; }
-    .skills dd { font-size: 9pt; }
+    h3 { font-size: 9.2pt; }
+    .body { font-size: 8.6pt; line-height: 1.35; }
+    .role { padding-bottom: 4pt; }
+    .role + .role { padding-top: 4pt; border-top: 0; }
+    .where { margin: 0 0 2pt; }
+    ul.body li + li { margin-top: 1.5pt; }
+    .skills { grid-template-columns: 11.5rem 1fr; gap: 1.5pt 8pt; }
+    .skills dd { font-size: 8.4pt; }
+    .role-head .body { margin: 0; }
   }
 </style>
