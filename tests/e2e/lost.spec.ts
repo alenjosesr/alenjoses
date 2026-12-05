@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { hydrated } from './hydrated';
 
 test('unknown URLs get a 404 with links and the game', async ({ page }) => {
   const res = await page.goto('/this-does-not-exist');
+  await hydrated(page);
   expect(res?.status()).toBe(404);
   await expect(page.getByRole('link', { name: 'Go to the homepage' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'read the writing' })).toBeVisible();
@@ -10,6 +12,7 @@ test('unknown URLs get a 404 with links and the game', async ({ page }) => {
 
 test('the game draws and runs after Start', async ({ page }) => {
   await page.goto('/play/lost-page/');
+  await hydrated(page);
   const game = page.locator('[data-game="lost"]');
   await game.getByRole('button', { name: 'Start' }).click();
   await expect(game).toHaveAttribute('data-phase', /running|over/);
@@ -26,6 +29,7 @@ test('the game draws and runs after Start', async ({ page }) => {
 test('Space does not scroll the page while the game has focus', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 500 });
   await page.goto('/play/lost-page/');
+  await hydrated(page);
   const game = page.locator('[data-game="lost"]');
   await game.getByRole('button', { name: 'Start' }).click();
   const before = await page.evaluate(() => scrollY);
@@ -37,6 +41,7 @@ test('Space does not scroll the page while the game has focus', async ({ page })
 
 test('the game ends and offers a retry when left alone', async ({ page }) => {
   await page.goto('/play/lost-page/');
+  await hydrated(page);
   const game = page.locator('[data-game="lost"]');
   await game.getByRole('button', { name: 'Start' }).click();
   await expect(game).toHaveAttribute('data-phase', 'over', { timeout: 5000 });

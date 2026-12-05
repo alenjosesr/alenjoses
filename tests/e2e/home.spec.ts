@@ -54,7 +54,7 @@ test('navigation keeps motion and islands working', async ({ page }) => {
   await expect(page).toHaveURL(/\/blog\/$/);
   await page.getByRole('link', { name: 'work', exact: true }).first().click();
   await expect(page).toHaveURL(/\/work\/$/);
-  await page.getByRole('link', { name: 'Alen Joses R, home' }).click();
+  await page.locator('a.host').click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('h1')).toContainText('Agentic AI');
   await expect(page.locator('html')).toHaveAttribute('data-lenis-instances', '1');

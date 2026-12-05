@@ -8,7 +8,7 @@
   --ink: #f2f5ec;          /* headlines */
   --text: #d7dccf;         /* body */
   --muted: #8f9b90;
-  --faint: #556157;        /* decoration and timestamps only */
+  --faint: #7a867c;        /* quiet labels; AA on all surfaces */
   --accent: #b6ff4a;       /* phosphor */
   --accent-ink: #b6ff4a;   /* accent used as small text */
   --on-accent: #0a0c0b;
@@ -51,7 +51,7 @@
   --ink: #0f1210;
   --text: #1d231f;
   --muted: #4c564e;
-  --faint: #8a938b;
+  --faint: #5f6a62;
   --accent: #2f6b00;
   --accent-ink: #2f6b00;
   --on-accent: #ffffff;

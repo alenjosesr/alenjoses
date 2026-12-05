@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { hydrated } from './hydrated';
 
 test('a full round is playable with the keyboard only', async ({ page }) => {
   await page.goto('/play/spot-the-injection/');
+  await hydrated(page);
   const game = page.locator('[data-game="spot"]');
   await expect(game.getByRole('button', { name: 'Start round' })).toBeVisible();
   await game.getByRole('button', { name: 'Start round' }).press('Enter');
@@ -18,6 +20,7 @@ test('a full round is playable with the keyboard only', async ({ page }) => {
 
 test('reveal highlights the injected span', async ({ page }) => {
   await page.goto('/play/spot-the-injection/');
+  await hydrated(page);
   const game = page.locator('[data-game="spot"]');
   await game.getByRole('button', { name: 'Start round' }).click();
   for (let i = 0; i < 10; i++) {

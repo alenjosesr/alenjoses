@@ -11,7 +11,7 @@ const isCurrent = (href: string) => path.startsWith(href);
 ---
 <header class="bar">
   <div class="wrap inner">
-    <a class="host" href="/" aria-label="Alen Joses R, home">alen@alenjoses.com<span class="faint">:~</span></a>
+    <a class="host" href="/">alen@alenjoses.com<span class="faint">:~</span><span class="visually-hidden"> home</span></a>
     <span class="status" aria-hidden="true">agents <span class="dot"></span> online</span>
     <nav aria-label="Primary">
       <ul>
@@ -20,7 +20,7 @@ const isCurrent = (href: string) => path.startsWith(href);
         ))}
       </ul>
     </nav>
-    <button class="cmdk-btn" type="button" data-cmdk-open aria-label="Open the jump menu"><span class="keys">⌘K</span></button>
+    <button class="cmdk-btn" type="button" data-cmdk-open><span class="keys">⌘K</span><span class="visually-hidden"> jump menu</span></button>
     <ThemeToggle />
   </div>
 </header>
