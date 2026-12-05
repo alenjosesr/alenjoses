@@ -20,7 +20,7 @@ const isCurrent = (href: string) => path.startsWith(href);
         ))}
       </ul>
     </nav>
-    <slot />
+    <button class="cmdk-btn" type="button" data-cmdk-open aria-label="Open the jump menu"><span class="keys">⌘K</span></button>
     <ThemeToggle />
   </div>
 </header>
@@ -37,6 +37,8 @@ const isCurrent = (href: string) => path.startsWith(href);
   nav a:hover { color: var(--ink); }
   nav a[aria-current='page'] { color: var(--accent-ink); }
   nav a[aria-current='page']::before { content: '> '; }
+  .cmdk-btn { font: inherit; color: var(--muted); background: none; border: 1px solid var(--rule); height: 2rem; padding: 0 var(--space-2); cursor: pointer; white-space: nowrap; }
+  .cmdk-btn:hover { color: var(--accent-ink); border-color: var(--accent-ink); }
   @media (max-width: 720px) {
     .status { display: none; }
     .host { margin-right: auto; }

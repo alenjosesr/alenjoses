@@ -7,6 +7,7 @@ import PostList from '../components/PostList.astro';
 import WorkCard from '../components/WorkCard.astro';
 import Timeline from '../components/Timeline.astro';
 import PlayCard from '../components/PlayCard.astro';
+import Terminal from '../components/Terminal.astro';
 import { getPublishedPosts } from '../lib/blog';
 import { resume } from '../data/resume';
 
@@ -32,11 +33,7 @@ const headline = 'Agentic AI, shipped to production.'.split(' ');
       <p class="accent tag">// senior ai engineer · ibm</p>
       <h1 data-split>{headline.map((w, i) => <span class="w" style={`--i:${i}`}>{w} </span>)}</h1>
       <p class="lede">I build agent platforms, MCP registries, evaluation harnesses and guardrails, and I care about the part after the demo: making agents reliable in production. Previously at Red Hat AI Factory and Comcast.</p>
-      <div class="whoami panel" data-terminal-slot>
-        <p><span class="accent">$</span> whoami</p>
-        <p class="muted">{resume.name}. Senior AI engineer in Bengaluru. Agents, MCP, evals, guardrails.</p>
-        <p class="links"><a href="/work/">./work</a> <a href="/blog/">./writing</a> <a href="/play/">./play</a> <a href="/resume/">./resume</a></p>
-      </div>
+      <Terminal />
     </div>
     <AgentTrace />
   </section>
@@ -95,10 +92,6 @@ const headline = 'Agentic AI, shipped to production.'.split(' ');
   :global(html.js:not(.reduced)) .w { animation: rise 0.8s var(--ease-out) both; animation-delay: calc(var(--i) * 80ms); }
   @keyframes rise { from { opacity: 0; transform: translateY(0.4em); } to { opacity: 1; transform: none; } }
   .lede { max-width: 54ch; color: var(--muted); margin-bottom: var(--space-5); }
-  .whoami { padding: var(--space-4) var(--space-5); font-size: var(--step--1); max-width: 560px; }
-  .whoami p { margin: 0 0 var(--space-2); }
-  .links { display: flex; gap: var(--space-4); flex-wrap: wrap; margin: 0 !important; }
-  .links a { color: var(--accent-ink); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--space-4); }
   .split { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-7); }
   .oss { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
