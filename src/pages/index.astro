@@ -1,6 +1,104 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import AgentTrace from '../components/AgentTrace.astro';
+import NumberStrip from '../components/NumberStrip.astro';
+import PostList from '../components/PostList.astro';
+import WorkCard from '../components/WorkCard.astro';
+import Timeline from '../components/Timeline.astro';
+import PlayCard from '../components/PlayCard.astro';
+import { getPublishedPosts } from '../lib/blog';
+import { resume } from '../data/resume';
+
+const posts = (await getPublishedPosts()).slice(0, 3);
+const featured = (await getCollection('work', ({ data }) => data.featured)).sort((a, b) => a.data.order - b.data.order);
+const headline = 'Agentic AI, shipped to production.'.split(' ');
 ---
-<BaseLayout title="Alen Joses R · Senior AI Engineer" description="Alen Joses R builds production agentic AI: agent platforms, MCP tooling, evals and guardrails.">
-  <section class="wrap section"><p class="accent">// senior ai engineer · ibm</p><h1>Agentic AI, shipped to production.</h1></section>
+<BaseLayout title="Alen Joses R · Senior AI Engineer" description="Alen Joses R builds production agentic AI: agent platforms, MCP registries, evaluation harnesses and guardrails. Senior AI engineer at IBM, previously Red Hat and Comcast.">
+  <section class="wrap hero">
+    <div class="intro">
+      <p class="accent tag">// senior ai engineer · ibm</p>
+      <h1 data-split>{headline.map((w, i) => <span class="w" style={`--i:${i}`}>{w} </span>)}</h1>
+      <p class="lede">I build agent platforms, MCP registries, evaluation harnesses and guardrails, and I care about the part after the demo: making agents reliable in production. Previously at Red Hat AI Factory and Comcast.</p>
+      <div class="whoami panel" data-terminal-slot>
+        <p><span class="accent">$</span> whoami</p>
+        <p class="muted">{resume.name}. Senior AI engineer in Bengaluru. Agents, MCP, evals, guardrails.</p>
+        <p class="links"><a href="/work/">./work</a> <a href="/blog/">./writing</a> <a href="/play/">./play</a> <a href="/resume/">./resume</a></p>
+      </div>
+    </div>
+    <AgentTrace />
+  </section>
+
+  <div class="wrap"><NumberStrip /></div>
+
+  <section class="wrap section">
+    <div class="section-head"><h2>Latest writing</h2><a href="/blog/">cd ./writing</a></div>
+    <PostList posts={posts} />
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head"><h2>Selected work</h2><a href="/work/">ls ./work</a></div>
+    <div class="grid">{featured.map((e, i) => <WorkCard entry={e} index={i} />)}</div>
+  </section>
+
+  <section class="wrap section split">
+    <div>
+      <div class="section-head"><h2>Experience</h2><a href="/resume/">cat resume</a></div>
+      <Timeline />
+    </div>
+    <div>
+      <div class="section-head"><h2>Open source</h2><a href={resume.github}>github</a></div>
+      <ul class="oss">
+        <li><a href="https://github.com/run-llama/llama_index/pull/18012"><strong>LlamaIndex #18012</strong></a><span class="muted">Configurable auth headers for secured Ollama integration.</span></li>
+        <li><strong>Red Hat AI tooling</strong><span class="muted">Anthropic proxy support for corporate model endpoints.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head"><h2>Play</h2><a href="/play/">ls ./play</a></div>
+    <PlayCard />
+  </section>
+
+  <section class="wrap section" id="contact">
+    <div class="contact panel">
+      <div>
+        <p class="accent">$ ./contact --open</p>
+        <h2>Building agents that need to work in production? Let's talk.</h2>
+      </div>
+      <div class="actions">
+        <a class="btn" href={`mailto:${resume.email}`}>Email {resume.email}</a>
+        <a class="btn btn-quiet" href={resume.linkedin}>LinkedIn</a>
+        <a class="btn btn-quiet" href="/Alen_Joses_R_resume.pdf" download>Resume PDF</a>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
+
+<style>
+  .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: var(--space-6); align-items: start; padding-block: var(--space-8) var(--space-6); }
+  .tag { margin-bottom: var(--space-3); }
+  h1 { font-size: var(--step-4); max-width: 12ch; margin-bottom: var(--space-5); }
+  .w { display: inline-block; white-space: pre; }
+  :global(html.js:not(.reduced)) .w { animation: rise 0.8s var(--ease-out) both; animation-delay: calc(var(--i) * 80ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(0.4em); } to { opacity: 1; transform: none; } }
+  .lede { max-width: 54ch; color: var(--muted); margin-bottom: var(--space-5); }
+  .whoami { padding: var(--space-4) var(--space-5); font-size: var(--step--1); max-width: 560px; }
+  .whoami p { margin: 0 0 var(--space-2); }
+  .links { display: flex; gap: var(--space-4); flex-wrap: wrap; margin: 0 !important; }
+  .links a { color: var(--accent-ink); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--space-4); }
+  .split { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-7); }
+  .oss { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+  .oss li { display: grid; gap: var(--space-1); padding-bottom: var(--space-4); border-bottom: 1px dashed var(--rule); }
+  .oss strong { color: var(--ink); font-weight: 500; }
+  .oss a { text-decoration: none; }
+  .oss a:hover strong { color: var(--accent-ink); }
+  .oss .muted { font-size: var(--step--1); }
+  .contact { display: grid; gap: var(--space-5); padding: var(--space-6); }
+  .contact h2 { font-size: var(--step-3); max-width: 20ch; margin-top: var(--space-2); }
+  .actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+  @media (max-width: 900px) {
+    .hero, .split { grid-template-columns: 1fr; }
+  }
+</style>

@@ -21,7 +21,7 @@ test('rss feed is valid with no items', async ({ request }) => {
   expect(xml).not.toContain('<item>');
 });
 
-test.fixme('home shows writing fallback when no posts', async ({ page }) => {
+test('home shows writing fallback when no posts', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('main')).toContainText(EMPTY);
 });

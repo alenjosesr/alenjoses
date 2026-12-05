@@ -16,8 +16,9 @@ export interface Props {
   ogImage?: string;
   type?: 'website' | 'article';
   publishedTime?: Date;
+  motion?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, motion = true } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -49,12 +50,18 @@ const { title, description } = Astro.props;
     <ClientRouter />
     <slot name="head" />
   </head>
-  <body>
+  <body data-motion={motion ? 'on' : 'off'}>
     <a class="skip-link" href="#main">Skip to content</a>
     <Nav />
     <main id="main">
       <slot />
     </main>
     <Footer />
+    <script>
+      import { initMotion } from '../scripts/motion';
+      let stop: (() => void) | undefined;
+      document.addEventListener('astro:page-load', () => { stop = initMotion(); });
+      document.addEventListener('astro:before-swap', () => stop?.());
+    </script>
   </body>
 </html>
