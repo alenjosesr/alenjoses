@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { entry: CollectionEntry<'work'>; index: number }
+const { entry, index } = Astro.props;
+const { title, summary, company, period, metrics } = entry.data;
+---
+<a class="card reveal" href={`/work/${entry.id}/`} data-work-card>
+  <span class="idx faint">case_{String(index + 1).padStart(2, '0')}</span>
+  <h3>{title}</h3>
+  <p class="summary">{summary}</p>
+  <p class="meta"><span class="accent">{metrics[0]?.value}</span> <span class="muted">{metrics[0]?.label}</span></p>
+  <p class="meta faint">{company}, {period}</p>
+</a>
+
+<style>
+  .card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); background: var(--surface); border: 1px solid var(--rule); text-decoration: none; color: var(--text); transition: border-color 0.2s; }
+  .card:hover { border-color: var(--accent-ink); color: var(--text); }
+  .card:hover h3 { color: var(--accent-ink); }
+  .idx { font-size: var(--step--1); }
+  h3 { font-size: var(--step-1); letter-spacing: -0.015em; }
+  .summary { font-family: var(--font-body); font-size: 0.95rem; line-height: 1.6; margin: 0; flex: 1; }
+  .meta { font-size: var(--step--1); margin: 0; }
+</style>

@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WorkCard from '../../components/WorkCard.astro';
+const entries = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+---
+<BaseLayout title="Work · Alen Joses R" description="Case studies: production agents, MCP platforms, evaluation harnesses and guardrails built by Alen Joses R.">
+  <section class="wrap section">
+    <p class="accent">$ ls ./work</p>
+    <h1>Systems I've shipped.</h1>
+    <p class="lede muted">Agents and the platforms underneath them, at Comcast, Red Hat and IBM. Each case study covers the problem, what I built, and what changed.</p>
+    <div class="grid">
+      {entries.map((e, i) => <WorkCard entry={e} index={i} />)}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  h1 { margin-block: var(--space-2) var(--space-4); }
+  .lede { max-width: 60ch; margin-bottom: var(--space-6); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--space-4); }
+</style>

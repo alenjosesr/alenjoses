@@ -1,0 +1,40 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('work');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+interface Props { entry: CollectionEntry<'work'> }
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, summary, role, company, period, tags, metrics } = entry.data;
+---
+<BaseLayout title={`${title} · Alen Joses R`} description={summary} type="article">
+  <article class="wrap section">
+    <p class="crumb"><a href="/work/">~/work</a><span class="faint">/{entry.id}</span></p>
+    <h1>{title}</h1>
+    <p class="meta muted">{company} <span class="faint">/</span> {role} <span class="faint">/</span> {period}</p>
+    <dl class="metrics" data-metrics>
+      {metrics.map((m) => (<div><dt class="visually-hidden">{m.label}</dt><dd><b>{m.value}</b><span>{m.label}</span></dd></div>))}
+    </dl>
+    <div class="prose"><Content /></div>
+    <p class="tags faint">{tags.map((t) => `#${t.replace(/\s+/g, '-')}`).join('  ')}</p>
+  </article>
+</BaseLayout>
+
+<style>
+  .crumb { font-size: var(--step--1); }
+  .crumb a { color: var(--accent-ink); text-decoration: none; }
+  h1 { font-size: clamp(2rem, 4vw + 0.5rem, 3.25rem); max-width: 22ch; margin-block: var(--space-3); }
+  .meta { font-size: var(--step--1); }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); border: 1px solid var(--rule); margin: var(--space-6) 0; max-width: var(--measure); }
+  .metrics > div { padding: var(--space-4) var(--space-5); }
+  .metrics > div + div { border-left: 1px solid var(--rule); }
+  dd { margin: 0; display: grid; gap: var(--space-1); }
+  dd b { font: 800 var(--step-2)/1 var(--font-display); color: var(--accent-ink); letter-spacing: -0.02em; }
+  dd span { font-size: var(--step--1); color: var(--muted); }
+  .tags { margin-top: var(--space-6); font-size: var(--step--1); }
+  @media (max-width: 520px) { .metrics > div + div { border-left: 0; border-top: 1px solid var(--rule); } }
+</style>

@@ -53,11 +53,12 @@ html.js:not(.reduced) .reveal:not(.is-visible) { opacity: 0; transform: translat
 
 /* Long-form prose shared by posts and case studies */
 .prose { max-width: var(--measure); font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.75; }
+.prose > * { margin-block: 0; }
 .prose > * + * { margin-top: var(--space-4); }
-.prose h2 { font-size: var(--step-2); margin-top: var(--space-7); }
-.prose h3 { font-size: var(--step-1); margin-top: var(--space-6); font-weight: 700; letter-spacing: -0.01em; }
-.prose p { margin: 0; }
-.prose ul, .prose ol { padding-left: 1.2em; margin-bottom: 0; }
+.prose > h2 { font-size: var(--step-2); margin-top: var(--space-7); }
+.prose > h3 { font-size: var(--step-1); margin-top: var(--space-6); font-weight: 700; letter-spacing: -0.01em; }
+.prose > h2 + *, .prose > h3 + * { margin-top: var(--space-3); }
+.prose ul, .prose ol { padding-left: 1.2em; }
 .prose li + li { margin-top: var(--space-2); }
 .prose blockquote { margin-inline: 0; padding-left: var(--space-4); border-left: 2px solid var(--accent); color: var(--ink); font-size: var(--step-1); line-height: 1.45; }
 .prose code { font-family: var(--font-mono); font-size: 0.88em; background: var(--surface-2); padding: 0.1em 0.35em; border-radius: 3px; }
