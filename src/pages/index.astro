@@ -12,9 +12,21 @@ import { resume } from '../data/resume';
 
 const posts = (await getPublishedPosts()).slice(0, 3);
 const featured = (await getCollection('work', ({ data }) => data.featured)).sort((a, b) => a.data.order - b.data.order);
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: resume.name,
+  jobTitle: 'Senior Software Engineer, AI',
+  worksFor: { '@type': 'Organization', name: 'IBM' },
+  url: 'https://alenjoses.com/',
+  email: `mailto:${resume.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Bengaluru', addressCountry: 'IN' },
+  sameAs: [resume.linkedin, resume.github],
+};
 const headline = 'Agentic AI, shipped to production.'.split(' ');
 ---
 <BaseLayout title="Alen Joses R · Senior AI Engineer" description="Alen Joses R builds production agentic AI: agent platforms, MCP registries, evaluation harnesses and guardrails. Senior AI engineer at IBM, previously Red Hat and Comcast.">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
   <section class="wrap hero">
     <div class="intro">
       <p class="accent tag">// senior ai engineer · ibm</p>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alenjoses.com/sitemap-index.xml
