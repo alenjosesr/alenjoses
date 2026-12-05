@@ -1,0 +1,61 @@
+---
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  type?: 'website' | 'article';
+  publishedTime?: Date;
+}
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        function apply(doc) {
+          var root = (doc || document).documentElement;
+          var s = null;
+          try { s = localStorage.getItem('theme'); } catch (e) {}
+          var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          root.dataset.theme = s === 'light' || s === 'dark' ? s : dark ? 'dark' : 'light';
+          root.classList.add('js');
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('reduced');
+        }
+        apply();
+        if (!window.__themeBound) {
+          window.__themeBound = true;
+          document.addEventListener('astro:before-swap', function (e) { apply(e.newDocument); });
+        }
+      })();
+    </script>
+    <ClientRouter />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
