@@ -8,6 +8,7 @@ import WorkCard from '../components/WorkCard.astro';
 import Timeline from '../components/Timeline.astro';
 import PlayCard from '../components/PlayCard.astro';
 import Terminal from '../components/Terminal.astro';
+import StackGroups from '../components/StackGroups.astro';
 import { getPublishedPosts } from '../lib/blog';
 import { resume } from '../data/resume';
 
@@ -41,11 +42,6 @@ const headline = 'Agentic AI, shipped to production.'.split(' ');
   <div class="wrap"><NumberStrip /></div>
 
   <section class="wrap section">
-    <div class="section-head"><h2>Latest writing</h2><a href="/blog/">cd ./writing</a></div>
-    <PostList posts={posts} />
-  </section>
-
-  <section class="wrap section">
     <div class="section-head"><h2>Selected work</h2><a href="/work/">ls ./work</a></div>
     <div class="grid">{featured.map((e, i) => <WorkCard entry={e} index={i} />)}</div>
   </section>
@@ -62,6 +58,29 @@ const headline = 'Agentic AI, shipped to production.'.split(' ');
         <li><strong>Red Hat AI tooling</strong><span class="muted">Anthropic proxy support for corporate model endpoints.</span></li>
       </ul>
     </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head"><h2>Stack</h2><a href="/resume/">cat resume --skills</a></div>
+    <StackGroups />
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head"><h2>Earlier builds</h2><span class="faint">before agents: hardware, IoT, robotics</span></div>
+    <ol class="builds">
+      {resume.earlierBuilds.map((b) => (
+        <li class="reveal">
+          <span class="when faint">{b.period}</span>
+          <span class="what"><strong>{b.title}</strong> <span class="muted">at {b.context}</span></span>
+          {b.note && <span class="note muted">{b.note}</span>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head"><h2>Latest writing</h2><a href="/blog/">cd ./writing</a></div>
+    <PostList posts={posts} />
   </section>
 
   <section class="wrap section">
@@ -100,6 +119,12 @@ const headline = 'Agentic AI, shipped to production.'.split(' ');
   .oss a { text-decoration: none; }
   .oss a:hover strong { color: var(--accent-ink); }
   .oss .muted { font-size: var(--step--1); }
+  .builds { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .builds li { display: grid; grid-template-columns: 8rem 1fr; gap: var(--space-1) var(--space-5); padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); }
+  .builds strong { color: var(--ink); font-weight: 500; }
+  .builds .note { grid-column: 2; font-family: var(--font-body); font-size: 0.95rem; max-width: 70ch; }
+  .builds .when { font-size: var(--step--1); padding-top: 0.15em; }
+  @media (max-width: 640px) { .builds li { grid-template-columns: 1fr; } .builds .note { grid-column: 1; } }
   .contact { display: grid; gap: var(--space-5); padding: var(--space-6); }
   .contact h2 { font-size: var(--step-3); max-width: 20ch; margin-top: var(--space-2); }
   .actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }

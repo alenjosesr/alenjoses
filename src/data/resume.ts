@@ -24,6 +24,8 @@ export type Resume = {
   openSource: string[];
   education: { degree: string; school: string; period: string }[];
   languages: string[];
+  /** Pre-AI hardware and IoT projects, from LinkedIn. Newest first. */
+  earlierBuilds: { title: string; period: string; context: string; note?: string }[];
 };
 
 export const careerStart = '2021-05';
@@ -123,4 +125,12 @@ export const resume: Resume = {
     { degree: 'B.E., Electronics and Instrumentation Engineering', school: 'Saveetha Engineering College', period: 'Jan 2017 – Dec 2021' },
   ],
   languages: ['English (Proficient)', 'Tamil (Native)', 'Telugu (Beginner)'],
+  earlierBuilds: [
+    { title: 'Gesture recognition with AI/ML and IoT', period: '2022', context: 'Comcast' },
+    { title: 'Kitchen automation', period: '2022', context: 'Comcast' },
+    { title: 'Indoor GPS tracker', period: '2021', context: 'Comcast' },
+    { title: 'Versatile Land Rover', period: '2020–2021', context: 'Saveetha Engineering College', note: 'A rover inspired by NASA’s Curiosity and Perseverance, with about 20 sensors logging environmental data to the cloud, built to cross uneven ground for surveillance, disaster response and mining.' },
+    { title: 'Smart car parking system', period: '2019', context: 'Saveetha Engineering College', note: 'Fully automated vehicle parking.' },
+    { title: 'Bio-medical waste management', period: '2019', context: 'Saveetha Engineering College', note: 'Microwave-radiation treatment for bio-medical waste.' },
+  ],
 };

@@ -67,3 +67,17 @@ test('navigation keeps motion and islands working', async ({ page }) => {
   await expect(page.locator('[data-game="spot"]')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-lenis-instances', '0');
 });
+
+test('home shows grouped stack and earlier builds in recruiter order', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Stack' })).toBeVisible();
+  await expect(page.getByText('Agentic AI & Orchestration')).toBeVisible();
+  await expect(page.locator('.stack').getByText('LangGraph', { exact: true })).toBeVisible();
+  await expect(page.getByText('Versatile Land Rover')).toBeVisible();
+  const order = await page.locator('main h2').allTextContents();
+  const at = (t: string) => order.findIndex((h) => h.includes(t));
+  expect(at('Selected work')).toBeLessThan(at('Experience'));
+  expect(at('Experience')).toBeLessThan(at('Stack'));
+  expect(at('Stack')).toBeLessThan(at('Earlier builds'));
+  expect(at('Earlier builds')).toBeLessThan(at('Latest writing'));
+});

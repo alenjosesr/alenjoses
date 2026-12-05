@@ -39,6 +39,7 @@ p { margin: 0 0 var(--space-4); text-wrap: pretty; }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); border-bottom: 1px solid var(--rule); padding-bottom: var(--space-3); margin-bottom: var(--space-5); }
 .section-head h2 { font-size: var(--step-2); }
 .section-head a { font-size: var(--step--1); color: var(--muted); }
+.section-head > span { font-size: var(--step--1); }
 .panel { background: var(--surface); border: 1px solid var(--rule); }
 
 /* Buttons: ink slab primary, underlined secondary */
