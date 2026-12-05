@@ -1,0 +1,61 @@
+---
+title: 'Post template: copy me'
+description: 'A hidden example post showing every feature available to posts on this site.'
+pubDate: 2026-12-06
+tags: [meta]
+draft: true
+---
+
+This post is a **template**. It's marked `draft: true`, so it only shows up when you run `npm run dev` and is never published. Copy this file, rename it, and write.
+
+## Frontmatter
+
+Every post starts with a block like this:
+
+```yaml
+---
+title: 'Grading agents on the trajectory'   # shown as the headline
+description: 'One sentence for lists, RSS and link previews.'
+pubDate: 2026-12-20                          # YYYY-MM-DD
+updatedDate: 2027-01-05                      # optional
+tags: [evals, agents]                        # optional, lower-case
+draft: false                                 # true hides it in production
+heroImage: '/blog/my-image.png'              # optional, put the file in public/blog/
+---
+```
+
+The file name becomes the URL: `src/content/blog/trajectory-evals.md` is published at `/blog/trajectory-evals/`. Use `.md` for plain Markdown, or `.mdx` when you want the components below.
+
+## Margin notes
+
+<Note>Margin notes sit beside the paragraph on wide screens and drop inline on phones.</Note>
+
+Write `<Note>…</Note>` just before the paragraph it belongs to. Keep notes to a sentence or two. They work best for asides, sources, and "I learned this the hard way".
+
+## Callouts
+
+<Callout title="Use sparingly">One per section at most, for something the reader really shouldn't miss.</Callout>
+
+<Callout kind="warn" title="Careful">The warn variant is amber, for pitfalls.</Callout>
+
+## Code
+
+```python
+def run_loop(agent, task, max_steps=8):
+    for step in range(max_steps):
+        action = agent.plan(task)
+        result = agent.act(action)
+        if agent.done(result):
+            return result
+    raise TimeoutError("loop budget exhausted")
+```
+
+Inline code like `max_steps` works too.
+
+## Images
+
+![A diagram of an agent loop: plan, act, observe, eval, repeat](/blog/agent-loop.svg)
+
+Put images in `public/blog/` and always write alt text that describes what the image shows.
+
+> Quotes render like this, for a line worth pulling out.

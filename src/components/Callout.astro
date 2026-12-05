@@ -1,0 +1,17 @@
+---
+interface Props { kind?: 'info' | 'warn'; title?: string }
+const { kind = 'info', title } = Astro.props;
+---
+<div class:list={['callout', kind]} role="note">
+  <p class="label">{kind === 'warn' ? '[warn]' : '[info]'}{title ? ` ${title}` : ''}</p>
+  <div class="body"><slot /></div>
+</div>
+
+<style>
+  .callout { border: 1px solid var(--rule); border-left: 3px solid var(--accent); background: var(--surface); padding: var(--space-4) var(--space-5); }
+  .callout.warn { border-left-color: var(--warn); }
+  .label { font-family: var(--font-mono); font-size: var(--step--1); color: var(--accent-ink); margin: 0 0 var(--space-2); }
+  .warn .label { color: var(--warn); }
+  .body :global(p) { margin: 0; }
+  .body :global(p + p) { margin-top: var(--space-3); }
+</style>

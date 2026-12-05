@@ -1,0 +1,33 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/dates';
+import { readingTime } from '../lib/posts';
+interface Props { posts: CollectionEntry<'blog'>[]; empty?: string }
+const { posts, empty = 'No posts yet. The first write-up is on the way.' } = Astro.props;
+---
+{posts.length === 0 ? (
+  <p class="empty"><span class="accent">$</span> ls ./writing <br /><span class="muted">{empty}</span></p>
+) : (
+  <ol class="posts">
+    {posts.map((p) => (
+      <li class="reveal">
+        <a href={`/blog/${p.id}/`}>
+          <span class="meta faint"><time datetime={p.data.pubDate.toISOString()}>{formatDate(p.data.pubDate)}</time> / {readingTime(p.body ?? '')} min{p.data.draft ? ' / draft' : ''}</span>
+          <span class="title">{p.data.title}</span>
+          <span class="desc muted">{p.data.description}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+)}
+
+<style>
+  .empty { font-size: var(--step--1); border: 1px dashed var(--rule); padding: var(--space-5); margin: 0; }
+  .posts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  li { border-bottom: 1px solid var(--rule); }
+  a { display: grid; gap: var(--space-1); padding: var(--space-4) 0; text-decoration: none; color: var(--text); }
+  a:hover .title { color: var(--accent-ink); }
+  .meta { font-size: var(--step--1); }
+  .title { font: 700 var(--step-1)/1.25 var(--font-display); color: var(--ink); letter-spacing: -0.015em; }
+  .desc { font-family: var(--font-body); font-size: 0.95rem; }
+</style>

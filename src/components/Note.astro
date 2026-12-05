@@ -1,0 +1,11 @@
+---
+// Margin note for MDX posts: sits in the right margin on wide screens, inline below 1100px.
+---
+<aside class="note" role="note"><span class="slashes" aria-hidden="true">// </span><slot /></aside>
+
+<style>
+  .note { font-family: var(--font-mono); font-size: var(--step--1); line-height: 1.6; color: var(--accent-ink); border-left: 1px solid var(--accent); padding-left: var(--space-3); }
+  @media (min-width: 1100px) {
+    .note { float: right; clear: right; width: 14rem; margin: 0.3em -16.5rem var(--space-4) 0 !important; }
+  }
+</style>
