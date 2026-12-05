@@ -37,3 +37,13 @@ test('keyboard reaches skip link, nav, menu button and theme toggle with visible
   expect(seen.some((s) => s.includes('jump menu|solid'))).toBe(true);
   expect(seen.some((s) => s.startsWith('Light mode|solid'))).toBe(true);
 });
+
+test('theme-color follows the theme toggle', async ({ page }) => {
+  await page.goto('/');
+  const meta = page.locator('meta[name="theme-color"]');
+  await expect(meta).toHaveAttribute('content', '#0a0c0b');
+  await page.locator('[data-theme-toggle]').first().click();
+  await expect(meta).toHaveAttribute('content', '#f4f5f0');
+  await page.reload();
+  await expect(meta).toHaveAttribute('content', '#f4f5f0');
+});

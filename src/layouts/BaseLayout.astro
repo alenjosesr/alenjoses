@@ -32,12 +32,14 @@ const { title, description, ogImage, type, publishedTime, motion = true } = Astr
     <Seo title={title} description={description} ogImage={ogImage} type={type} publishedTime={publishedTime} />
     <script is:inline>
       (function () {
-        var d = document.documentElement;
         function apply(doc) {
           var root = (doc || document).documentElement;
           var s = null;
           try { s = localStorage.getItem('theme'); } catch (e) {}
-          root.dataset.theme = s === 'light' ? 'light' : 'dark';
+          var t = s === 'light' ? 'light' : 'dark';
+          root.dataset.theme = t;
+          var m = (doc || document).querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', t === 'light' ? '#f4f5f0' : '#0a0c0b');
           root.classList.add('js');
           if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('reduced');
         }
