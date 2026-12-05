@@ -334,3 +334,33 @@ tests/e2e/                  *.spec.ts
 - [ ] **Step 5: Write e2e** `terminal-cmdk.spec.ts`: on `/` type `whoami` + Enter → output contains "Alen Joses R"; type `play` + Enter → URL becomes `/play/`; press `Control+K` on `/blog/` → the dialog is open and the input is focused; type `spot` + Enter → URL `/play/spot-the-injection/`; Esc closes the dialog and focus returns to `body`/the trigger; ⌘K works after a client-side navigation.
 - [ ] **Step 6:** `npm test && npm run test:e2e`. Expected: PASS.
 - [ ] **Step 7:** Commit `feat: interactive hero terminal and ⌘K menu`.
+
+---
+
+## Iteration 2 (spec §15). Execute in order, after Task 11; Task 10 (ship) runs last.
+
+### Task 12: Home: stack and earlier builds, recruiter order
+- Data: `resume.earlierBuilds: { title: string; period: string; context: string; note?: string }[]` (6 entries, from LinkedIn). Unit test in `tests/unit/resume.test.ts`: 6 entries, Versatile Land Rover first; the no-phone test still covers it.
+- Components: `StackGroups.astro` (renders `resume.skills` as grouped chips), earlier builds list in `index.astro`.
+- E2E `home.spec.ts`: `home shows grouped stack and earlier builds` asserts "Agentic AI & Orchestration", "LangGraph" and "Versatile Land Rover" on `/`, and that sections appear in the order work → experience → stack → writing.
+- Commit: `feat: home stack and earlier builds sections`.
+
+### Task 13: Nav call to action
+- `Nav.astro`: `<a class="say-hi" href="mailto:…">say hi</a>`.
+- E2E `responsive.spec.ts`: `nav stays on one row at 800, 1024 and 1440px` (host, links, say hi, ⌘K, theme toggle share one row).
+- Commit: `feat: say hi button in the nav`.
+
+### Task 14: Blog covers, series and share links
+- Schema: `heroAlt: z.string().optional()`, `series: z.string().optional()`.
+- `src/lib/series.ts`: `seriesSlug(name)`, `groupSeries(posts) → Map<slug, {name, posts oldest-first}>`, `seriesPosition(post, posts) → {index, total, name, slug} | null`. Unit tests in `tests/unit/series.test.ts`.
+- `src/lib/share.ts`: `shareLinks(url, title) → {linkedin, x}`. Unit test `tests/unit/share.test.ts` (URL-encoded, correct hosts).
+- `PostList.astro` shows a cover thumbnail when set. `PostLayout.astro` shows the series box and `ShareLinks.astro` (copy link button + two links). Page `src/pages/blog/series/[series].astro`.
+- Draft template gains `series` and `heroImage` so dev shows it all.
+- Commit: `feat: blog covers, series and share links`.
+
+### Task 15: Netlify hardening
+- `public/_headers`: `/*` gets `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Strict-Transport-Security: max-age=31536000; includeSubDomains`, and a CSP (`default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'`). `/_astro/*` gets `Cache-Control: public, max-age=31536000, immutable`.
+- `public/_redirects`: `/futuristic_linkedin_portfolio.html / 301`, `/index.html / 301`.
+- `theme-color` meta updated by the theme script and the toggle (`#0a0c0b` dark, `#f4f5f0` light).
+- Tests: unit `tests/unit/netlify-config.test.ts` parses both files; e2e `theme-color follows the theme toggle`.
+- Commit: `feat: security headers, caching, redirects, theme-color`.

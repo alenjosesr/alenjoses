@@ -202,3 +202,16 @@ Exact copywriting within the voice and the facts, component structure, the exact
 
 - Public email: **alenjosesr@gmail.com** (used in nav/footer/contact and as the `mailto:`).
 - Resume download: **a phone-free PDF generated from the `/resume` page** (see §10).
+
+## 15. Iteration 2 (2026-12-06): lessons from a reference site
+
+Alen asked for a teardown of a peer's portfolio (Astro 4, dark terminal style) and for improvements inspired by it, without copying its look. What it does well: dense proof (projects, stack, credentials), a clear call to action, cover images on posts and a recurring series. What it does badly, and we avoid: a 7,800px one-page layout with overlapping categories, carousels hiding content, a nav that wraps at laptop widths, hand-written page files per article, Google Analytics and Google Fonts, 3.3 MB home page, demo pages shipped to production.
+
+**In scope (approved by Alen):**
+- **Home order for recruiters:** hero → numbers → selected work → experience + open source → stack (grouped skills from `resume.skills`) → earlier builds → writing → play → contact.
+- **Earlier builds:** a compact list of pre-AI projects from LinkedIn (Versatile Land Rover, Gesture recognition with AI/ML and IoT, Indoor GPS tracker, Kitchen automation, Smart car parking, Bio-medical waste management), stored in `resume.ts` as `earlierBuilds`.
+- **Nav call to action:** a "say hi" `mailto:` button. The nav stays on one row from 721px up.
+- **Blog:** cover image on post cards when `heroImage` is set (with `heroAlt`); optional `series` frontmatter that groups posts at `/blog/series/<series>/` and shows "Part N of M" on posts; share links (copy link, LinkedIn, X) with no third-party scripts.
+- **Netlify hardening:** security headers and immutable caching for `/_astro/*` in `public/_headers`; 301 redirects for old site URLs in `public/_redirects`; `theme-color` follows the chosen theme.
+
+**Out of scope for now (Alen):** a credentials/certifications section. Later, when Alen provides material: About page with photo and personal story; cookie-free visitor stats (GoatCounter).
