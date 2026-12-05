@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { resume } from '../data/resume';
+import { formatDate } from '../lib/dates';
+
+const month = (ym: string) => formatDate(new Date(`${ym}-01T00:00:00Z`));
+const period = (start: string, end: string | null) => `${month(start)} – ${end ? month(end) : 'Present'}`;
+---
+<BaseLayout title="Resume · Alen Joses R" description="Resume of Alen Joses R, Senior AI/ML Software Engineer: agentic AI platforms, LLM orchestration, evals and guardrails.">
+  <article class="wrap cv">
+    <header class="cv-head">
+      <p class="accent screen-only">$ cat resume.md</p>
+      <h1>{resume.name}</h1>
+      <p class="headline">{resume.headline}</p>
+      <p class="contact">
+        <span>{resume.location}</span>
+        <a href={`mailto:${resume.email}`}>{resume.email}</a>
+        <a href={resume.linkedin}>linkedin.com/in/alenjoses-aiml-engineer</a>
+        <a href={resume.github}>github.com/alenjosesr</a>
+      </p>
+      <p class="screen-only"><a class="btn" href="/Alen_Joses_R_resume.pdf" download>Download PDF</a></p>
+    </header>
+
+    <section>
+      <h2>Summary</h2>
+      <p class="body">{resume.summary}</p>
+    </section>
+
+    <section>
+      <h2>Experience</h2>
+      {resume.roles.map((r) => (
+        <div class="role">
+          <div class="role-head">
+            <h3>{r.title} <span class="muted">at {r.company}</span></h3>
+            <span class="when">{period(r.start, r.end)}</span>
+          </div>
+          <p class="where muted">{r.location}{r.note ? ` · ${r.note}` : ''}</p>
+          <ul class="body">
+            {r.bullets.map((b) => <li><strong>{b.label}:</strong> {b.text}</li>)}
+          </ul>
+        </div>
+      ))}
+    </section>
+
+    <section>
+      <h2>Skills</h2>
+      <dl class="skills">
+        {resume.skills.map((s) => (<><dt>{s.group}</dt><dd>{s.items.join(', ')}</dd></>))}
+      </dl>
+    </section>
+
+    <section>
+      <h2>Open source</h2>
+      <ul class="body">{resume.openSource.map((o) => <li>{o}</li>)}</ul>
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      {resume.education.map((e) => (
+        <div class="role-head"><p class="body"><strong>{e.degree}</strong>, {e.school}</p><span class="when">{e.period}</span></div>
+      ))}
+    </section>
+
+    <section>
+      <h2>Languages</h2>
+      <p class="body">{resume.languages.join(' | ')}</p>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .cv { max-width: 920px; padding-top: var(--space-7); }
+  .cv-head { border-bottom: 1px solid var(--rule); padding-bottom: var(--space-5); }
+  .cv-head h1 { margin-block: var(--space-2) var(--space-3); }
+  .headline { color: var(--ink); }
+  .contact { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); color: var(--muted); font-size: var(--step--1); }
+  .contact a { color: var(--muted); }
+  section { padding-top: var(--space-6); }
+  h2 { font-size: var(--step-1); letter-spacing: -0.01em; margin-bottom: var(--space-4); }
+  h2::before { content: '## '; color: var(--accent-ink); font-family: var(--font-mono); font-weight: 400; }
+  h3 { font-size: 1.0625rem; letter-spacing: 0; }
+  h3 .muted { font-weight: 700; }
+  .body { font-family: var(--font-body); font-size: 0.97rem; line-height: 1.65; }
+  .role { padding-bottom: var(--space-5); }
+  .role + .role { border-top: 1px dashed var(--rule); padding-top: var(--space-5); }
+  .role-head { display: flex; justify-content: space-between; gap: var(--space-4); align-items: baseline; flex-wrap: wrap; }
+  .when { font-size: var(--step--1); color: var(--accent-ink); white-space: nowrap; }
+  .where { font-size: var(--step--1); margin: var(--space-1) 0 var(--space-3); }
+  ul.body { padding-left: 1.1em; margin: 0; }
+  ul.body li + li { margin-top: var(--space-2); }
+  strong { color: var(--ink); font-weight: 600; }
+  .skills { display: grid; grid-template-columns: 16rem 1fr; gap: var(--space-3) var(--space-5); margin: 0; }
+  .skills dt { color: var(--ink); font-size: var(--step--1); }
+  .skills dd { margin: 0; font-family: var(--font-body); font-size: 0.95rem; }
+  @media (max-width: 640px) { .skills { grid-template-columns: 1fr; } .skills dd { margin-bottom: var(--space-3); } }
+
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    :global(html), :global(body) { background: #fff !important; color: #111 !important; }
+    :global(.bar), :global(.footer), :global(.skip-link), .screen-only { display: none !important; }
+    .cv { width: 100%; max-width: none; padding: 0; font-size: 9.5pt; }
+    .cv * { color: #111 !important; }
+    .cv a { text-decoration: none; }
+    h1 { font-size: 22pt; }
+    h2 { font-size: 11pt; border-bottom: 1px solid #999; padding-bottom: 2pt; margin-bottom: 6pt; }
+    h2::before { content: none; }
+    h3 { font-size: 10pt; }
+    section { padding-top: 10pt; }
+    .body { font-size: 9pt; line-height: 1.4; }
+    .role { padding-bottom: 6pt; break-inside: avoid; }
+    .role + .role { padding-top: 6pt; border-top: 0; }
+    .skills { grid-template-columns: 13rem 1fr; gap: 2pt 10pt; }
+    .skills dd { font-size: 9pt; }
+  }
+</style>
