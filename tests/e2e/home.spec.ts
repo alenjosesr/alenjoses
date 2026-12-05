@@ -61,4 +61,9 @@ test('navigation keeps motion and islands working', async ({ page }) => {
   const last = page.locator('.reveal').last();
   await last.scrollIntoViewIfNeeded();
   await expect(last).toHaveClass(/is-visible/);
+  await page.getByRole('link', { name: 'play', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/play\/$/);
+  await page.getByRole('link', { name: /Spot the Injection/ }).first().click();
+  await expect(page.locator('[data-game="spot"]')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-lenis-instances', '0');
 });

@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { games } from '../../data/games';
+---
+<BaseLayout title="Play · Alen Joses R" description="Small browser games about AI agents: catch prompt injections, rescue a lost request. Each takes about two minutes.">
+  <section class="wrap section">
+    <p class="accent">$ ls ./play</p>
+    <h1>Play.</h1>
+    <p class="lede muted">Small games about the things I work on. Each one takes a couple of minutes and works on a phone.</p>
+    <ul class="games">
+      {games.map((g, i) => (
+        <li>
+          <a href={g.href} class="game panel">
+            <img src={g.thumb} alt="" width="320" height="160" loading="lazy" />
+            <span class="faint idx">game_{String(i + 1).padStart(2, '0')}</span>
+            <h2>{g.title}</h2>
+            <p class="muted">{g.pitch}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  h1 { margin-block: var(--space-2) var(--space-4); }
+  .lede { max-width: 60ch; margin-bottom: var(--space-6); }
+  .games { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--space-4); }
+  .game { display: grid; gap: var(--space-2); padding: var(--space-4); text-decoration: none; color: var(--text); height: 100%; }
+  .game:hover { border-color: var(--accent-ink); color: var(--text); }
+  .game:hover h2 { color: var(--accent-ink); }
+  img { width: 100%; height: auto; border: 1px solid var(--rule); margin-bottom: var(--space-2); }
+  .idx { font-size: var(--step--1); }
+  h2 { font-size: var(--step-2); }
+  p { margin: 0; font-family: var(--font-body); font-size: 0.95rem; }
+</style>
