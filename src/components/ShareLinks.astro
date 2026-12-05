@@ -1,0 +1,35 @@
+---
+import { shareLinks } from '../lib/share';
+interface Props { url: string; title: string }
+const { url, title } = Astro.props;
+const links = shareLinks(url, title);
+---
+<div class="share" data-share>
+  <span class="faint">share:</span>
+  <button type="button" data-copy={url}>copy link</button>
+  <a href={links.linkedin} target="_blank" rel="noopener">linkedin</a>
+  <a href={links.x} target="_blank" rel="noopener">x</a>
+  <span class="copied accent" data-copied role="status" aria-live="polite"></span>
+</div>
+
+<script>
+  document.addEventListener('click', async (e) => {
+    const btn = (e.target as Element).closest<HTMLButtonElement>('[data-share] [data-copy]');
+    if (!btn) return;
+    const status = btn.parentElement?.querySelector<HTMLElement>('[data-copied]');
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy ?? location.href);
+      if (status) status.textContent = 'copied';
+    } catch {
+      if (status) status.textContent = 'copy failed: select the address bar instead';
+    }
+    setTimeout(() => { if (status) status.textContent = ''; }, 2500);
+  });
+</script>
+
+<style>
+  .share { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); font-size: var(--step--1); margin-top: var(--space-5); }
+  button { font: inherit; color: var(--accent-ink); background: none; border: 1px solid var(--rule); padding: 0.15em 0.6em; cursor: pointer; }
+  button:hover { border-color: var(--accent-ink); }
+  a { color: var(--accent-ink); }
+</style>

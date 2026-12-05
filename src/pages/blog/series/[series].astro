@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostList from '../../../components/PostList.astro';
+import { getPublishedPosts } from '../../../lib/blog';
+import { groupSeries } from '../../../lib/series';
+
+export async function getStaticPaths() {
+  const groups = groupSeries(await getPublishedPosts());
+  return [...groups].map(([series, g]) => ({ params: { series }, props: { name: g.name, posts: g.posts } }));
+}
+interface Props { name: string; posts: CollectionEntry<'blog'>[] }
+const { name, posts } = Astro.props;
+---
+<BaseLayout title={`${name} · Writing · Alen Joses R`} description={`All ${posts.length} parts of the "${name}" series, in reading order.`}>
+  <section class="wrap section">
+    <p class="accent">$ ls ./writing/series/{Astro.params.series}</p>
+    <h1>{name}</h1>
+    <p class="muted back">A series in {posts.length} {posts.length === 1 ? 'part' : 'parts'}, oldest first. <a href="/blog/">All writing</a></p>
+    <PostList posts={posts} />
+  </section>
+</BaseLayout>
+
+<style>
+  h1 { margin-block: var(--space-2) var(--space-3); }
+  .back { margin-bottom: var(--space-5); font-size: var(--step--1); }
+  .back a { color: var(--accent-ink); }
+</style>

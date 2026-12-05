@@ -3,9 +3,14 @@ import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import { formatDate } from '../lib/dates';
 import { readingTime } from '../lib/posts';
+import { seriesPosition } from '../lib/series';
+import { getPublishedPosts } from '../lib/blog';
+import ShareLinks from '../components/ShareLinks.astro';
 interface Props { post: CollectionEntry<'blog'>; prev?: CollectionEntry<'blog'>; next?: CollectionEntry<'blog'> }
 const { post, prev, next } = Astro.props;
-const { title, description, pubDate, updatedDate, tags, heroImage } = post.data;
+const { title, description, pubDate, updatedDate, tags, heroImage, heroAlt } = post.data;
+const part = seriesPosition(post, await getPublishedPosts());
+const url = new URL(`/blog/${post.id}/`, Astro.site ?? 'https://alenjoses.com').href;
 ---
 <BaseLayout title={`${title} · Alen Joses R`} description={description} type="article" publishedTime={pubDate} ogImage={heroImage}>
   <div class="progress" data-progress aria-hidden="true"></div>
@@ -17,11 +22,13 @@ const { title, description, pubDate, updatedDate, tags, heroImage } = post.data;
       {updatedDate && <span>{' / updated '}<time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time></span>}
       {` / ${readingTime(post.body ?? '')} min read`}
     </p>
-    {heroImage && <img class="hero" src={heroImage} alt="" />}
+    {part && <p class="series panel"><span class="faint">part {part.index} of {part.total} in</span> <a href={`/blog/series/${part.slug}/`}>{part.name}</a></p>}
+    {heroImage && <img class="hero" src={heroImage} alt={heroAlt ?? ''} />}
     <div class="prose"><slot /></div>
     {tags.length > 0 && (
       <p class="tags">{tags.map((t) => <a href={`/blog/tags/${t}/`}>#{t}</a>)}</p>
     )}
+    <ShareLinks url={url} title={title} />
     <nav class="pager" aria-label="More posts">
       {next ? <a href={`/blog/${next.id}/`}><span class="faint">newer</span>{next.data.title}</a> : <span />}
       {prev ? <a class="older" href={`/blog/${prev.id}/`}><span class="faint">older</span>{prev.data.title}</a> : <span />}
@@ -36,6 +43,8 @@ const { title, description, pubDate, updatedDate, tags, heroImage } = post.data;
   .crumb a { color: var(--accent-ink); text-decoration: none; }
   h1 { font-size: clamp(2rem, 4vw + 0.5rem, 3.25rem); max-width: 22ch; margin-block: var(--space-3); }
   .meta { font-size: var(--step--1); margin-bottom: var(--space-6); }
+  .series { display: inline-block; font-size: var(--step--1); padding: var(--space-2) var(--space-3); margin: 0 0 var(--space-5); }
+  .series a { color: var(--accent-ink); }
   .hero { margin-bottom: var(--space-6); border: 1px solid var(--rule); }
   .tags { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-6); font-size: var(--step--1); }
   .tags a { color: var(--accent-ink); }
