@@ -1,26 +1,30 @@
-/* Field Notes design tokens. Light is the default; dark is "night ink". */
+/* Control Room design tokens. Dark is the default; light is the "printout" mode. */
 :root {
-  --paper: #f3efe6;
-  --paper-2: #ebe5d8;      /* raised surfaces, code blocks */
-  --ink: #191714;
-  --muted: #4a463f;
-  --muted-2: #6b655a;
-  --rule: #c9c2b3;
-  --accent: #d9481f;       /* decoration + large text only */
-  --accent-ink: #b0380f;   /* small accent text; AA on paper */
-  --focus: #b0380f;
+  --bg: #0a0c0b;
+  --surface: #0d110f;
+  --surface-2: #121813;
+  --grid: #ffffff08;
+  --rule: #26302a;
+  --ink: #f2f5ec;          /* headlines */
+  --text: #d7dccf;         /* body */
+  --muted: #8f9b90;
+  --faint: #556157;        /* decoration and timestamps only */
+  --accent: #b6ff4a;       /* phosphor */
+  --accent-ink: #b6ff4a;   /* accent used as small text */
+  --on-accent: #0a0c0b;
+  --warn: #ffb547;
+  --focus: #b6ff4a;
 
-  --font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  /* Type scale, ratio ~1.333 from an 17px body */
   --step--1: 0.8125rem;
-  --step-0: 1.0625rem;
-  --step-1: 1.375rem;
-  --step-2: 1.875rem;
+  --step-0: 0.9375rem;
+  --step-1: 1.25rem;
+  --step-2: 1.75rem;
   --step-3: 2.5rem;
-  --step-4: clamp(2.6rem, 6vw + 1rem, 4.75rem);
+  --step-4: clamp(2.5rem, 5.5vw + 0.75rem, 4.5rem);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -31,23 +35,27 @@
   --space-7: 3.5rem;
   --space-8: 5.5rem;
 
-  --measure: 66ch;
-  --page: 1180px;
-  --margin-col: 15rem;
+  --measure: 68ch;
+  --page: 1200px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-  color-scheme: light;
+  color-scheme: dark;
 }
 
-[data-theme='dark'] {
-  --paper: #1b1915;
-  --paper-2: #242119;
-  --ink: #efe8da;
-  --muted: #c9c0ae;
-  --muted-2: #a59d8c;
-  --rule: #3d382f;
-  --accent: #ff7048;
-  --accent-ink: #ff8a66;
-  --focus: #ff8a66;
-  color-scheme: dark;
+[data-theme='light'] {
+  --bg: #f4f5f0;
+  --surface: #ffffff;
+  --surface-2: #eceee6;
+  --grid: #0f12100b;
+  --rule: #c8cec4;
+  --ink: #0f1210;
+  --text: #1d231f;
+  --muted: #4c564e;
+  --faint: #8a938b;
+  --accent: #2f6b00;
+  --accent-ink: #2f6b00;
+  --on-accent: #ffffff;
+  --warn: #8a5a00;
+  --focus: #2f6b00;
+  color-scheme: light;
 }

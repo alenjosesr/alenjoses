@@ -1,7 +1,6 @@
 export type Theme = 'light' | 'dark';
 
-/** Pick the active theme: a valid stored choice wins, otherwise follow the OS. */
-export function resolveTheme(stored: string | null, prefersDark: boolean): Theme {
-  if (stored === 'light' || stored === 'dark') return stored;
-  return prefersDark ? 'dark' : 'light';
+/** Control Room is dark for everyone; a stored 'light' choice switches to the printout mode. */
+export function resolveTheme(stored: string | null): Theme {
+  return stored === 'light' ? 'light' : 'dark';
 }

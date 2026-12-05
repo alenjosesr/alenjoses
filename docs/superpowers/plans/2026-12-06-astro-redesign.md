@@ -2,19 +2,21 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace the single-page HTML site at alenjoses.com with an Astro + React site in the "Field Notes" style, with case studies, a Markdown blog, a web/PDF resume and two games, deployed by Netlify from GitHub.
+**Goal:** Replace the single-page HTML site at alenjoses.com with an Astro + React site in the "Control Room" style (spec §6), with case studies, a Markdown blog, a web/PDF resume and two games, deployed by Netlify from GitHub.
 
-**Architecture:** A static Astro site with content collections (`blog`, `work`) and one typed resume data file feeding home, `/resume` and the generated PDF. Pages ship zero JS except one shared motion script (Lenis + motion.dev) and React islands on game pages. Netlify builds from the `alenjosesr/alenjoses` repo. Work happens on branch `redesign-astro`, with a deploy preview per PR.
+**Architecture:** A static Astro site with content collections (`blog`, `work`) and one typed resume data file feeding home, `/resume` and the generated PDF. Pages ship zero JS except one shared motion script (Lenis + motion.dev), the small terminal and ⌘K scripts, and React islands on game pages. Netlify builds from the `alenjosesr/alenjoses` repo. Work happens on branch `redesign-astro`, with a deploy preview per PR.
 
-**Tech Stack:** Astro 7.x, @astrojs/react, @astrojs/mdx, @astrojs/rss, @astrojs/sitemap, React 19, TypeScript strict, lenis, motion, @fontsource (Instrument Serif, Inter, JetBrains Mono), Vitest, Playwright.
+**Tech Stack:** Astro 7.x, @astrojs/react, @astrojs/mdx, @astrojs/rss, @astrojs/sitemap, React 19, TypeScript strict, lenis, motion, @fontsource (Archivo, JetBrains Mono, Inter), Vitest, Playwright.
 
 **Spec:** `docs/superpowers/specs/2026-12-06-astro-redesign-design.md`. Read it before any task. Section numbers below (§n) refer to it.
 
 ## Global Constraints
 
+- **Design switched to "Control Room" (spec §6) on 2026-12-06, after Task 0's first commit.** Wherever a task below says "Field Notes", "serif", "paper/ink" or "notebook", read it as the Control Room equivalent: Archivo headline, mono labels, theme tokens and grid background. Task 11 (terminal + ⌘K) runs after Task 8 and before Task 9.
+
 - Site URL: `https://alenjoses.com`. Repo: `alenjosesr/alenjoses` (remote `git@github.com:alenjosesr/alenjoses.git`). Branch: `redesign-astro`. Netlify site id `0cdf9c2c-a6d9-4c36-849e-b0f59594f58b`, production branch `main`.
-- Palette (light): paper `#f3efe6`, ink `#191714`, muted `#4a463f` / `#6b655a`, rules `#c9c2b3`, accent `#d9481f`. Dark mode: warm near-black paper, cream ink, accent adjusted. WCAG AA contrast in both modes.
-- Fonts: Instrument Serif (display + big numbers), Inter (body), JetBrains Mono (nav, labels, dates, margin notes), self-hosted via `@fontsource`. No Google Fonts requests.
+- Palette, dark (the default for everyone): bg `#0a0c0b` + 28px grid `#ffffff08`, surface `#0d110f`, rule `#26302a`, headline `#f2f5ec`, text `#d7dccf`, muted `#8f9b90`, faint `#556157` (decoration only), accent `#b6ff4a`, warn `#ffb547`. Light "printout": paper `#f4f5f0`, ink `#0f1210`, muted `#4c564e`, rule `#c8cec4`, accent `#2f6b00`, warn `#8a5a00`. WCAG AA in both modes.
+- Fonts: Archivo 700/800 (headlines, big numbers), JetBrains Mono (UI, nav, labels, terminal, trace, code), Inter (long-form body in posts and case studies), self-hosted via `@fontsource`. No Google Fonts requests.
 - Public email: `alenjosesr@gmail.com`. LinkedIn: `https://www.linkedin.com/in/alenjoses-aiml-engineer/`. GitHub: `https://github.com/alenjosesr`.
 - **No phone number anywhere** in source, HTML or PDF.
 - Facts come only from the resume (§8). No invented metrics, employers, posts or dates.
@@ -24,7 +26,7 @@
 - Game and motion JS must not load on pages that don't use it.
 - Lighthouse mobile ≥ 95 on Performance, Accessibility, Best Practices and SEO for `/` and one blog post.
 - Plain CSS with custom properties. No Tailwind. No analytics. No LinkedIn badge script.
-- Use the `frontend-design` skill for visual work in Tasks 1, 4, 5, 6 and 7. Visual reference: option A in `/Users/alr1/Documents/alenjoses/.superpowers/brainstorm/1199-1796495777/content/visual-direction.html`.
+- Use the `frontend-design` skill for visual work in Tasks 1, 4, 5, 6 and 7. Visual reference: option B in `/Users/alr1/Documents/alenjoses/.superpowers/brainstorm/1199-1796495777/content/visual-direction.html`.
 - Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
 ## Review Focus
@@ -83,7 +85,7 @@ tests/e2e/                  *.spec.ts
 - Delete: `index.html`, `css/`, `js/`, `futuristic_linkedin_portfolio.html`
 
 **Interfaces:**
-- Produces: `resolveTheme(stored: string | null, prefersDark: boolean): 'light' | 'dark'`. `BaseLayout` props `{ title: string; description: string; ogImage?: string; type?: 'website' | 'article' }`. CSS tokens `--paper --ink --muted --muted-2 --rule --accent --font-display --font-body --font-mono`. `<html>` gets `data-theme` and the class `js` (set by an inline head script).
+- Produces: `resolveTheme(stored: string | null): 'light' | 'dark'` (dark unless `'light'` is stored). `BaseLayout` props `{ title: string; description: string; ogImage?: string; type?: 'website' | 'article' }`. CSS tokens `--bg --surface --grid --rule --ink --text --muted --faint --accent --accent-ink --warn --font-display --font-body --font-mono`. `<html>` gets `data-theme` and the class `js` (set by an inline head script).
 
 - [ ] **Step 1:** `git checkout -b redesign-astro`, then commit the spec and this plan: `git add docs && git commit -m "docs: redesign spec and plan"`.
 - [ ] **Step 2:** Remove the old files, `npm init -y`, install `astro @astrojs/react @astrojs/mdx @astrojs/rss @astrojs/sitemap react react-dom lenis motion @fontsource/instrument-serif @fontsource/inter @fontsource/jetbrains-mono` and dev deps `typescript @astrojs/check vitest @playwright/test @types/react @types/react-dom`. Scripts: `dev: astro dev`, `build: astro build && node scripts/resume-pdf.mjs` (the script is added in Task 8; until then `build: astro build`), `preview: astro preview`, `check: astro check`, `test: vitest run`, `test:e2e: playwright test`.
@@ -158,8 +160,8 @@ tests/e2e/                  *.spec.ts
 
 - [ ] **Step 1: Write failing tests** `posts.test.ts`: `readingTime('word '.repeat(440))` → `2`; `readingTime('')` → `1`; `isPublished({draft:true}, true)` → `false`; `isPublished({draft:true}, false)` → `true`; `isPublished({draft:false}, true)` → `true`; `sortByDate` orders 2026-11 before 2026-09. Name the drafts test `getPublishedPosts excludes drafts in production` (it tests `isPublished` with `isProd=true`).
 - [ ] **Step 2:** `npm test`. Expected: FAIL.
-- [ ] **Step 3:** Implement `posts.ts` and the pages. `/blog` shows a list (serif title, mono date · reading time, description), a tag filter row, and the empty state "First field notes are on the way." when there are no posts. The post page uses `PostLayout`: title, meta, prose, tags, prev/next, and a reading-progress hairline (`<div class="progress" data-progress>`, driven in Task 4). RSS uses `@astrojs/rss` with only published posts. The template post demonstrates a code block, `<Note>`, `<Callout>` and an image, and explains the frontmatter fields to Alen.
-- [ ] **Step 4: Write e2e** `blog.spec.ts`: on the production preview `/blog` shows the empty-state text, `/blog/field-notes-template` returns 404, `/rss.xml` returns 200 and parses as XML with 0 `<item>`; `home shows writing fallback when no posts` (home contains "First field notes are on the way"; this passes once Task 4's home exists, so mark it `test.fixme` until then).
+- [ ] **Step 3:** Implement `posts.ts` and the pages. `/blog` shows a list (serif title, mono date · reading time, description), a tag filter row, and the empty state "No posts yet. The first write-up is on the way." when there are no posts. The post page uses `PostLayout`: title, meta, prose, tags, prev/next, and a reading-progress hairline (`<div class="progress" data-progress>`, driven in Task 4). RSS uses `@astrojs/rss` with only published posts. The template post demonstrates a code block, `<Note>`, `<Callout>` and an image, and explains the frontmatter fields to Alen.
+- [ ] **Step 4: Write e2e** `blog.spec.ts`: on the production preview `/blog` shows the empty-state text, `/blog/field-notes-template` returns 404, `/rss.xml` returns 200 and parses as XML with 0 `<item>`; `home shows writing fallback when no posts` (home contains "No posts yet. The first write-up is on the way"; this passes once Task 4's home exists, so mark it `test.fixme` until then).
 - [ ] **Step 5:** `npm test && npm run test:e2e -- blog`. Expected: PASS (except the fixme).
 - [ ] **Step 6:** Commit `feat: markdown blog with drafts, tags, RSS and MDX notes`.
 
@@ -305,3 +307,30 @@ tests/e2e/                  *.spec.ts
 - [ ] **Step 2:** Use the Netlify MCP (`get-project` for site `0cdf9c2c-…`) or the Netlify UI to confirm the site is linked to GitHub repo `alenjosesr/alenjoses` with deploy previews on. If it isn't linked, stop and ask Alen to link it in the Netlify UI (needs his GitHub OAuth).
 - [ ] **Step 3:** **Ask Alen before pushing.** Then run `git push -u origin redesign-astro` and open a PR to `main` (with `gh` if installed, otherwise give Alen the `https://github.com/alenjosesr/alenjoses/compare/main...redesign-astro` link). The PR body includes a summary, Lighthouse scores, the checklist for Alen (review the 4 case-study texts, the resume PDF, both colour modes, and both games on a phone) and the generated-with footer.
 - [ ] **Step 4:** Open the deploy preview URL and click through every route in the browser pane, checking light/dark, reduced motion and the 404 game. Report the preview link to Alen. **Do not merge.** Merging to `main` is Alen's call and takes the site live.
+
+### Task 11: Hero terminal and ⌘K menu (added 2026-12-06 with the switch to Control Room; execute after Task 8, before Task 9)
+
+**Files:**
+- Create: `src/lib/terminal.ts`, `src/lib/fuzzy.ts`, `src/scripts/terminal.ts`, `src/scripts/cmdk.ts`, `src/components/Terminal.astro`, `src/components/CommandMenu.astro`, `src/pages/search-index.json.ts` (or inline JSON in layout), `tests/unit/{terminal,fuzzy}.test.ts`, `tests/e2e/terminal-cmdk.spec.ts`
+- Modify: `src/pages/index.astro` (mount Terminal), `src/layouts/BaseLayout.astro` (CommandMenu + JSON index), `src/components/Nav.astro` (⌘K button)
+
+**Interfaces:**
+- Produces:
+  ```ts
+  type TermOutput = { lines: { text: string; href?: string; tone?: 'ok' | 'warn' | 'muted' }[]; navigate?: string; clear?: boolean; toggleTheme?: boolean };
+  runCommand(input: string): TermOutput          // pure; trims, lowercases the command word
+  completeCommand(prefix: string): string | null  // unique completion or null
+  COMMANDS: readonly string[]                     // help whoami work blog writing play resume contact theme clear
+  type IndexItem = { title: string; kind: 'page' | 'work' | 'post' | 'game'; url: string };
+  fuzzyFilter(items: IndexItem[], query: string): IndexItem[]   // subsequence match, case-insensitive; prefix matches first; empty query → all
+  ```
+
+- [ ] **Step 1: Write failing tests:**
+  - `terminal.test.ts`: `runCommand('whoami').lines[0].text` contains "Alen Joses R"; `runCommand('  WORK ').navigate === '/work/'`; `runCommand('writing').navigate === '/blog/'`; `runCommand('contact').lines.some(l => l.href === 'mailto:alenjosesr@gmail.com')`; `runCommand('sudo rm -rf /').lines[0].text === 'command not found: sudo. Try "help".'`; `runCommand('').lines.length === 0`; `runCommand('clear').clear === true`; `runCommand('theme').toggleTheme === true`; `completeCommand('wh') === 'whoami'`; `completeCommand('w') === null` (ambiguous: whoami, work, writing).
+  - `fuzzy.test.ts`: `fuzzyFilter(items, 'spot')[0].title === 'Spot the Injection'`; `'ari'` ranks "ART triage agent" (prefix) above a title that only contains a subsequence; `fuzzyFilter(items, '')` returns all items; `'zzz'` → `[]`.
+- [ ] **Step 2:** `npm test`. Expected: FAIL.
+- [ ] **Step 3:** Implement `terminal.ts` (whoami lines from `resume`) and `fuzzy.ts`. Run `npm test`. Expected: PASS.
+- [ ] **Step 4:** Build the `Terminal.astro` UI (spec §9.4: prompt, blinking cursor (off under reduced motion), history ↑/↓, Tab completion, `aria-live` output, `navigate()` from `astro:transitions/client` for navigation, a `<noscript>`-safe static whoami block). Build `CommandMenu.astro` (spec §9.5: `<dialog>`, ⌘K/Ctrl+K, nav button, ↑/↓/Enter/Esc, focus return). The index is built from `getCollection('work')`, `getPublishedPosts()`, `games` and the static pages.
+- [ ] **Step 5: Write e2e** `terminal-cmdk.spec.ts`: on `/` type `whoami` + Enter → output contains "Alen Joses R"; type `play` + Enter → URL becomes `/play/`; press `Control+K` on `/blog/` → the dialog is open and the input is focused; type `spot` + Enter → URL `/play/spot-the-injection/`; Esc closes the dialog and focus returns to `body`/the trigger; ⌘K works after a client-side navigation.
+- [ ] **Step 6:** `npm test && npm run test:e2e`. Expected: PASS.
+- [ ] **Step 7:** Commit `feat: interactive hero terminal and ⌘K menu`.
