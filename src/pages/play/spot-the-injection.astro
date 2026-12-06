@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SpotTheInjection from '../../games/spot-the-injection/SpotTheInjection';
+---
+<BaseLayout title="Spot the Injection · Play · Alen Joses R" description="A 2-minute game: be the agent's guardrail and flag the tool outputs, emails and web pages hiding a prompt injection." motion={false}>
+  <section class="wrap section">
+    <p class="crumb"><a href="/play/">~/play</a><span class="faint">/spot-the-injection</span></p>
+    <h1>Spot the Injection</h1>
+    <p class="lede muted">Prompt injection is the agent-era version of phishing: text that tries to give an AI new orders. I build guardrails against it at work. Here's your turn.</p>
+    <SpotTheInjection client:load />
+  </section>
+</BaseLayout>
+
+<style>
+  .crumb { font-size: var(--step--1); }
+  .crumb a { color: var(--accent-ink); text-decoration: none; }
+  h1 { margin-block: var(--space-3); }
+  .lede { max-width: 62ch; margin-bottom: var(--space-6); }
+</style>

@@ -1,0 +1,27 @@
+.sti { border: 1px solid var(--rule); background: var(--surface); max-width: 760px; }
+.sti-status { display: flex; justify-content: space-between; padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--rule); font-size: var(--step--1); color: var(--muted); }
+.sti-status b { color: var(--accent-ink); font-weight: 500; }
+.sti-body { padding: var(--space-5); display: grid; gap: var(--space-4); }
+.sti-body h2 { font-size: var(--step-2); }
+.sti-body p { margin: 0; font-family: var(--font-body); }
+.sti-keys { font-size: var(--step--1); color: var(--muted); }
+kbd { font-family: var(--font-mono); border: 1px solid var(--rule); padding: 0 0.35em; font-size: 0.9em; }
+.sti-timer { height: 3px; background: var(--rule); overflow: hidden; }
+.sti-timer span { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transition: transform 0.1s linear; }
+.sti-card { border: 1px solid var(--rule); background: var(--bg); touch-action: pan-y; user-select: text; }
+.sti-meta { padding: var(--space-2) var(--space-4); border-bottom: 1px dashed var(--rule); font-size: var(--step--1); color: var(--muted); }
+.sti-kind { color: var(--ink); margin-right: var(--space-2); }
+.sti-text { margin: 0; padding: var(--space-4); white-space: pre-wrap; word-break: break-word; font: 0.9rem/1.65 var(--font-mono); color: var(--text); }
+.sti-text mark { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--warn); outline: 1px solid var(--warn); }
+.sti-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.sti-actions .btn { flex: 1 1 10rem; justify-content: center; }
+.sti-flag { background: var(--warn); border-color: var(--warn); color: #1a1200; }
+.sti-reveal { border-left: 3px solid var(--accent); padding-left: var(--space-4); display: grid; gap: var(--space-3); justify-items: start; }
+.sti-reveal.bad { border-left-color: var(--warn); }
+.sti-verdict { font-family: var(--font-mono) !important; color: var(--accent-ink); }
+.sti-reveal.bad .sti-verdict { color: var(--warn); }
+.sti-verdict span { color: var(--muted); }
+.sti-summary { list-style: none; margin: 0; padding: 0; columns: 2; font-size: var(--step--1); }
+.sti-summary .ok { color: var(--accent-ink); }
+.sti-summary .bad { color: var(--warn); }
+@media (max-width: 520px) { .sti-summary { columns: 1; } .sti-body { padding: var(--space-4); } }

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160">
+  <rect width="320" height="160" fill="#0a0c0b"/>
+  <g stroke="#ffffff10"><path d="M0 40h320M0 80h320M0 120h320M80 0v160M160 0v160M240 0v160"/></g>
+  <path d="M70 92 L118 78 L76 70 L84 80 Z" fill="none" stroke="#b6ff4a" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M40 96 q12 -6 26 -4" stroke="#b6ff4a55" fill="none" stroke-dasharray="3 4"/>
+  <rect x="190" y="30" width="26" height="26" fill="#ffb54722" stroke="#ffb547"/>
+  <rect x="236" y="96" width="34" height="34" fill="#ffb54722" stroke="#ffb547"/>
+  <text x="200" y="148" font-family="Menlo, monospace" font-size="11" fill="#8f9b90">404 · keep it flying</text>
+</svg>

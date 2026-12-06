@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostList from '../../../components/PostList.astro';
+import { getPublishedPosts } from '../../../lib/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+  return tags.map((tag) => ({ params: { tag }, props: { posts: posts.filter((p) => p.data.tags.includes(tag)) } }));
+}
+interface Props { posts: CollectionEntry<'blog'>[] }
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+---
+<BaseLayout title={`#${tag} · Writing · Alen Joses R`} description={`Posts tagged ${tag}.`}>
+  <section class="wrap section">
+    <p class="accent">$ grep -l "#{tag}" ./writing</p>
+    <h1>#{tag}</h1>
+    <p class="muted back"><a href="/blog/">All writing</a></p>
+    <PostList posts={posts} />
+  </section>
+</BaseLayout>
+
+<style>
+  h1 { margin-block: var(--space-2) var(--space-3); }
+  .back { margin-bottom: var(--space-5); font-size: var(--step--1); }
+</style>

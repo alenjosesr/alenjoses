@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" font-family="Menlo, monospace" font-size="14">
+  <rect width="640" height="200" fill="#0d110f"/>
+  <g fill="none" stroke="#26302a"><rect x="20" y="70" width="120" height="60"/><rect x="190" y="70" width="120" height="60"/><rect x="360" y="70" width="120" height="60"/><rect x="510" y="70" width="110" height="60"/></g>
+  <g fill="#d7dccf"><text x="58" y="105">plan</text><text x="232" y="105">act</text><text x="388" y="105">observe</text><text x="546" y="105">eval</text></g>
+  <g stroke="#b6ff4a" fill="none"><path d="M140 100h50M310 100h50M480 100h30"/><path d="M565 130v40H80v-40" stroke-dasharray="4 4"/></g>
+  <text x="250" y="190" fill="#8f9b90" font-size="12">repeat until done or a guard stops it</text>
+</svg>

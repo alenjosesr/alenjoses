@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getPublishedPosts } from '../../lib/blog';
+const posts = await getPublishedPosts();
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+---
+<BaseLayout title="Writing · Alen Joses R" description="Notes on building production agents: MCP, evals, guardrails and agent control loops.">
+  <section class="wrap section">
+    <p class="accent">$ tail -f ./writing</p>
+    <h1>Writing.</h1>
+    <p class="lede muted">Notes from building agents in production: what worked, what broke, and what I'd do differently. <a href="/rss.xml">Subscribe via RSS</a>.</p>
+    {tags.length > 0 && <p class="tags">{tags.map((t) => <a href={`/blog/tags/${t}/`}>#{t}</a>)}</p>}
+    <PostList posts={posts} />
+  </section>
+</BaseLayout>
+
+<style>
+  h1 { margin-block: var(--space-2) var(--space-4); }
+  .lede { max-width: 60ch; margin-bottom: var(--space-5); }
+  .lede a { color: var(--accent-ink); }
+  .tags { display: flex; flex-wrap: wrap; gap: var(--space-3); font-size: var(--step--1); margin-bottom: var(--space-5); }
+  .tags a { color: var(--muted); }
+</style>

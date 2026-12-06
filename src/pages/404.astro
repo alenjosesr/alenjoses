@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LostPage from '../games/lost-page/LostPage';
+---
+<BaseLayout title="404: request not found · Alen Joses R" description="This page doesn't exist. Head home, read the writing, or keep a lost request flying." motion={false}>
+  <section class="wrap section">
+    <p class="warn">GET {Astro.url.pathname} → 404</p>
+    <h1>This page went missing.</h1>
+    <p class="lede muted">The link may be old, or the page moved. <a href="/">Go to the homepage</a> or <a href="/blog/">read the writing</a>. Or help this lost request find its way:</p>
+    <LostPage client:visible />
+  </section>
+</BaseLayout>
+
+<style>
+  .warn { color: var(--warn); }
+  h1 { margin-block: var(--space-3); }
+  .lede { max-width: 60ch; margin-bottom: var(--space-5); }
+  .lede a { color: var(--accent-ink); }
+</style>

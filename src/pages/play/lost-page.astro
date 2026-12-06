@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LostPage from '../../games/lost-page/LostPage';
+---
+<BaseLayout title="Lost Page · Play · Alen Joses R" description="A tiny arcade game: keep a lost request flying through the grid and dodge corrupted blocks." motion={false}>
+  <section class="wrap section">
+    <p class="crumb"><a href="/play/">~/play</a><span class="faint">/lost-page</span></p>
+    <h1>Lost Page</h1>
+    <p class="lede muted">This game normally lives on the 404 page. A request lost its way to the server: hold to climb, release to drop, and dodge the corrupted blocks.</p>
+    <LostPage client:load />
+  </section>
+</BaseLayout>
+
+<style>
+  .crumb { font-size: var(--step--1); }
+  .crumb a { color: var(--accent-ink); text-decoration: none; }
+  h1 { margin-block: var(--space-3); }
+  .lede { max-width: 62ch; margin-bottom: var(--space-5); }
+</style>

@@ -1,0 +1,37 @@
+---
+// Decorative replay of one agent run. Lines appear in sequence once (CSS only).
+const lines: { t: string; step: string; text: string; tone?: 'ok' | 'warn' }[] = [
+  { t: '00:00.12', step: 'plan', text: 'triage ticket INC-4821' },
+  { t: '00:00.31', step: 'tool', text: 'mcp://telemetry.query()' },
+  { t: '00:00.58', step: 'tool', text: 'mcp://runbooks.search()' },
+  { t: '00:00.74', step: 'guard', text: 'injection blocked in tool output', tone: 'warn' },
+  { t: '00:01.02', step: 'reason', text: 'root cause: config drift' },
+  { t: '00:01.20', step: 'eval', text: 'trajectory ✓ 0.94', tone: 'ok' },
+  { t: '00:01.21', step: 'done', text: 'remediation proposed', tone: 'ok' },
+];
+---
+<figure class="trace panel" aria-label="Example agent run: plan, tool calls, a blocked prompt injection, reasoning, evaluation, done">
+  <figcaption class="faint"><span>agent.run</span><span>trace</span></figcaption>
+  <ol data-trace aria-hidden="true">
+    {lines.map((l, i) => (
+      <li style={`--i:${i}`} class={l.tone}>
+        <span class="t">{l.t}</span><span class="step">{l.step}</span><span class="txt">{l.text}</span>
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  .trace { margin: 0; font-size: 0.78rem; line-height: 2; }
+  figcaption { display: flex; justify-content: space-between; padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--rule); font-size: 0.72rem; }
+  ol { list-style: none; margin: 0; padding: var(--space-3) var(--space-4); }
+  li { display: grid; grid-template-columns: 5.2rem 4.2rem 1fr; gap: var(--space-2); white-space: nowrap; }
+  .t { color: var(--faint); }
+  .step { color: var(--muted); }
+  .txt { overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+  .warn .step, .warn .txt { color: var(--warn); }
+  .ok .step, .ok .txt { color: var(--accent-ink); }
+  :global(html.js:not(.reduced)) li { opacity: 0; animation: trace-in 0.35s var(--ease-out) forwards; animation-delay: calc(var(--i) * 0.45s + 0.5s); }
+  @keyframes trace-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 420px) { li { grid-template-columns: 4.4rem 1fr; } .t { display: none; } }
+</style>

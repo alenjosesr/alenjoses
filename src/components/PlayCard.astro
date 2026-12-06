@@ -1,0 +1,18 @@
+<a class="play panel reveal" href="/play/spot-the-injection/">
+  <div>
+    <p class="faint">game_01</p>
+    <h3>Spot the Injection</h3>
+    <p class="muted">You're the agent's guardrail. Ten tool outputs, emails and web snippets: flag the ones hiding a prompt injection before the agent acts on them.</p>
+  </div>
+  <span class="btn">Play now</span>
+</a>
+
+<style>
+  .play { display: flex; justify-content: space-between; align-items: end; gap: var(--space-5); padding: var(--space-5) var(--space-6); text-decoration: none; color: var(--text); border-left: 3px solid var(--accent); }
+  .play:hover { color: var(--text); border-color: var(--accent); }
+  h3 { font-size: var(--step-2); margin: var(--space-1) 0 var(--space-2); }
+  p { margin: 0; max-width: 60ch; }
+  .faint { font-size: var(--step--1); }
+  .btn { flex: none; }
+  @media (max-width: 640px) { .play { flex-direction: column; align-items: start; } }
+</style>

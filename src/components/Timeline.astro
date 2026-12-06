@@ -1,0 +1,25 @@
+---
+import { resume } from '../data/resume';
+import { formatDate } from '../lib/dates';
+const month = (ym: string) => formatDate(new Date(`${ym}-01T00:00:00Z`));
+---
+<ol class="timeline">
+  {resume.roles.map((r) => (
+    <li class="reveal">
+      <span class="when faint">{month(r.start)} – {r.end ? month(r.end) : 'now'}</span>
+      <span class="what"><strong>{r.title}</strong> <span class="muted">at {r.company}</span></span>
+      <span class="gist muted">{r.bullets[0].label}</span>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .timeline { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--rule); }
+  li { position: relative; display: grid; grid-template-columns: 11rem 1fr; gap: var(--space-1) var(--space-5); padding: var(--space-3) 0 var(--space-3) var(--space-5); }
+  li::before { content: ''; position: absolute; left: -4px; top: 1.25rem; width: 7px; height: 7px; background: var(--bg); border: 1px solid var(--accent); }
+  li:first-child::before { background: var(--accent); }
+  .when { font-size: var(--step--1); padding-top: 0.15em; }
+  strong { color: var(--ink); font-weight: 500; }
+  .gist { grid-column: 2; font-size: var(--step--1); }
+  @media (max-width: 640px) { li { grid-template-columns: 1fr; } .gist { grid-column: 1; } }
+</style>

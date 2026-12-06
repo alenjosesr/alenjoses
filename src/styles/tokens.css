@@ -1,0 +1,61 @@
+/* Control Room design tokens. Dark is the default; light is the "printout" mode. */
+:root {
+  --bg: #0a0c0b;
+  --surface: #0d110f;
+  --surface-2: #121813;
+  --grid: #ffffff08;
+  --rule: #26302a;
+  --ink: #f2f5ec;          /* headlines */
+  --text: #d7dccf;         /* body */
+  --muted: #8f9b90;
+  --faint: #7a867c;        /* quiet labels; AA on all surfaces */
+  --accent: #b6ff4a;       /* phosphor */
+  --accent-ink: #b6ff4a;   /* accent used as small text */
+  --on-accent: #0a0c0b;
+  --warn: #ffb547;
+  --focus: #b6ff4a;
+
+  --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --step--1: 0.8125rem;
+  --step-0: 0.9375rem;
+  --step-1: 1.25rem;
+  --step-2: 1.75rem;
+  --step-3: 2.5rem;
+  --step-4: clamp(2.5rem, 5.5vw + 0.75rem, 4.5rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.25rem;
+  --space-7: 3.5rem;
+  --space-8: 5.5rem;
+
+  --measure: 68ch;
+  --page: 1200px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: #f4f5f0;
+  --surface: #ffffff;
+  --surface-2: #eceee6;
+  --grid: #0f12100b;
+  --rule: #c8cec4;
+  --ink: #0f1210;
+  --text: #1d231f;
+  --muted: #4c564e;
+  --faint: #5f6a62;
+  --accent: #2f6b00;
+  --accent-ink: #2f6b00;
+  --on-accent: #ffffff;
+  --warn: #8a5a00;
+  --focus: #2f6b00;
+  color-scheme: light;
+}

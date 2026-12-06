@@ -1,0 +1,23 @@
+---
+import { careerStart } from '../data/resume';
+import { yearsSince } from '../lib/dates';
+const years = `${yearsSince(careerStart, new Date())}+`;
+---
+<ul class="tiles">
+  <li><b class="accent" data-count="200+">200+</b><span>incidents auto-triaged by an agent I built</span></li>
+  <li><b>2 wks → &lt;1 min</b><span>analyst investigation time</span></li>
+  <li><b data-count={years}>{years}</b><span>years shipping ML systems</span></li>
+  <li><a href="/play/"><b>▶ /play</b><span>2 mini-games about agents</span></a></li>
+</ul>
+
+<style>
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; margin: 0; padding: 0; border: 1px solid var(--rule); background: var(--surface); }
+  li { padding: var(--space-4) var(--space-5); }
+  li + li { border-left: 1px solid var(--rule); }
+  b { display: block; font: 800 var(--step-2)/1.1 var(--font-display); color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  b.accent { color: var(--accent-ink); }
+  span { display: block; font-size: var(--step--1); color: var(--muted); margin-top: var(--space-1); }
+  a { text-decoration: none; display: block; }
+  a:hover b { color: var(--accent-ink); }
+  @media (max-width: 860px) { .tiles { grid-template-columns: 1fr 1fr; } li:nth-child(3) { border-left: 0; } li:nth-child(n+3) { border-top: 1px solid var(--rule); } }
+</style>

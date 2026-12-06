@@ -1,0 +1,134 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AgentTrace from '../components/AgentTrace.astro';
+import NumberStrip from '../components/NumberStrip.astro';
+import PostList from '../components/PostList.astro';
+import WorkCard from '../components/WorkCard.astro';
+import Timeline from '../components/Timeline.astro';
+import PlayCard from '../components/PlayCard.astro';
+import Terminal from '../components/Terminal.astro';
+import StackGroups from '../components/StackGroups.astro';
+import { getPublishedPosts } from '../lib/blog';
+import { resume } from '../data/resume';
+
+const posts = (await getPublishedPosts()).slice(0, 3);
+const featured = (await getCollection('work', ({ data }) => data.featured)).sort((a, b) => a.data.order - b.data.order);
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: resume.name,
+  jobTitle: 'Senior Software Engineer, AI',
+  worksFor: { '@type': 'Organization', name: 'IBM' },
+  url: 'https://alenjoses.com/',
+  email: `mailto:${resume.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Bengaluru', addressCountry: 'IN' },
+  sameAs: [resume.linkedin, resume.github],
+};
+const headline = 'Agentic AI, shipped to production.'.split(' ');
+---
+<BaseLayout title="Alen Joses R · Senior AI Engineer" description="Alen Joses R builds production agentic AI: agent platforms, MCP registries, evaluation harnesses and guardrails. Senior AI engineer at IBM, previously Red Hat and Comcast.">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
+  <section class="wrap hero">
+    <div class="intro">
+      <p class="accent tag">// senior ai engineer · ibm</p>
+      <h1 data-split>{headline.map((w, i) => <span class="w" style={`--i:${i}`}>{w} </span>)}</h1>
+      <p class="lede">I build agent platforms, MCP registries, evaluation harnesses and guardrails, and I care about the part after the demo: making agents reliable in production. Previously at Red Hat AI Factory and Comcast.</p>
+      <Terminal />
+    </div>
+    <AgentTrace />
+  </section>
+
+  <div class="wrap"><NumberStrip /></div>
+
+  <section class="wrap section">
+    <div class="section-head"><h2>Selected work</h2><a href="/work/">ls ./work</a></div>
+    <div class="grid">{featured.map((e, i) => <WorkCard entry={e} index={i} />)}</div>
+  </section>
+
+  <section class="wrap section split">
+    <div>
+      <div class="section-head"><h2>Experience</h2><a href="/resume/">cat resume</a></div>
+      <Timeline />
+    </div>
+    <div>
+      <div class="section-head"><h2>Open source</h2><a href={resume.github}>github</a></div>
+      <ul class="oss">
+        <li><a href="https://github.com/run-llama/llama_index/pull/18012"><strong>LlamaIndex #18012</strong></a><span class="muted">Configurable auth headers for secured Ollama integration.</span></li>
+        <li><strong>Red Hat AI tooling</strong><span class="muted">Anthropic proxy support for corporate model endpoints.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head"><h2>Stack</h2><a href="/resume/">cat resume --skills</a></div>
+    <StackGroups />
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head"><h2>Earlier builds</h2><span class="faint">before agents: hardware, IoT, robotics</span></div>
+    <ol class="builds">
+      {resume.earlierBuilds.map((b) => (
+        <li class="reveal">
+          <span class="when faint">{b.period}</span>
+          <span class="what"><strong>{b.title}</strong> <span class="muted">at {b.context}</span></span>
+          {b.note && <span class="note muted">{b.note}</span>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head"><h2>Latest writing</h2><a href="/blog/">cd ./writing</a></div>
+    <PostList posts={posts} />
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head"><h2>Play</h2><a href="/play/">ls ./play</a></div>
+    <PlayCard />
+  </section>
+
+  <section class="wrap section" id="contact">
+    <div class="contact panel">
+      <div>
+        <p class="accent">$ ./contact --open</p>
+        <h2>Building agents that need to work in production? Let's talk.</h2>
+      </div>
+      <div class="actions">
+        <a class="btn" href={`mailto:${resume.email}`}>Email {resume.email}</a>
+        <a class="btn btn-quiet" href={resume.linkedin}>LinkedIn</a>
+        <a class="btn btn-quiet" href="/Alen_Joses_R_resume.pdf" download>Resume PDF</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: var(--space-6); align-items: start; padding-block: var(--space-8) var(--space-6); }
+  .tag { margin-bottom: var(--space-3); }
+  h1 { font-size: var(--step-4); max-width: 12ch; margin-bottom: var(--space-5); }
+  .w { display: inline-block; white-space: pre; }
+  :global(html.js:not(.reduced)) .w { animation: rise 0.8s var(--ease-out) both; animation-delay: calc(var(--i) * 80ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(0.4em); } to { opacity: 1; transform: none; } }
+  .lede { max-width: 54ch; color: var(--muted); margin-bottom: var(--space-5); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--space-4); }
+  .split { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-7); }
+  .oss { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+  .oss li { display: grid; gap: var(--space-1); padding-bottom: var(--space-4); border-bottom: 1px dashed var(--rule); }
+  .oss strong { color: var(--ink); font-weight: 500; }
+  .oss a { text-decoration: none; }
+  .oss a:hover strong { color: var(--accent-ink); }
+  .oss .muted { font-size: var(--step--1); }
+  .builds { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .builds li { display: grid; grid-template-columns: 8rem 1fr; gap: var(--space-1) var(--space-5); padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); }
+  .builds strong { color: var(--ink); font-weight: 500; }
+  .builds .note { grid-column: 2; font-family: var(--font-body); font-size: 0.95rem; max-width: 70ch; }
+  .builds .when { font-size: var(--step--1); padding-top: 0.15em; }
+  @media (max-width: 640px) { .builds li { grid-template-columns: 1fr; } .builds .note { grid-column: 1; } }
+  .contact { display: grid; gap: var(--space-5); padding: var(--space-6); }
+  .contact h2 { font-size: var(--step-3); max-width: 20ch; margin-top: var(--space-2); }
+  .actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+  @media (max-width: 900px) {
+    .hero, .split { grid-template-columns: 1fr; }
+  }
+</style>
