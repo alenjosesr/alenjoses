@@ -1,0 +1,39 @@
+---
+// Diagram: corrections from the chat (left) turned into rules in the skill (right).
+const rows = [
+  ['Too long. People read this on their phone.', 'Keep it under 200 words.'],
+  ["Customers can't open our tickets.", 'No ticket numbers.'],
+  ['Nobody outside cares about the refactor.', 'Drop internal work.'],
+  ['The breaking change is buried at the bottom.', 'Changes that need action go first.'],
+];
+---
+<figure>
+  <table>
+    <thead><tr><th scope="col">what you say in the chat</th><th scope="col">what the skill remembers</th></tr></thead>
+    <tbody>{rows.map(([said, rule]) => <tr><td class="said"><span>{said}</span></td><td class="rule"><span>{rule}</span></td></tr>)}</tbody>
+  </table>
+  <figcaption>Example: four corrections on release notes, and the rule each one becomes.</figcaption>
+</figure>
+
+<style>
+  figure { margin-inline: 0; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0 var(--space-2); table-layout: fixed; }
+  th { text-align: left; font: 400 var(--step--1)/1.4 var(--font-mono); color: var(--muted); padding: 0 0 var(--space-1); }
+  th + th, .rule { padding-left: 2.75rem; }
+  th, td { border: 0; }
+  td { padding: 0; height: 1px; vertical-align: top; font-size: 0.95rem; line-height: 1.5; }
+  td span { display: block; height: 100%; padding: var(--space-3) var(--space-4); }
+  .said span { background: var(--surface-2); color: var(--text); border-radius: 12px 12px 12px 0; }
+  .rule { position: relative; }
+  .rule::before { content: '→'; position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--accent-ink); font-family: var(--font-mono); }
+  .rule span { border: 1px solid var(--accent); color: var(--ink); font-family: var(--font-mono); font-size: var(--step--1); line-height: 1.7; }
+  figcaption { font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); margin-top: var(--space-2); }
+  @media (max-width: 560px) {
+    table { border-spacing: 0; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tbody, tr, td { display: block; height: auto; }
+    tr + tr { margin-top: var(--space-4); }
+    .rule { padding: var(--space-2) 0 0 1.75rem; }
+    .rule::before { content: '↳'; left: 0.4rem; }
+  }
+</style>

@@ -1,1 +1,1 @@
-export const ALL_ROUTES = ['/', '/work/', '/work/art-triage-agent/', '/blog/', '/resume/', '/play/', '/play/spot-the-injection/', '/play/lost-page/', '/does-not-exist'];
+export const ALL_ROUTES = ['/', '/work/', '/work/art-triage-agent/', '/blog/', '/blog/do-it-once-then-make-it-a-skill/', '/resume/', '/play/', '/play/spot-the-injection/', '/play/lost-page/', '/does-not-exist'];

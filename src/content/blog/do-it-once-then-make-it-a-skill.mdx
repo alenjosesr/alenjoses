@@ -1,0 +1,120 @@
+---
+title: 'Do the task once by hand, then make it a skill'
+description: 'How I turn a good Claude chat into a skill I can reuse: do the work first, guide it until it is right, then ask Claude to write it down.'
+pubDate: 2026-12-15
+tags: [skills, claude]
+heroImage: '/blog/do-it-once-then-make-it-a-skill.png'
+heroAlt: 'Four chat corrections, such as "No ticket numbers, please", flowing into one SKILL.md file that lists them as rules.'
+ogImage: '/blog/do-it-once-then-make-it-a-skill-preview.png'
+---
+import SkillLoop from '../../components/post/SkillLoop.astro';
+import Corrections from '../../components/post/Corrections.astro';
+import SkillLayers from '../../components/post/SkillLayers.astro';
+import Prompt from '../../components/post/Prompt.astro';
+
+The skill is the last thing I make, not the first.
+
+I start with an ordinary chat. I do the task there with Claude and guide it until I'm happy with the result. If it feels like a job I'll repeat, I ask Claude to turn what we just did into a skill. Next time I use the skill instead of explaining it all again.
+
+If you haven't used one, a skill is a folder with a file called `SKILL.md` in it. The file tells Claude how to do one kind of job, and Claude reads it when that job comes up.
+
+<SkillLoop />
+
+## 1. Do the task in a chat
+
+Pick a real task, one where you need the result. Don't mention skills yet. Just ask for the thing.
+
+I do it in this order because it's hard to know the rules for a job before you've done it. If you write the skill first, you're guessing. You'll explain things Claude already does well, and miss the detail you only notice when it comes out wrong.
+
+## 2. Guide it until you'd use the result
+
+This is where I steer the model towards a good design. Every correction you make here is something Claude couldn't have known on its own, so don't think of them as wasted messages. They're what the skill will be made of.
+
+Say you're writing release notes:
+
+<Corrections />
+
+Give the reason along with the correction. "Shorter" fixes one answer. "Shorter, because people read this on their phone" is something Claude can apply to the next one too.
+
+## 3. Ask whether you'll do it again
+
+Once the result is good, stop and decide. It's worth making a skill when:
+
+- you'll do the same job again with different input
+- your corrections will still be true next time
+- you can say what a good result looks like
+
+If it was a one-off, keep the result and move on. If Claude got it right from a single sentence, you don't need a skill for it either. And if what you want to save is a fact, like "we use pnpm", put it in your `CLAUDE.md` file. Skills are for procedures.
+
+## 4. Ask Claude to write the skill
+
+Stay in the same chat. Claude can see everything there: the steps, your corrections and the version you approved. Then paste this:
+
+<Prompt>
+```text
+We just finished this task and I'll be doing it again. Turn it into a skill.
+
+- Use the steps that worked, not the ones we dropped.
+- Turn each correction I made into a rule, and keep the reason.
+- Save the final result as an example of what good looks like.
+- In the description, say what the skill does and when to use it,
+  in the words I would type.
+- Leave out anything you would do well without being told.
+- If something is unclear, ask me before you write it.
+```
+</Prompt>
+
+For the release notes, you'd get something like this:
+
+```markdown
+---
+name: release-notes
+description: Writes customer-facing release notes from merged pull
+  requests. Use when the user asks for release notes, a changelog,
+  or "what shipped this week".
+---
+
+# Release notes
+
+1. List the pull requests merged since the last release.
+2. Drop internal work: refactors, tests, dependency bumps.
+3. Group the rest under New, Better and Fixed.
+4. Write one line for each, starting with what the customer can now do.
+
+## Rules
+
+- Keep it under 200 words. People read this on their phone.
+- No ticket numbers. Customers can't open them.
+- Changes that need the customer to act go first.
+
+See examples/good.md for a finished one.
+```
+
+Read it before you keep it. If removing a line wouldn't change what Claude does, remove it.
+
+## What Claude reads, and when
+
+Claude doesn't load a whole skill up front. It sees the name and description of every skill you have, and opens the rest only when it needs to.
+
+<SkillLayers />
+
+So the description has the hardest job. If it doesn't contain the words you'd type, Claude may never open the file, however good the rules inside are. Keep `SKILL.md` itself short (Anthropic suggests under 500 lines) and move long material into separate files next to it.
+
+## 5. Test it in a new chat
+
+<Callout kind="warn" title="Don't test it where you made it">That chat already contains every correction you made. The skill will look perfect there even if half the rules are missing.</Callout>
+
+Open a new chat, use different input, and ask the way you normally would. Then check two things:
+
+1. **Did Claude use the skill without being told?** If not, fix the description.
+2. **Would you use the result?** If not, a rule is missing or unclear.
+
+## 6. Fix the skill, not just the answer
+
+Some day a result will come out wrong. Correct it in the chat as usual, then add one more line: "Update the skill so this doesn't happen again." If you skip that, you'll be making the same correction next week.
+
+## Start with a chat you already have
+
+You may not need a new task to try this. Look through your recent chats for one where the result got good after a few corrections. If you'll need that again, open it and paste the prompt from step 4.
+
+The [official guide to skills](https://code.claude.com/docs/en/skills) covers where the files go and every setting.

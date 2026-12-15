@@ -1,0 +1,32 @@
+---
+// Wraps a fenced code block with a button that copies it.
+---
+<div class="prompt" data-prompt>
+  <div class="head"><span>prompt</span><span class="right"><span class="status" role="status"></span><button type="button">copy prompt</button></span></div>
+  <slot />
+</div>
+
+<script>
+  document.addEventListener('click', async (e) => {
+    const box = (e.target as Element).closest('[data-prompt] button')?.closest('[data-prompt]');
+    if (!box) return;
+    const status = box.querySelector('[role="status"]')!;
+    try {
+      await navigator.clipboard.writeText(box.querySelector('pre')?.textContent?.trim() ?? '');
+      status.textContent = 'copied';
+    } catch {
+      status.textContent = 'copy failed: select the text instead';
+    }
+    setTimeout(() => { status.textContent = ''; }, 2500);
+  });
+</script>
+
+<style>
+  .prompt { border: 1px solid var(--accent); background: var(--surface); }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--rule); font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); }
+  .right { display: flex; align-items: center; gap: var(--space-3); }
+  .status { color: var(--accent-ink); }
+  button { font: inherit; color: var(--on-accent); background: var(--accent); border: 0; padding: 0.2em 0.7em; cursor: pointer; }
+  .prompt :global(pre) { margin: 0; border: 0; white-space: pre-wrap; }
+  .prompt :global(.astro-code), .prompt :global(.astro-code span) { background: none !important; }
+</style>
