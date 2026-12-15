@@ -1,0 +1,29 @@
+---
+// Hidden until netlify/functions/views.mts says the number is worth showing.
+interface Props { slug: string }
+const { slug } = Astro.props;
+---
+<span data-views={slug} hidden></span>
+
+<script>
+  import { getNumber, setNumber } from '../lib/storage';
+
+  async function count() {
+    const el = document.querySelector<HTMLElement>('[data-views]');
+    if (!el) return;
+    const key = `viewed:${el.dataset.views}`;
+    const seen = getNumber(key) !== null; // each browser counts once per article
+    try {
+      const res = await fetch(`/api/views/${el.dataset.views}`, { method: seen ? 'GET' : 'POST' });
+      if (!res.ok) return;
+      const { views, show } = await res.json();
+      if (!seen) setNumber(key, 1);
+      if (!show) return;
+      el.textContent = ` / ${views.toLocaleString('en-US')} ${views === 1 ? 'view' : 'views'}`;
+      el.hidden = false;
+    } catch {
+      /* the article reads fine without a count */
+    }
+  }
+  document.addEventListener('astro:page-load', count);
+</script>

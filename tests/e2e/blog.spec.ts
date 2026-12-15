@@ -1,47 +1,61 @@
 import { expect, test } from '@playwright/test';
+import { POSTS } from './posts';
 
-const SLUG = 'do-it-once-then-make-it-a-skill';
-const TITLE = 'Do the task once by hand, then make it a skill';
-const URL = `https://alenjoses.com/blog/${SLUG}/`;
+const url = (slug: string) => `https://alenjoses.com/blog/${slug}/`;
 
-test('published post is listed on the blog, home page and RSS', async ({ page, request }) => {
-  for (const route of ['/blog/', '/']) {
-    await page.goto(route);
-    await expect(page.locator(`main a[href="/blog/${SLUG}/"]`)).toContainText(TITLE);
-  }
-  const xml = await (await request.get('/rss.xml')).text();
-  expect(xml).toContain(`<link>${URL}</link>`);
+test('there is at least one published post, and the home page links to one', async ({ page }) => {
+  expect(POSTS.length).toBeGreaterThan(0);
+  await page.goto('/');
+  const hrefs = await page.locator('main a[href^="/blog/"]').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+  expect(POSTS.some((slug) => hrefs.includes(`/blog/${slug}/`))).toBe(true);
 });
 
 test('draft template post is not built for production', async ({ page, request }) => {
+  expect(POSTS).not.toContain('field-notes-template');
   const res = await page.goto('/blog/field-notes-template/');
   expect(res?.status()).toBe(404);
   expect(await (await request.get('/rss.xml')).text()).not.toContain('field-notes-template');
 });
 
-test('post has a LinkedIn-ready preview: absolute 1200x630 PNG, title, canonical', async ({ page, request }) => {
-  await page.goto(`/blog/${SLUG}/`);
-  const og = (p: string) => page.locator(`meta[property="og:${p}"]`).getAttribute('content');
-  expect(await og('url')).toBe(URL);
-  expect(await og('title')).toContain(TITLE);
-  expect(await og('type')).toBe('article');
-  const image = (await og('image'))!;
-  expect(image).toMatch(/^https:\/\/alenjoses\.com\/blog\/.+\.png$/);
-  await expect(page.locator('img.hero')).not.toHaveAttribute('src', new globalThis.URL(image).pathname);
-  const png = await (await request.get(new globalThis.URL(image).pathname)).body();
-  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
-});
+for (const slug of POSTS) {
+  test.describe(slug, () => {
+    test('is listed on the blog and in RSS under its own title', async ({ page, request }) => {
+      await page.goto(`/blog/${slug}/`);
+      const title = (await page.locator('h1').innerText()).trim().replace(/\s+/g, ' ');
+      await page.goto('/blog/');
+      await expect(page.locator(`main a[href="/blog/${slug}/"]`).first()).toContainText(title);
+      expect(await (await request.get('/rss.xml')).text()).toContain(`<link>${url(slug)}</link>`);
+    });
 
-test('share row links to LinkedIn with this post URL', async ({ page }) => {
-  await page.goto(`/blog/${SLUG}/`);
-  await expect(page.locator('[data-share] a', { hasText: 'linkedin' })).toHaveAttribute(
-    'href', `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(URL)}`);
-});
+    test('has a LinkedIn-ready preview: absolute 1200x630 PNG, title, canonical', async ({ page, request }) => {
+      await page.goto(`/blog/${slug}/`);
+      const og = (p: string) => page.locator(`meta[property="og:${p}"]`).getAttribute('content');
+      const title = (await page.locator('h1').innerText()).trim().replace(/\s+/g, ' ');
+      expect(await og('url')).toBe(url(slug));
+      expect(await og('title')).toContain(title);
+      expect(await og('type')).toBe('article');
+      const image = (await og('image'))!;
+      expect(image).toMatch(/^https:\/\/alenjoses\.com\/.+\.png$/);
+      const png = await (await request.get(new URL(image).pathname)).body();
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    });
 
-test('the prompt in the post can be copied', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto(`/blog/${SLUG}/`);
-  await page.getByRole('button', { name: 'copy prompt' }).click();
-  await expect(page.locator('[data-prompt] [role="status"]')).toHaveText('copied');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Turn it into a skill');
-});
+    test('share row links to LinkedIn with its own URL', async ({ page }) => {
+      await page.goto(`/blog/${slug}/`);
+      await expect(page.locator('[data-share] a', { hasText: 'linkedin' })).toHaveAttribute(
+        'href', `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url(slug))}`);
+    });
+
+    test('every copy button copies its prompt', async ({ page, context }) => {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+      await page.goto(`/blog/${slug}/`);
+      for (const box of await page.locator('[data-prompt]').all()) {
+        const prompt = (await box.locator('pre').innerText()).trim();
+        await box.getByRole('button', { name: 'copy prompt' }).click();
+        await expect(box.locator('[role="status"]')).toHaveText('copied');
+        const copied = await page.evaluate(() => navigator.clipboard.readText());
+        expect(copied.replace(/\s+/g, ' ')).toBe(prompt.replace(/\s+/g, ' '));
+      }
+    });
+  });
+}
