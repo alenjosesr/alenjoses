@@ -38,9 +38,9 @@ export function runCommand(input: string): TermOutput {
     case 'whoami':
       return {
         lines: [
-          { text: `${resume.name}, Senior Software Engineer (AI) at IBM, Bengaluru.` },
+          { text: `${resume.name}, Senior AI Engineer at Red Hat, Bengaluru.` },
           { text: 'Agent platforms, MCP registries, eval harnesses, guardrails.', tone: 'muted' },
-          { text: 'Previously Red Hat AI Factory and Comcast. M.Tech, BITS Pilani.', tone: 'muted' },
+          { text: 'Previously Comcast. M.Tech, BITS Pilani.', tone: 'muted' },
           { text: 'try: work, blog, play', tone: 'ok' },
         ],
       };

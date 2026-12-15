@@ -8,7 +8,7 @@ const month = (ym: string) => formatDate(new Date(`${ym}-01T00:00:00Z`));
     <li class="reveal">
       <span class="when faint">{month(r.start)} – {r.end ? month(r.end) : 'now'}</span>
       <span class="what"><strong>{r.title}</strong> <span class="muted">at {r.company}</span></span>
-      <span class="gist muted">{r.bullets[0].label}</span>
+      {r.bullets.slice(0, r.end ? 1 : 2).map((b) => <span class="gist muted">{b.label}</span>)}
     </li>
   ))}
 </ol>

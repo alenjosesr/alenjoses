@@ -9,9 +9,11 @@ test('resume data contains no phone number', () => {
   expect(JSON.stringify(resume)).not.toMatch(/\+?\d[\d\s-]{8,}\d/);
 });
 
-test('roles are newest first across IBM, Red Hat and Comcast', () => {
-  expect(resume.roles.map((r) => r.company)).toEqual(['IBM', 'Red Hat', 'Comcast', 'Comcast', 'Comcast']);
+test('roles are newest first, with the current one at Red Hat', () => {
+  expect(resume.roles.map((r) => r.company)).toEqual(['Red Hat', 'Comcast', 'Comcast', 'Comcast']);
+  expect(resume.roles[0].title).toBe('Senior AI Engineer');
   expect(resume.roles[0].end).toBeNull();
+  expect(resume.roles[0].bullets.slice(0, 2).map((b) => b.label)).toEqual(['Crafting reliable production agents', 'Enterprise agent platform']);
 });
 
 test('earlier builds come from LinkedIn, newest first', () => {

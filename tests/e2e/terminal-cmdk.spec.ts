@@ -5,7 +5,7 @@ test('terminal answers whoami and unknown commands', async ({ page }) => {
   const input = page.getByRole('textbox', { name: 'Type a command' });
   await input.fill('whoami');
   await input.press('Enter');
-  await expect(page.locator('[data-term-out]')).toContainText('Senior Software Engineer (AI) at IBM');
+  await expect(page.locator('[data-term-out]')).toContainText('Senior AI Engineer at Red Hat');
   await input.fill('sudo');
   await input.press('Enter');
   await expect(page.locator('[data-term-out]')).toContainText('command not found: sudo. Try "help".');

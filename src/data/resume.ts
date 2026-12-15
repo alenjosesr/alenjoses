@@ -3,7 +3,7 @@
 
 export type Role = {
   title: string;
-  company: 'IBM' | 'Red Hat' | 'Comcast';
+  company: 'Red Hat' | 'Comcast';
   location: string;
   start: string; // YYYY-MM
   end: string | null;
@@ -49,33 +49,23 @@ export const resume: Resume = {
   ],
   roles: [
     {
-      title: 'Senior Software Engineer, AI',
-      company: 'IBM',
-      location: 'Bengaluru, India',
-      start: '2026-10',
-      end: null,
-      note: 'The entire AI Factory team transitioned organizationally from Red Hat to IBM on Oct 1, 2026; continuing delivery and support for the Red Hat AI Factory platform.',
-      bullets: [
-        { label: 'Crafting reliable production agents', text: 'Integrated headless agent execution into AI Factory, so enterprise applications and automation flows can run agent workflows directly, without a UI. Backed it with runtime guardrails, rollback support, and end-to-end acceptance tests so agents hold up in production.' },
-        { label: 'Multi-package restoration & lifecycle', text: 'Implemented multi-package restoration and rollback support across versioned agent artifacts, strengthening recovery, compatibility, and lifecycle management across platform packages.' },
-        { label: 'Agent platform integration', text: 'Aligned Agent Engine, registry, MCP servers, reusable skills, subagents, and deployment flows; contributed architecture patterns for dependency blocking and unified artifact versioning across components.' },
-        { label: 'Evaluation, guardrails & security', text: 'Continued building orchestration/skill evaluation, runtime input-output guardrails, and security scanning to validate tool-use correctness, reasoning trajectories, and policy compliance before production rollout.' },
-        { label: 'Production engineering', text: 'Developed end-to-end acceptance tests and production troubleshooting workflows for agent/MCP integrations, partnering across platform teams to isolate failures and ship reliable fixes.' },
-      ],
-    },
-    {
       title: 'Senior AI Engineer',
       company: 'Red Hat',
       location: 'Bengaluru, India',
       start: '2026-06',
-      end: '2026-09',
-      note: 'Data and AI Team (AI Factory)',
+      end: null,
+      note: 'Data and AI Team (AI Factory). The team moved organizationally to IBM on Oct 1, 2026.',
       bullets: [
+        { label: 'Crafting reliable production agents', text: 'Integrated headless agent execution into AI Factory, so enterprise applications and automation flows can run agent workflows directly, without a UI. Backed it with runtime guardrails, rollback support, and end-to-end acceptance tests so agents hold up in production.' },
         { label: 'Enterprise agent platform', text: 'Built platform capabilities for a no-code Agentic AI system spanning LangGraph/deep-agent workflows, MCP servers, reusable skills, subagents, registries, and production deployment.' },
+        { label: 'Agent platform integration', text: 'Aligned Agent Engine, registry, MCP servers, reusable skills, subagents, and deployment flows; contributed architecture patterns for dependency blocking and unified artifact versioning across components.' },
         { label: 'Agent orchestration evaluation', text: 'Built an evaluation harness for multi-agent and MCP-based workflows, assessing tool-use correctness, reasoning trajectories, and orchestration quality prior to production deployment.' },
+        { label: 'Evaluation, guardrails & security', text: 'Built orchestration/skill evaluation, runtime input-output guardrails, and security scanning to validate tool-use correctness, reasoning trajectories, and policy compliance before production rollout.' },
+        { label: 'Multi-package restoration & lifecycle', text: 'Implemented multi-package restoration and rollback support across versioned agent artifacts, strengthening recovery, compatibility, and lifecycle management across platform packages.' },
         { label: 'Skill lifecycle & security', text: 'Designed skill/subagent versioning for safe rollout and rollback; evaluated security-scanning approaches for MCP-specific vulnerabilities and skill publication.' },
         { label: 'Open-source evaluation integration', text: 'Researched NVIDIA Skill Spector and integrated the approach into the evaluator framework to strengthen repeatable skill quality assessment.' },
         { label: 'Loop Engineering', text: 'Authored a framework for safe, observable, repeatable agent control loops with evaluation, tool governance, traceability, and human-in-the-loop controls; adopted as a team engineering focus.' },
+        { label: 'Production engineering', text: 'Developed end-to-end acceptance tests and production troubleshooting workflows for agent/MCP integrations, partnering across platform teams to isolate failures and ship reliable fixes.' },
       ],
     },
     {
