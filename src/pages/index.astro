@@ -20,8 +20,8 @@ const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: resume.name,
-  jobTitle: 'Senior Software Engineer, AI',
-  worksFor: { '@type': 'Organization', name: 'IBM' },
+  jobTitle: 'Senior AI Engineer',
+  worksFor: { '@type': 'Organization', name: 'Red Hat' },
   url: 'https://alenjoses.com/',
   email: `mailto:${resume.email}`,
   address: { '@type': 'PostalAddress', addressLocality: 'Bengaluru', addressCountry: 'IN' },
@@ -29,13 +29,13 @@ const person = {
 };
 const headline = 'Agentic AI, shipped to production.'.split(' ');
 ---
-<BaseLayout title="Alen Joses R · Senior AI Engineer" description="Alen Joses R builds production agentic AI: agent platforms, MCP registries, evaluation harnesses and guardrails. Senior AI engineer at IBM, previously Red Hat and Comcast.">
+<BaseLayout title="Alen Joses R · Senior AI Engineer" description="Alen Joses R builds production agentic AI: agent platforms, MCP registries, evaluation harnesses and guardrails. Senior AI engineer at Red Hat, previously Comcast.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
   <section class="wrap hero">
     <div class="intro">
-      <p class="accent tag">// senior ai engineer · ibm</p>
+      <p class="accent tag">// senior ai engineer · red hat</p>
       <h1 data-split>{headline.map((w, i) => <span class="w" style={`--i:${i}`}>{w} </span>)}</h1>
-      <p class="lede">I build agent platforms, MCP registries, evaluation harnesses and guardrails, and I care about the part after the demo: making agents reliable in production. Previously at Red Hat AI Factory and Comcast.</p>
+      <p class="lede">I build agent platforms, MCP registries, evaluation harnesses and guardrails, and I care about the part after the demo: making agents reliable in production. Now at Red Hat AI Factory, previously at Comcast.</p>
     </div>
     {newest && <div class="featured-slot"><FeaturedPost post={newest} /></div>}
     <div class="term-slot"><Terminal /></div>

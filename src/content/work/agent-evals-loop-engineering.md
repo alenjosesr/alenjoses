@@ -2,7 +2,7 @@
 title: Agent evaluation and Loop Engineering at AI Factory
 summary: An evaluation harness for multi-agent and MCP workflows, and a framework for safe, observable agent control loops, built for Red Hat's AI Factory platform.
 role: Senior AI Engineer → Senior Software Engineer, AI
-company: Red Hat / IBM
+company: Red Hat
 period: Jun 2026 – Present
 tags: [evals, mcp, guardrails, agent platforms]
 metrics:
@@ -24,7 +24,7 @@ I built an **evaluation harness for multi-agent and MCP-based workflows**. It ch
 - **reasoning trajectories**: was the path to the answer sound?
 - **orchestration quality**: did the agents coordinate sensibly?
 
-I researched NVIDIA Skill Spector and brought its approach into the evaluator framework to make skill quality assessment repeatable. Since the move to IBM, I've continued this work with runtime input-output guardrails and security scanning, so tool use, trajectories and policy compliance are validated before production rollout.
+I researched NVIDIA Skill Spector and brought its approach into the evaluator framework to make skill quality assessment repeatable. I've since continued this work with runtime input-output guardrails and security scanning, so tool use, trajectories and policy compliance are validated before production rollout.
 
 ## Loop Engineering
 

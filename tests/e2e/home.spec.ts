@@ -8,7 +8,9 @@ test('home shows real facts and no template leftovers', async ({ page, request }
   const html = await (await request.get('/')).text();
   expect(html).toContain('200+');
   expect(html).toContain(YEARS);
-  expect(html).toContain('IBM');
+  expect(html).toContain('senior ai engineer · red hat');
+  expect(html).not.toMatch(/\bibm\b/i);
+  for (const work of ['Crafting reliable production agents', 'Enterprise agent platform']) expect(html).toContain(work);
   await page.goto('/');
   await expect(page.locator('a[href="mailto:alenjosesr@gmail.com"]').first()).toBeVisible();
   expect(html).not.toContain('comcast.com');
