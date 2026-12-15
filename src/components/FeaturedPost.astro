@@ -1,0 +1,38 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/dates';
+import { readingTime } from '../lib/posts';
+interface Props { post: CollectionEntry<'blog'> }
+const { post } = Astro.props;
+const { title, description, pubDate, heroImage } = post.data;
+---
+<article class="featured" data-featured>
+  <p class="bar"><strong>featured article</strong><span><span class="date"><time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time> / </span>{readingTime(post.body ?? '')} min read</span></p>
+  <div class:list={['body', { 'has-cover': heroImage }]}>
+    <h2><a href={`/blog/${post.id}/`}>{title}</a></h2>
+    <p class="desc">{description}</p>
+    {heroImage && <img src={heroImage} alt="" width="1200" height="630" decoding="async" />}
+    <p class="read" aria-hidden="true">read it</p>
+  </div>
+</article>
+
+<style>
+  .featured { position: relative; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--accent); }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); margin: 0; padding: var(--space-2) var(--space-4); background: var(--accent); color: var(--on-accent); font-size: var(--step--1); }
+  .bar strong { font-weight: 500; }
+  .body { display: grid; gap: var(--space-2) var(--space-4); padding: var(--space-4); flex: 1; align-content: start; }
+  h2 { font-size: 1.5rem; line-height: 1.15; }
+  a { text-decoration: none; }
+  a::after { content: ''; position: absolute; inset: 0; } /* the whole card is the link */
+  .featured:hover a { color: var(--accent-ink); }
+  .desc { margin: 0; font-family: var(--font-body); font-size: 0.95rem; color: var(--muted); }
+  .read { margin: 0; font-size: var(--step--1); color: var(--accent-ink); text-decoration: underline; text-underline-offset: 0.2em; }
+  img { width: 100%; height: auto; border: 1px solid var(--rule); margin-top: var(--space-2); }
+  @media (max-width: 479px) { .date { display: none; } }
+  @media (min-width: 480px) {
+    .has-cover { grid-template-columns: 1fr 45%; grid-template-rows: auto auto 1fr; align-content: stretch; }
+    .read { align-self: end; }
+    .has-cover > :not(img) { grid-column: 1; }
+    img { grid-column: 2; grid-row: 1 / span 3; margin: 0; align-self: start; }
+  }
+</style>

@@ -79,5 +79,27 @@ test('home shows grouped stack and earlier builds in recruiter order', async ({ 
   expect(at('Selected work')).toBeLessThan(at('Experience'));
   expect(at('Experience')).toBeLessThan(at('Stack'));
   expect(at('Stack')).toBeLessThan(at('Earlier builds'));
-  expect(at('Earlier builds')).toBeLessThan(at('Latest writing'));
+  if (at('More writing') !== -1) expect(at('Earlier builds')).toBeLessThan(at('More writing')); // only there from the second article on
+});
+
+test.describe('featured article', () => {
+  for (const [name, viewport] of Object.entries({ laptop: { width: 1280, height: 720 }, phone: { width: 375, height: 667 } })) {
+    test(`the newest article is on the first screen on a ${name}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('/blog/');
+      const newest = await page.locator('main ol a[href^="/blog/"]').first().getAttribute('href');
+      await page.goto('/');
+      const featured = page.locator('[data-featured]');
+      await expect(featured.getByRole('link')).toHaveAttribute('href', newest!);
+      await expect(featured.getByRole('heading')).toBeInViewport({ ratio: 1 });
+    });
+  }
+
+  test('the featured article is not repeated further down the page', async ({ page }) => {
+    await page.goto('/');
+    const hrefs = await page.locator('main a[href^="/blog/"]').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+    const posts = hrefs.filter((h) => h !== '/blog/');
+    expect(posts.length).toBeGreaterThan(0);
+    expect(new Set(posts).size).toBe(posts.length);
+  });
 });

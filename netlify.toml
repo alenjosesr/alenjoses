@@ -4,3 +4,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# The view counter checks that an article exists before counting it.
+[functions.views]
+  included_files = ["src/content/blog/*"]

@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AgentTrace from '../components/AgentTrace.astro';
 import NumberStrip from '../components/NumberStrip.astro';
+import FeaturedPost from '../components/FeaturedPost.astro';
 import PostList from '../components/PostList.astro';
 import WorkCard from '../components/WorkCard.astro';
 import Timeline from '../components/Timeline.astro';
@@ -12,7 +13,8 @@ import StackGroups from '../components/StackGroups.astro';
 import { getPublishedPosts } from '../lib/blog';
 import { resume } from '../data/resume';
 
-const posts = (await getPublishedPosts()).slice(0, 3);
+const [newest, ...older] = await getPublishedPosts();
+const posts = older.slice(0, 3);
 const featured = (await getCollection('work', ({ data }) => data.featured)).sort((a, b) => a.data.order - b.data.order);
 const person = {
   '@context': 'https://schema.org',
@@ -34,9 +36,10 @@ const headline = 'Agentic AI, shipped to production.'.split(' ');
       <p class="accent tag">// senior ai engineer · ibm</p>
       <h1 data-split>{headline.map((w, i) => <span class="w" style={`--i:${i}`}>{w} </span>)}</h1>
       <p class="lede">I build agent platforms, MCP registries, evaluation harnesses and guardrails, and I care about the part after the demo: making agents reliable in production. Previously at Red Hat AI Factory and Comcast.</p>
-      <Terminal />
     </div>
-    <AgentTrace />
+    {newest && <div class="featured-slot"><FeaturedPost post={newest} /></div>}
+    <div class="term-slot"><Terminal /></div>
+    <div class="trace-slot"><AgentTrace /></div>
   </section>
 
   <div class="wrap"><NumberStrip /></div>
@@ -78,10 +81,12 @@ const headline = 'Agentic AI, shipped to production.'.split(' ');
     </ol>
   </section>
 
-  <section class="wrap section">
-    <div class="section-head"><h2>Latest writing</h2><a href="/blog/">cd ./writing</a></div>
-    <PostList posts={posts} />
-  </section>
+  {posts.length > 0 && (
+    <section class="wrap section">
+      <div class="section-head"><h2>More writing</h2><a href="/blog/">cd ./writing</a></div>
+      <PostList posts={posts} />
+    </section>
+  )}
 
   <section class="wrap section">
     <div class="section-head"><h2>Play</h2><a href="/play/">ls ./play</a></div>
@@ -104,13 +109,18 @@ const headline = 'Agentic AI, shipped to production.'.split(' ');
 </BaseLayout>
 
 <style>
-  .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: var(--space-6); align-items: start; padding-block: var(--space-8) var(--space-6); }
+  .hero { display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: auto auto 1fr; grid-template-areas: 'intro trace' 'intro featured' 'term featured'; gap: var(--space-5) var(--space-6); align-items: start; padding-block: var(--space-8) var(--space-6); }
+  .intro { grid-area: intro; }
+  .featured-slot { grid-area: featured; align-self: stretch; }
+  .term-slot { grid-area: term; }
+  .trace-slot { grid-area: trace; }
+  .hero > * { min-width: 0; }
   .tag { margin-bottom: var(--space-3); }
   h1 { font-size: var(--step-4); max-width: 12ch; margin-bottom: var(--space-5); }
   .w { display: inline-block; white-space: pre; }
   :global(html.js:not(.reduced)) .w { animation: rise 0.8s var(--ease-out) both; animation-delay: calc(var(--i) * 80ms); }
   @keyframes rise { from { opacity: 0; transform: translateY(0.4em); } to { opacity: 1; transform: none; } }
-  .lede { max-width: 54ch; color: var(--muted); margin-bottom: var(--space-5); }
+  .lede { max-width: 54ch; color: var(--muted); margin-bottom: 0; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--space-4); }
   .split { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-7); }
   .oss { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
@@ -129,6 +139,7 @@ const headline = 'Agentic AI, shipped to production.'.split(' ');
   .contact h2 { font-size: var(--step-3); max-width: 20ch; margin-top: var(--space-2); }
   .actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
   @media (max-width: 900px) {
-    .hero, .split { grid-template-columns: 1fr; }
+    .split { grid-template-columns: 1fr; }
+    .hero { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: 'intro' 'featured' 'term' 'trace'; padding-top: var(--space-6); }
   }
 </style>
