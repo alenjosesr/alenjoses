@@ -1,0 +1,36 @@
+---
+// Diagram: the three parts of a skill and when Claude reads each one.
+const layers = [
+  { when: 'always', what: 'name + description', why: 'how Claude decides to use the skill', w: 46 },
+  { when: 'when the job comes up', what: 'the rest of SKILL.md', why: 'the steps and your rules', w: 72 },
+  { when: 'only if needed', what: 'other files in the folder', why: 'examples, long references, scripts', w: 100 },
+];
+---
+<figure>
+  <ol>
+    {layers.map((l) => (
+      <li style={`--w:${l.w}%`}>
+        <span class="when">{l.when}</span>
+        <span class="bar"><strong>{l.what}</strong><span>{l.why}</span></span>
+      </li>
+    ))}
+  </ol>
+  <figcaption>When Claude reads each part of a skill. Wider bar, more room to write.</figcaption>
+</figure>
+
+<style>
+  figure { margin-inline: 0; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+  li { margin: 0 !important; }
+  .when { display: block; font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); }
+  .bar { display: grid; width: max(var(--w), 17rem); max-width: 100%; box-sizing: border-box; padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); font-size: 0.95rem; line-height: 1.5; }
+  strong { font: 500 var(--step-0)/1.5 var(--font-mono); color: var(--ink); }
+  .bar span { color: var(--muted); }
+  li:first-child .bar { background: var(--accent); border-color: var(--accent); }
+  li:first-child strong, li:first-child .bar span { color: var(--on-accent); }
+  figcaption { font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); margin-top: var(--space-3); }
+  @media (max-width: 560px) {
+    li:nth-child(1) .bar { width: 84%; }
+    li:nth-child(2) .bar { width: 92%; }
+  }
+</style>

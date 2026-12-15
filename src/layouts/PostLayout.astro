@@ -8,11 +8,11 @@ import { getPublishedPosts } from '../lib/blog';
 import ShareLinks from '../components/ShareLinks.astro';
 interface Props { post: CollectionEntry<'blog'>; prev?: CollectionEntry<'blog'>; next?: CollectionEntry<'blog'> }
 const { post, prev, next } = Astro.props;
-const { title, description, pubDate, updatedDate, tags, heroImage, heroAlt } = post.data;
+const { title, description, pubDate, updatedDate, tags, heroImage, heroAlt, ogImage } = post.data;
 const part = seriesPosition(post, await getPublishedPosts());
 const url = new URL(`/blog/${post.id}/`, Astro.site ?? 'https://alenjoses.com').href;
 ---
-<BaseLayout title={`${title} · Alen Joses R`} description={description} type="article" publishedTime={pubDate} ogImage={heroImage}>
+<BaseLayout title={`${title} · Alen Joses R`} description={description} type="article" publishedTime={pubDate} ogImage={ogImage ?? heroImage}>
   <div class="progress" data-progress aria-hidden="true"></div>
   <article class="wrap post">
     <p class="crumb"><a href="/blog/">~/writing</a><span class="faint">/{post.id}</span></p>

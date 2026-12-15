@@ -28,6 +28,7 @@ const blog = defineCollection({
     draft: z.boolean().default(false),
     heroImage: z.string().optional(),
     heroAlt: z.string().optional(),
+    ogImage: z.string().optional(), // 1200x630 PNG for link previews; falls back to heroImage
     series: z.string().optional(),
   }),
 });

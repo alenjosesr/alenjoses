@@ -1,0 +1,50 @@
+---
+// Diagram: chat → guide → decide → skill → reuse. Wide and tall versions, so labels stay readable on phones.
+const label = 'Flow: do the task in a chat, guide it until it is good, then ask whether you will repeat it. If no, keep the result and stop. If yes, ask Claude for a skill and reuse it next time. If a later result is off, fix the skill.';
+---
+<figure class="loop">
+  <svg class="wide" viewBox="0 0 700 232" role="img" aria-label={label}>
+    <defs><marker id="lw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l8 4-8 4z" class="tip" /></marker></defs>
+    <g class="line"><path d="M116 92h27" marker-end="url(#lw)" /><path d="M258 92h27" marker-end="url(#lw)" /><path d="M414 92h27" marker-end="url(#lw)" /><path d="M556 92h27" marker-end="url(#lw)" /><path d="M350 126v44" marker-end="url(#lw)" /></g>
+    <path class="line flow" d="M642 126v24q0 10-10 10H509q-10 0-10-10v-20" marker-end="url(#lw)" />
+    <path class="line flow" d="M168 58V40q0-8 8-8h50q8 0 8 8v14" marker-end="url(#lw)" />
+    <g class="box"><rect x="2" y="58" width="114" height="68" /><rect x="144" y="58" width="114" height="68" /><rect x="584" y="58" width="114" height="68" /><rect x="288" y="172" width="124" height="44" class="end" /></g>
+    <path class="ask" d="M302 58h96l16 34-16 34h-96l-16-34z" />
+    <rect class="skill" x="442" y="58" width="114" height="68" />
+    <g class="t"><text x="59" y="88">do the task</text><text x="59" y="107">in a chat</text><text x="201" y="88">guide it</text><text x="201" y="107">until good</text><text x="350" y="88">will I</text><text x="350" y="107">repeat it?</text><text x="641" y="88">reuse it</text><text x="641" y="107">next time</text></g>
+    <g class="on"><text x="499" y="88">ask for</text><text x="499" y="107">a skill</text></g>
+    <g class="s"><text x="201" y="22">correct it</text><text x="426" y="80">yes</text><text x="366" y="152" text-anchor="start">no</text><text x="350" y="199">keep the result</text><text x="570" y="182">result off? fix the skill</text></g>
+  </svg>
+  <svg class="tall" viewBox="0 0 320 468" role="img" aria-label={label}>
+    <defs><marker id="lt" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l8 4-8 4z" class="tip" /></marker></defs>
+    <g class="line"><path d="M110 60v38" marker-end="url(#lt)" /><path d="M110 160v38" marker-end="url(#lt)" /><path d="M110 268v38" marker-end="url(#lt)" /><path d="M110 366v38" marker-end="url(#lt)" /><path d="M194 233h32" marker-end="url(#lt)" /></g>
+    <path class="line flow" d="M194 434h30q10 0 10-10v-78q0-10-10-10h-26" marker-end="url(#lt)" />
+    <path class="line flow" d="M194 144h20q8 0 8-8v-14q0-8-8-8h-16" marker-end="url(#lt)" />
+    <g class="box"><rect x="26" y="2" width="168" height="58" /><rect x="26" y="100" width="168" height="60" /><rect x="26" y="406" width="168" height="58" /><rect x="228" y="207" width="90" height="52" class="end" /></g>
+    <path class="ask" d="M42 200h136l16 34-16 34H42l-16-34z" />
+    <rect class="skill" x="26" y="308" width="168" height="58" />
+    <g class="t"><text x="110" y="28">do the task</text><text x="110" y="47">in a chat</text><text x="110" y="127">guide it</text><text x="110" y="146">until good</text><text x="110" y="230">will I</text><text x="110" y="249">repeat it?</text><text x="110" y="432">reuse it</text><text x="110" y="451">next time</text></g>
+    <g class="on"><text x="110" y="334">ask for</text><text x="110" y="353">a skill</text></g>
+    <g class="s"><text x="230" y="134" text-anchor="start">correct it</text><text x="210" y="224">no</text><text x="122" y="292" text-anchor="start">yes</text><text x="273" y="230">keep the</text><text x="273" y="247">result</text><text x="242" y="382" text-anchor="start">off? fix</text><text x="242" y="399" text-anchor="start">the skill</text></g>
+  </svg>
+  <figcaption>The skill comes fourth. Everything before it is an ordinary chat.</figcaption>
+</figure>
+
+<style>
+  figure { margin-inline: 0; }
+  svg { width: 100%; height: auto; font-family: var(--font-mono); text-anchor: middle; }
+  .tall { display: none; max-width: 340px; margin-inline: auto; }
+  .line { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  .tip { fill: var(--muted); }
+  .flow { stroke: var(--accent); stroke-dasharray: 5 5; animation: flow 1.2s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -10; } }
+  .box rect { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+  .box .end { stroke-dasharray: 4 4; }
+  .ask { fill: var(--surface); stroke: var(--warn); stroke-width: 1.5; }
+  .skill { fill: var(--accent); }
+  .t { fill: var(--ink); font-size: 14px; }
+  .on { fill: var(--on-accent); font-size: 14px; font-weight: 500; }
+  .s { fill: var(--muted); font-size: 12.5px; }
+  figcaption { font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); margin-top: var(--space-3); }
+  @media (max-width: 640px) { .wide { display: none; } .tall { display: block; } }
+</style>

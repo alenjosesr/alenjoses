@@ -56,7 +56,7 @@ export const resume: Resume = {
       end: null,
       note: 'The entire AI Factory team transitioned organizationally from Red Hat to IBM on Oct 1, 2026; continuing delivery and support for the Red Hat AI Factory platform.',
       bullets: [
-        { label: 'Headless agent integration', text: 'Integrated headless agent execution into AI Factory, enabling programmatic, non-UI invocation of agent workflows from downstream enterprise applications and automation flows.' },
+        { label: 'Crafting reliable production agents', text: 'Integrated headless agent execution into AI Factory, so enterprise applications and automation flows can run agent workflows directly, without a UI. Backed it with runtime guardrails, rollback support, and end-to-end acceptance tests so agents hold up in production.' },
         { label: 'Multi-package restoration & lifecycle', text: 'Implemented multi-package restoration and rollback support across versioned agent artifacts, strengthening recovery, compatibility, and lifecycle management across platform packages.' },
         { label: 'Agent platform integration', text: 'Aligned Agent Engine, registry, MCP servers, reusable skills, subagents, and deployment flows; contributed architecture patterns for dependency blocking and unified artifact versioning across components.' },
         { label: 'Evaluation, guardrails & security', text: 'Continued building orchestration/skill evaluation, runtime input-output guardrails, and security scanning to validate tool-use correctness, reasoning trajectories, and policy compliance before production rollout.' },

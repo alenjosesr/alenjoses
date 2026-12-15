@@ -46,3 +46,21 @@ for (const width of [800, 1024, 1440]) {
     expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(4);
   });
 }
+
+test('education dates sit with their own degree on phones', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/resume/');
+  const rows = await page.locator('section', { hasText: 'Education' }).locator('.role-head').evaluateAll((els) =>
+    els.map((el) => {
+      const degree = el.querySelector('p')!.getBoundingClientRect();
+      const date = el.querySelector('.when')!.getBoundingClientRect();
+      return { top: degree.top, bottom: degree.bottom, dateTop: date.top, dateBottom: date.bottom };
+    }));
+  expect(rows.length).toBeGreaterThan(1);
+  for (let i = 0; i < rows.length - 1; i++) {
+    const toOwnDegree = rows[i].dateTop - rows[i].bottom;
+    const toNextDegree = rows[i + 1].top - rows[i].dateBottom;
+    expect(toNextDegree).toBeGreaterThan(toOwnDegree * 2);
+    expect(toNextDegree).toBeGreaterThan(8);
+  }
+});
