@@ -85,6 +85,11 @@ const period = (start: string, end: string | null) => `${month(start)} – ${end
   .role + .role { border-top: 1px dashed var(--rule); padding-top: var(--space-5); }
   .role-head { display: flex; justify-content: space-between; gap: var(--space-4); align-items: baseline; flex-wrap: wrap; }
   .when { font-size: var(--step--1); color: var(--accent-ink); white-space: nowrap; }
+  @media screen {
+    .role-head { row-gap: var(--space-1); }
+    .role-head .body { margin: 0; }
+    .role-head + .role-head { margin-top: var(--space-4); }
+  }
   .where { font-size: var(--step--1); margin: var(--space-1) 0 var(--space-3); }
   ul.body { padding-left: 1.1em; margin: 0; }
   ul.body li + li { margin-top: var(--space-2); }
