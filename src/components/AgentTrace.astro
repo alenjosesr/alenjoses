@@ -11,7 +11,7 @@ const lines: { t: string; step: string; text: string; tone?: 'ok' | 'warn' }[] =
 ];
 ---
 <figure class="trace panel" aria-label="Example agent run: plan, tool calls, a blocked prompt injection, reasoning, evaluation, done">
-  <figcaption class="faint"><span>agent.run</span><span>trace</span></figcaption>
+  <figcaption class="faint"><span>agent.run</span><button type="button" data-replay aria-label="Replay the build"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M10.2 6A4.2 4.2 0 1 1 8.8 2.9M9 .6v2.6H6.4" /></svg>replay</button></figcaption>
   <ol data-trace aria-hidden="true">
     {lines.map((l, i) => (
       <li style={`--i:${i}`} class={l.tone}>
@@ -23,7 +23,11 @@ const lines: { t: string; step: string; text: string; tone?: 'ok' | 'warn' }[] =
 
 <style>
   .trace { margin: 0; font-size: 0.78rem; line-height: 2; }
-  figcaption { display: flex; justify-content: space-between; padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--rule); font-size: 0.72rem; }
+  figcaption { display: flex; justify-content: space-between; align-items: center; padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--rule); font-size: 0.72rem; }
+  button { display: inline-flex; align-items: center; gap: 0.5em; margin: -0.35rem -0.5rem -0.35rem 0; padding: 0.35rem 0.5rem; background: none; border: 0; color: var(--accent-ink); font: inherit; cursor: pointer; }
+  button:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+  button path { fill: none; stroke: currentColor; stroke-width: 1.3; }
+  :global(html:is(.building, .reduced, :not(.js))) button { visibility: hidden; }
   ol { list-style: none; margin: 0; padding: var(--space-3) var(--space-4); }
   li { display: grid; grid-template-columns: 5.2rem 4.2rem 1fr; gap: var(--space-2); white-space: nowrap; }
   .t { color: var(--faint); }

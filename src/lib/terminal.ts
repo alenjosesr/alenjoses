@@ -1,9 +1,9 @@
 import { resume } from '../data/resume';
 
 export type TermLine = { text: string; href?: string; tone?: 'ok' | 'warn' | 'muted' };
-export type TermOutput = { lines: TermLine[]; navigate?: string; clear?: boolean; toggleTheme?: boolean };
+export type TermOutput = { lines: TermLine[]; navigate?: string; clear?: boolean; toggleTheme?: boolean; build?: boolean };
 
-export const COMMANDS = ['help', 'whoami', 'work', 'blog', 'writing', 'play', 'resume', 'contact', 'theme', 'clear'] as const;
+export const COMMANDS = ['help', 'whoami', 'work', 'blog', 'writing', 'play', 'resume', 'contact', 'theme', 'build', 'clear'] as const;
 
 const ROUTES: Record<string, [string, string]> = {
   work: ['/work/', 'opening ./work …'],
@@ -32,6 +32,7 @@ export function runCommand(input: string): TermOutput {
           { text: '  resume    full resume + PDF', tone: 'muted' },
           { text: '  contact   email and linkedin', tone: 'muted' },
           { text: '  theme     toggle light / dark', tone: 'muted' },
+          { text: '  build     watch an agent build this page', tone: 'muted' },
           { text: '  clear     clear the screen', tone: 'muted' },
         ],
       };
@@ -53,6 +54,8 @@ export function runCommand(input: string): TermOutput {
       };
     case 'theme':
       return { lines: [{ text: 'toggled theme', tone: 'muted' }], toggleTheme: true };
+    case 'build':
+      return { lines: [{ text: 'building this page …', tone: 'muted' }], build: true };
     case 'clear':
       return { lines: [], clear: true };
     default:

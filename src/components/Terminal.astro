@@ -56,6 +56,10 @@ import { resume } from '../data/resume';
       res.lines.forEach((l) => line(l, out));
       out.scrollTop = out.scrollHeight;
       if (res.toggleTheme) document.querySelector<HTMLButtonElement>('[data-theme-toggle]')?.click();
+      if (res.build) {
+        if (document.documentElement.classList.contains('reduced')) line({ text: 'Your device asks for less motion, so this stays off.', tone: 'warn' }, out);
+        else { input.blur(); window.dispatchEvent(new Event('home:build')); }
+      }
       if (res.navigate) setTimeout(() => navigate(res.navigate!), 250);
     });
 

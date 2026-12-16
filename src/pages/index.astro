@@ -8,7 +8,9 @@ import PostList from '../components/PostList.astro';
 import WorkGrid from '../components/WorkGrid.astro';
 import PlayCard from '../components/PlayCard.astro';
 import Terminal from '../components/Terminal.astro';
+import AgentBuild from '../components/AgentBuild.astro';
 import { getPublishedPosts } from '../lib/blog';
+import { BUILT_KEY } from '../lib/build';
 import { resume } from '../data/resume';
 
 const [newest, ...older] = await getPublishedPosts();
@@ -31,18 +33,29 @@ const headline = 'Agentic AI, shipped to production.'.split(' ');
 ---
 <BaseLayout title="Alen Joses R · Senior AI Engineer" description="Alen Joses R builds production agentic AI: agent platforms, MCP registries, evaluation harnesses and guardrails. Senior AI engineer at Red Hat, previously Comcast.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
+  <script slot="head" is:inline define:vars={{ BUILT_KEY }}>
+    // Decide before the first paint, on full page loads only. If the animation script never arrives, show the page.
+    (function () {
+      var root = document.documentElement;
+      if (document.readyState !== 'loading' || location.hash || root.classList.contains('reduced')) return;
+      try { if (localStorage.getItem(BUILT_KEY)) return; } catch (e) { return; }
+      root.classList.add('building');
+      window.buildFailsafe = setTimeout(function () { root.classList.remove('building'); }, 4000);
+    })();
+  </script>
   <section class="wrap hero">
     <div class="intro">
       <p class="accent tag">// senior ai engineer · red hat</p>
-      <h1 data-split>{headline.map((w, i) => <span class="w" style={`--i:${i}`}>{w} </span>)}</h1>
-      <p class="lede">I build agent platforms, MCP registries, evaluation harnesses and guardrails, and I care about the part after the demo: making agents reliable in production. Now at Red Hat AI Factory, previously at Comcast.</p>
+      <h1 data-split data-build="head">{headline.map((w, i) => <span class="w" style={`--i:${i}`}>{w} </span>)}</h1>
+      <p class="lede" data-build="lede">I build agent platforms, MCP registries, evaluation harnesses and guardrails, and I care about the part after the demo: making agents reliable in production. Now at Red Hat AI Factory, previously at Comcast.</p>
     </div>
-    {newest && <div class="featured-slot"><FeaturedPost post={newest} /></div>}
-    <div class="term-slot"><Terminal /></div>
+    {newest && <div class="featured-slot" data-build="panel"><FeaturedPost post={newest} /></div>}
+    <div class="term-slot" data-build="panel"><Terminal /></div>
     <div class="trace-slot"><AgentTrace /></div>
   </section>
 
-  <div class="wrap"><NumberStrip /></div>
+  <div class="wrap" data-build="panel"><NumberStrip /></div>
+  <AgentBuild />
 
   <section class="wrap section">
     <div class="section-head"><h2>Selected work</h2><a href="/work/">ls ./work</a></div>
