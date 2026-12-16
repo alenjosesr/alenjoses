@@ -1,0 +1,29 @@
+---
+const label = 'One agent run has five steps: plan, two tool calls, a hand-off and an answer. The evaluation harness looks at all of them and asks three questions: right tools and arguments, sound path to the answer, agents coordinated well. Only then does the agent move on to production.';
+---
+<svg class="wide" viewBox="0 0 680 290" role="img" aria-label={label}>
+  <defs><marker id="evw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l8 4-8 4z" class="tip" /></marker></defs>
+  <text class="s" x="2" y="16" text-anchor="start">one agent run</text>
+  <g class="line"><path d="M92 50h18" marker-end="url(#evw)" /><path d="M200 50h18" marker-end="url(#evw)" /><path d="M308 50h18" marker-end="url(#evw)" /><path d="M416 50h18" marker-end="url(#evw)" /><path d="M524 206h40" marker-end="url(#evw)" /></g>
+  <g class="line flow"><path d="M47 74v52" marker-end="url(#evw)" /><path d="M155 74v52" marker-end="url(#evw)" /><path d="M263 74v52" marker-end="url(#evw)" /><path d="M371 74v52" marker-end="url(#evw)" /><path d="M479 74v52" marker-end="url(#evw)" /></g>
+  <g class="box"><rect x="2" y="26" width="90" height="48" /><rect x="110" y="26" width="90" height="48" /><rect x="218" y="26" width="90" height="48" /><rect x="326" y="26" width="90" height="48" /><rect x="434" y="26" width="90" height="48" /><rect x="566" y="176" width="112" height="60" /></g>
+  <g class="t"><text x="47" y="55">plan</text><text x="155" y="55">tool call</text><text x="263" y="55">tool call</text><text x="371" y="55">hand-off</text><text x="479" y="55">answer</text><text x="622" y="211">production</text></g>
+  <rect class="frame" x="2" y="128" width="522" height="158" />
+  <rect class="key" x="2" y="128" width="522" height="38" />
+  <text class="on" x="18" y="152" text-anchor="start">evaluation harness</text>
+  <g class="t" text-anchor="start"><text x="46" y="198">right tools, right arguments?</text><text x="46" y="231">sound path to the answer?</text><text x="46" y="264">agents coordinated well?</text></g>
+  <g class="tick"><path d="M18 193l5 5 9-10" /><path d="M18 226l5 5 9-10" /><path d="M18 259l5 5 9-10" /></g>
+</svg>
+<svg class="tall" viewBox="0 0 300 404" role="img" aria-label={label}>
+  <defs><marker id="evt" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l8 4-8 4z" class="tip" /></marker></defs>
+  <text class="s" x="2" y="14" text-anchor="start">one agent run</text>
+  <g class="line"><path d="M90 44h16" marker-end="url(#evt)" /><path d="M194 44h16" marker-end="url(#evt)" /><path d="M254 64v22" marker-end="url(#evt)" /><path d="M210 108h-16" marker-end="url(#evt)" /><path d="M150 342v18" marker-end="url(#evt)" /></g>
+  <g class="line flow"><path d="M46 64v102" marker-end="url(#evt)" /><path d="M150 128v38" marker-end="url(#evt)" /><path d="M254 128v38" marker-end="url(#evt)" /></g>
+  <g class="box"><rect x="2" y="24" width="88" height="40" /><rect x="106" y="24" width="88" height="40" /><rect x="210" y="24" width="88" height="40" /><rect x="210" y="88" width="88" height="40" /><rect x="106" y="88" width="88" height="40" /><rect x="80" y="362" width="140" height="40" /></g>
+  <g class="t"><text x="46" y="49">plan</text><text x="150" y="49">tool call</text><text x="254" y="49">tool call</text><text x="254" y="113">hand-off</text><text x="150" y="113">answer</text><text x="150" y="387">production</text></g>
+  <rect class="frame" x="2" y="168" width="296" height="174" />
+  <rect class="key" x="2" y="168" width="296" height="38" />
+  <text class="on" x="16" y="192" text-anchor="start">evaluation harness</text>
+  <g class="t" text-anchor="start"><text x="42" y="240">right tools, arguments?</text><text x="42" y="279">sound path to answer?</text><text x="42" y="318">good coordination?</text></g>
+  <g class="tick"><path d="M16 235l5 5 9-10" /><path d="M16 274l5 5 9-10" /><path d="M16 313l5 5 9-10" /></g>
+</svg>

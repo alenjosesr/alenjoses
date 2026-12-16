@@ -70,18 +70,25 @@ test('navigation keeps motion and islands working', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-lenis-instances', '0');
 });
 
-test('home shows grouped stack and earlier builds in recruiter order', async ({ page }) => {
+test('home leads with the work and leaves the full resume to the resume page', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Stack' })).toBeVisible();
-  await expect(page.getByText('Agentic AI & Orchestration')).toBeVisible();
-  await expect(page.locator('.stack').getByText('LangGraph', { exact: true })).toBeVisible();
-  await expect(page.getByText('Versatile Land Rover')).toBeVisible();
+  const cards = page.locator('[data-work-card]');
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first()).toContainText('Red Hat');
+  for (const card of await cards.all()) await expect(card.locator('svg[role="img"]:visible')).toHaveCount(1);
   const order = await page.locator('main h2').allTextContents();
   const at = (t: string) => order.findIndex((h) => h.includes(t));
-  expect(at('Selected work')).toBeLessThan(at('Experience'));
-  expect(at('Experience')).toBeLessThan(at('Stack'));
-  expect(at('Stack')).toBeLessThan(at('Earlier builds'));
-  if (at('More writing') !== -1) expect(at('Earlier builds')).toBeLessThan(at('More writing')); // only there from the second article on
+  expect(at('Selected work')).toBeGreaterThan(-1);
+  expect(at('Selected work')).toBeLessThan(at('Background'));
+  for (const resumeOnly of ['Experience', 'Stack', 'Earlier builds']) expect(at(resumeOnly)).toBe(-1);
+  await expect(page.locator('main a[href="/resume/"]').last()).toBeVisible();
+});
+
+test('earlier builds are on the resume page', async ({ page }) => {
+  await page.goto('/resume/');
+  await expect(page.getByText('Versatile Land Rover')).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByText('Versatile Land Rover')).toBeHidden(); // keeps the PDF to two pages
 });
 
 test.describe('featured article', () => {

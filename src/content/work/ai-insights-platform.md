@@ -8,7 +8,7 @@ tags: [agents, analytics, rag, evaluation]
 metrics:
   - { value: '~2 weeks', label: 'analyst investigation time before' }
   - { value: '< 1 min', label: 'with the agentic workflow' }
-order: 2
+order: 3
 featured: true
 ---
 

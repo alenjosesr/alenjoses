@@ -1,0 +1,21 @@
+---
+const label = 'Before, an investigation took an analyst roughly two weeks, drawn as a long bar. With the agentic workflow it takes under a minute, drawn as a thin line. The agent works through incident records and telemetry to produce the answer.';
+---
+<svg class="wide" viewBox="0 0 560 300" role="img" aria-label={label}>
+  <defs><marker id="inw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l8 4-8 4z" class="tip" /></marker></defs>
+  <g class="s" text-anchor="start"><text x="2" y="14">one investigation, before</text><text x="2" y="122">one investigation, with the agent</text></g>
+  <g class="box"><rect x="2" y="26" width="276" height="62" /><rect x="282" y="26" width="276" height="62" /><rect x="2" y="246" width="236" height="48" /><rect x="284" y="246" width="112" height="48" /><rect x="446" y="246" width="112" height="48" /></g>
+  <rect class="key" x="2" y="134" width="5" height="62" />
+  <text class="big ink" x="24" y="174" text-anchor="start">under a minute</text>
+  <g class="line"><path d="M238 270h44" marker-end="url(#inw)" /><path d="M396 270h48" marker-end="url(#inw)" /></g>
+  <g class="t"><text x="140" y="62">week 1</text><text x="420" y="62">week 2</text><text x="120" y="275">incidents and telemetry</text><text x="340" y="275">agent</text><text x="502" y="275">answer</text></g>
+</svg>
+<svg class="tall" viewBox="0 0 300 382" role="img" aria-label={label}>
+  <defs><marker id="int" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l8 4-8 4z" class="tip" /></marker></defs>
+  <g class="s" text-anchor="start"><text x="2" y="14">one investigation, before</text><text x="2" y="116">one investigation, with the agent</text></g>
+  <g class="box"><rect x="2" y="24" width="146" height="56" /><rect x="152" y="24" width="146" height="56" /><rect x="2" y="222" width="140" height="44" /><rect x="158" y="222" width="140" height="44" /><rect x="2" y="306" width="140" height="44" /><rect x="186" y="306" width="112" height="44" /></g>
+  <rect class="key" x="2" y="126" width="5" height="56" />
+  <text class="big ink" x="22" y="163" text-anchor="start">under a minute</text>
+  <g class="line"><path d="M72 266v38" marker-end="url(#int)" /><path d="M228 266v10q0 8-8 8H124q-8 0-8 8v12" marker-end="url(#int)" /><path d="M142 328h42" marker-end="url(#int)" /></g>
+  <g class="t"><text x="75" y="57">week 1</text><text x="225" y="57">week 2</text><text x="72" y="249">incidents</text><text x="228" y="249">telemetry</text><text x="72" y="333">agent</text><text x="242" y="333">answer</text></g>
+</svg>

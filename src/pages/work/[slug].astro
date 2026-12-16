@@ -1,6 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import WorkDiagram from '../../components/work/WorkDiagram.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('work');
@@ -19,6 +20,7 @@ const { title, summary, role, company, period, tags, metrics } = entry.data;
     <dl class="metrics" data-metrics>
       {metrics.map((m) => (<div><dt class="visually-hidden">{m.label}</dt><dd><b>{m.value}</b><span>{m.label}</span></dd></div>))}
     </dl>
+    <div class="picture"><WorkDiagram id={entry.id} caption /></div>
     <div class="prose"><Content /></div>
     <p class="tags faint">{tags.map((t) => `#${t.replace(/\s+/g, '-')}`).join('  ')}</p>
   </article>
@@ -35,6 +37,7 @@ const { title, summary, role, company, period, tags, metrics } = entry.data;
   dd { margin: 0; display: grid; gap: var(--space-1); }
   dd b { font: 800 var(--step-2)/1 var(--font-display); color: var(--accent-ink); letter-spacing: -0.02em; }
   dd span { font-size: var(--step--1); color: var(--muted); }
+  .picture { max-width: 820px; margin-bottom: var(--space-7); }
   .tags { margin-top: var(--space-6); font-size: var(--step--1); }
   @media (max-width: 520px) { .metrics > div + div { border-left: 0; border-top: 1px solid var(--rule); } }
 </style>

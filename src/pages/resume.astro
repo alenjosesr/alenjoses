@@ -54,6 +54,12 @@ const period = (start: string, end: string | null) => `${month(start)} – ${end
       <ul class="body">{resume.openSource.map((o) => <li>{o}</li>)}</ul>
     </section>
 
+    <section class="screen-only">
+      <h2>Earlier builds</h2>
+      <p class="where muted">Before agents: hardware, IoT and robotics.</p>
+      <ul class="body">{resume.earlierBuilds.map((b) => <li><strong>{b.title}</strong>, {b.context}, {b.period}.{b.note ? ` ${b.note}` : ''}</li>)}</ul>
+    </section>
+
     <section>
       <h2>Education</h2>
       {resume.education.map((e) => (

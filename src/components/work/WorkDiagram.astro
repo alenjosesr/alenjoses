@@ -1,0 +1,50 @@
+---
+// One diagram per project. Each has a wide and a tall version, picked by the space it gets.
+import EvalDiagram from './EvalDiagram.astro';
+import TriageDiagram from './TriageDiagram.astro';
+import InsightsDiagram from './InsightsDiagram.astro';
+import RegistryDiagram from './RegistryDiagram.astro';
+interface Props { id: string; caption?: boolean }
+const { id, caption = false } = Astro.props;
+const diagrams: Record<string, { Diagram: typeof EvalDiagram; text: string }> = {
+  'agent-evals-loop-engineering': { Diagram: EvalDiagram, text: 'Every step of the run is checked, not just the final answer.' },
+  'art-triage-agent': { Diagram: TriageDiagram, text: 'The agent prepares the fix. An engineer still makes the call.' },
+  'ai-insights-platform': { Diagram: InsightsDiagram, text: 'Even the thin bar is too wide. Drawn to scale, a minute would be invisible.' },
+  'mcp-registry-reference-architecture': { Diagram: RegistryDiagram, text: 'Teams build agents one way, and the shared platform handles the rest.' },
+};
+const found = diagrams[id];
+---
+{found && (
+  <figure class="diagram" data-diagram>
+    <found.Diagram />
+    {caption && <figcaption>{found.text}</figcaption>}
+  </figure>
+)}
+
+<style>
+  .diagram { margin: 0; container-type: inline-size; }
+  figcaption { font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); margin-top: var(--space-4); }
+  .diagram :global(svg) { display: block; width: 100%; height: auto; font: 400 14px var(--font-mono); text-anchor: middle; }
+  .diagram :global(.tall) { display: none; max-width: 340px; margin-inline: auto; }
+  @container (max-width: 480px) {
+    .diagram :global(.wide) { display: none; }
+    .diagram :global(.tall) { display: block; }
+  }
+  .diagram :global(.line) { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  .diagram :global(.flow) { stroke: var(--accent); stroke-dasharray: 5 5; animation: flow 1.2s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -10; } }
+  .diagram :global(.tip) { fill: var(--muted); stroke: none; }
+  .diagram :global(.box rect) { fill: var(--surface-2); stroke: var(--rule); stroke-width: 1.5; }
+  .diagram :global(.key) { fill: var(--accent); }
+  .diagram :global(.frame) { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+  .diagram :global(.soft) { fill: none; stroke: var(--muted); stroke-dasharray: 4 4; }
+  .diagram :global(.ask) { fill: var(--surface-2); stroke: var(--warn); stroke-width: 1.5; }
+  .diagram :global(.guard) { fill: none; stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .diagram :global(.tick path) { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+  .diagram :global(.t), .diagram :global(.ink) { fill: var(--ink); }
+  .diagram :global(.s) { fill: var(--muted); font-size: 13px; }
+  .diagram :global(.w) { fill: var(--warn); font-size: 13px; }
+  .diagram :global(.on) { fill: var(--on-accent); font-weight: 500; }
+  .diagram :global(.small) { font-size: 13px; font-weight: 400; }
+  .diagram :global(.big) { font: 800 22px var(--font-display); letter-spacing: -0.02em; }
+</style>

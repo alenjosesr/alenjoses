@@ -5,5 +5,5 @@
   <path d="M40 96 q12 -6 26 -4" stroke="#b6ff4a55" fill="none" stroke-dasharray="3 4"/>
   <rect x="190" y="30" width="26" height="26" fill="#ffb54722" stroke="#ffb547"/>
   <rect x="236" y="96" width="34" height="34" fill="#ffb54722" stroke="#ffb547"/>
-  <text x="200" y="148" font-family="Menlo, monospace" font-size="11" fill="#8f9b90">404 · keep it flying</text>
+  <text x="308" y="148" text-anchor="end" font-family="Menlo, monospace" font-size="11" fill="#8f9b90">404 · keep it flying</text>
 </svg>
