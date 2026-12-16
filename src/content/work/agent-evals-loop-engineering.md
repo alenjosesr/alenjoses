@@ -1,15 +1,15 @@
 ---
 title: Agent evaluation and Loop Engineering at AI Factory
 summary: An evaluation harness for multi-agent and MCP workflows, and a framework for safe, observable agent control loops, built for Red Hat's AI Factory platform.
-role: Senior AI Engineer → Senior Software Engineer, AI
+role: Senior AI Engineer
 company: Red Hat
 period: Jun 2026 – Present
 tags: [evals, mcp, guardrails, agent platforms]
 metrics:
   - { value: 'Trajectories', label: 'evaluated, not just final answers' }
   - { value: 'Team-wide', label: 'adoption of Loop Engineering' }
-order: 4
-featured: false
+order: 1
+featured: true
 ---
 
 ## The problem

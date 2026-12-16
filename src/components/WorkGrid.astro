@@ -1,0 +1,13 @@
+---
+// A full-width project, then two side by side, and so on.
+import type { CollectionEntry } from 'astro:content';
+import WorkCard from './WorkCard.astro';
+interface Props { entries: CollectionEntry<'work'>[] }
+const { entries } = Astro.props;
+---
+<div class="grid">{entries.map((e, i) => <WorkCard entry={e} wide={i % 3 === 0} />)}</div>
+
+<style>
+  .grid { display: grid; gap: var(--space-4); }
+  @media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } }
+</style>

@@ -7,7 +7,7 @@ period: Apr 2023 – Mar 2025
 tags: [agents, genai, incident response, rag]
 metrics:
   - { value: '200+', label: 'customer-impacting incidents resolved' }
-order: 1
+order: 2
 featured: true
 ---
 

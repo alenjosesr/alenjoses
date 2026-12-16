@@ -8,8 +8,8 @@ tags: [mcp, a2a, langgraph, guardrails, inference]
 metrics:
   - { value: '5–6', label: 'business organizations supported' }
   - { value: 'MCP + A2A', label: 'standardized in one reference pattern' }
-order: 3
-featured: true
+order: 4
+featured: false
 ---
 
 ## The problem
