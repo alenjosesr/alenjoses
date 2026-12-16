@@ -1,0 +1,32 @@
+<script>
+  import { startBuild } from '../scripts/agent-build';
+  startBuild();
+</script>
+
+<style is:global>
+  /* Until a piece is placed, the headline is see-through, the intro is a faint ghost (so the page still paints early) and panels are covered. */
+  html.building [data-build='head'] .w { color: transparent; }
+  html.building [data-build='lede']:not(.placed) { color: color-mix(in srgb, var(--ink) 10%, transparent); }
+  html.building [data-build='head'].placed .w { color: inherit; }
+  html.building [data-build='panel'] { clip-path: inset(0 100% 100% 0); transition: clip-path 0.45s var(--ease-out); }
+  html.building [data-build='panel'].placed { clip-path: inset(0); }
+  html.building [data-build='lede'] { transition: color 0.4s; }
+  html:is(.building, .built) :is([data-build] .w, [data-trace] li) { animation: none !important; opacity: 1 !important; transform: none !important; }
+  html.building [data-trace] li:not(.on) { visibility: hidden; }
+
+  h1[data-build] { position: relative; }
+  .build-typed { position: absolute; left: 0; top: 0; white-space: pre; }
+  .build-typed.rejected { color: var(--warn); text-decoration: line-through; text-decoration-thickness: 0.07em; }
+  .build-layer { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+  .build-box { position: absolute; border: 1px dashed var(--muted); transform-origin: 0 0; animation: build-box 0.3s var(--ease-out); transition: opacity 0.3s; }
+  .build-box.gone { opacity: 0; }
+  @keyframes build-box { from { transform: scale(0); } }
+  .build-cursor { position: absolute; left: 0; top: 0; z-index: 1; opacity: 0; transition: transform 0.4s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.3s; }
+  .build-cursor.on { opacity: 1; }
+  .build-cursor.following { transition-duration: 0.08s, 0.3s; transition-timing-function: linear; }
+  .build-cursor path { fill: var(--accent); stroke: var(--bg); stroke-width: 1.5; }
+  .build-cursor span { position: absolute; left: 17px; top: 18px; padding: 0.15em 0.6em; background: var(--accent); color: var(--on-accent); font: 500 var(--step--1)/1.5 var(--font-mono); white-space: nowrap; }
+  .build-cursor.warn path { fill: var(--warn); }
+  .build-cursor.warn span { background: var(--warn); color: var(--bg); }
+  .build-skip { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 41; background: var(--surface); }
+</style>

@@ -42,3 +42,9 @@ describe('completeCommand', () => {
     expect(completeCommand('')).toBeNull();
   });
 });
+
+test('build asks the page to replay its build, and help lists it', () => {
+  expect(runCommand('build').build).toBe(true);
+  expect(runCommand('help').lines.some((l) => l.text.includes('build'))).toBe(true);
+  expect(completeCommand('bu')).toBe('build');
+});
