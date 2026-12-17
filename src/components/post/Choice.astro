@@ -1,0 +1,19 @@
+---
+// A row of options for a diagram. Plain radio buttons, so the parent can react in CSS with :has(input[value="…"]:checked).
+interface Props { name: string; label: string; options: { value: string; text: string }[] }
+const { name, label, options } = Astro.props;
+---
+<fieldset>
+  <legend class="visually-hidden">{label}</legend>
+  {options.map((o, i) => <label><input type="radio" name={name} value={o.value} checked={i === 0} autocomplete="off" /><span>{o.text}</span></label>)}
+</fieldset>
+
+<style>
+  fieldset { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-4); padding: 0; border: 0; }
+  label { position: relative; cursor: pointer; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  span { display: block; padding: 0.5em 0.9em; border: 1px solid var(--rule); background: var(--surface); color: var(--text); font: 400 var(--step--1)/1.6 var(--font-mono); }
+  label:hover span { border-color: var(--accent-ink); }
+  input:checked + span { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 500; }
+  input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 3px; }
+</style>
