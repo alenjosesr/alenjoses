@@ -1,0 +1,67 @@
+---
+// Interactive: pick an app to see its tools, then press any tool to see what the gateway answers.
+import Choice from './Choice.astro';
+const apps = ['support-assistant', 'release-helper', 'ticket-admin'];
+const servers = [
+  { name: 'tickets', tools: { search_tickets: apps, get_ticket: ['support-assistant', 'ticket-admin'], delete_ticket: ['ticket-admin'] } },
+  { name: 'docs', tools: { search_docs: ['support-assistant', 'release-helper'], edit_doc: [] } },
+  { name: 'deploys', tools: { list_deploys: ['release-helper'], start_deploy: ['release-helper'] } },
+] as { name: string; tools: Record<string, string[]> }[];
+---
+<figure data-pick>
+  <Choice name="pick-app" label="Pick an app" options={apps.map((a) => ({ value: a, text: a }))} />
+  <div class="servers">
+    {servers.map((s) => (
+      <div class="server">
+        <p>{s.name}</p>
+        {Object.entries(s.tools).map(([tool, allowed]) => <button type="button" data-server={s.name} data-tool={tool} data-apps={allowed.join(' ')}>{tool}</button>)}
+      </div>
+    ))}
+  </div>
+  <p class="answer" role="status" data-answer>Pick an app, then press any tool to try it.</p>
+  <figcaption>Dashed tools are hidden from the app you picked. Press one anyway: the gateway still refuses the call.</figcaption>
+</figure>
+
+<script>
+  const parts = (el: Element) => {
+    const box = el.closest('[data-pick]');
+    return box && { box, app: box.querySelector<HTMLInputElement>('input:checked')!.value, answer: box.querySelector<HTMLElement>('[data-answer]')! };
+  };
+  const can = (tool: HTMLElement, app: string) => tool.dataset.apps!.split(' ').includes(app);
+
+  document.addEventListener('change', (e) => {
+    const p = parts(e.target as Element);
+    if (!p) return;
+    const tools = [...p.box.querySelectorAll<HTMLElement>('[data-tool]')];
+    p.answer.className = 'answer';
+    p.answer.textContent = `${p.app} sees ${tools.filter((t) => can(t, p.app)).length} of ${tools.length} tools. Press one to try it.`;
+  });
+  document.addEventListener('click', (e) => {
+    const tool = (e.target as Element).closest<HTMLElement>('[data-tool]');
+    const p = tool && parts(tool);
+    if (!p) return;
+    const name = `${tool.dataset.server}_${tool.dataset.tool}`;
+    const ok = can(tool, p.app);
+    p.answer.className = `answer ${ok ? 'yes' : 'no'}`;
+    p.answer.textContent = ok
+      ? `Allowed: ${name}. The gateway gets a token for ${tool.dataset.server} and sends the call on.`
+      : `Refused: ${name} isn't on the list for ${p.app}. The call never reaches ${tool.dataset.server}.`;
+  });
+</script>
+
+<style>
+  figure { margin-inline: 0; }
+  .servers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+  .server { display: grid; align-content: start; gap: var(--space-2); padding: var(--space-3); background: var(--surface); border: 1px solid var(--rule); }
+  .server p { margin: 0; font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); }
+  button { padding: 0.5em 0.6em; border: 1px dashed var(--rule); background: none; color: var(--faint); font: 400 var(--step--1)/1.5 var(--font-mono); text-align: left; cursor: pointer; overflow-wrap: anywhere; transition: background-color 0.25s, color 0.25s; }
+  button:hover { border-color: var(--ink); color: var(--ink); }
+  figure:has(:global(input[value='support-assistant']:checked)) [data-apps~='support-assistant'],
+  figure:has(:global(input[value='release-helper']:checked)) [data-apps~='release-helper'],
+  figure:has(:global(input[value='ticket-admin']:checked)) [data-apps~='ticket-admin'] { border: 1px solid var(--accent); color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .answer { margin: var(--space-3) 0 0; min-height: 4.6em; padding: var(--space-3) var(--space-4); border-left: 3px solid var(--rule); background: var(--surface-2); color: var(--text); font: 400 var(--step--1)/1.6 var(--font-mono); }
+  .answer.yes { border-color: var(--accent); }
+  .answer.no { border-color: var(--warn); color: var(--warn); }
+  figcaption { font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); margin-top: var(--space-3); }
+  @media (max-width: 560px) { .servers { grid-template-columns: 1fr; } .server { grid-template-columns: 1fr 1fr; } .server p { grid-column: 1 / -1; } }
+</style>

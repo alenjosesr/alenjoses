@@ -40,6 +40,6 @@ test('opening an article from another page counts it too', async ({ page }) => {
   const methods = await mock(page, { views: 100, show: true });
   await page.goto('/blog/');
   await page.locator(`main a[href="${route}"]`).first().click();
-  await expect(page.locator('.meta')).toContainText('100 views');
+  await expect(page.locator('.post .meta')).toContainText('100 views');
   expect(methods).toEqual(['POST']);
 });

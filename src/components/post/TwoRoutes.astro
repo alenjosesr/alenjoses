@@ -1,0 +1,49 @@
+---
+// Diagram: the same app and server, reached through the gateway or directly.
+import Choice from './Choice.astro';
+const routes = [
+  { value: 'via-gateway', text: 'through the gateway', steps: ['The app sends the call to the gateway.', 'The gateway asks the registry if this tool is allowed and the server is up.', 'The gateway sends the call on, with a new token.'] },
+  { value: 'direct', text: 'direct', steps: ['The app asks the registry which servers it may use, and where they are.', 'The app gets a token for one of them.', 'The app calls the server, and the server checks the tool rule itself.'] },
+];
+---
+<figure data-play>
+  <Choice name="route" label="Pick a route" options={routes} />
+  <div class="body">
+    <svg viewBox="0 0 340 250" role="img" aria-label="Through the gateway: app to gateway to server, while the gateway asks the registry. Direct: the app asks the registry, then calls the server itself.">
+      <defs><marker id="tr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0l8 4-8 4z" class="tip" /></marker></defs>
+      <g class="via-gateway"><path class="call" d="M44 99V26H122" marker-end="url(#tr)" /><path class="call" d="M218 26H296V97" marker-end="url(#tr)" /><path class="ask" d="M170 50V198" marker-end="url(#tr)" /><text x="180" y="120" text-anchor="start">allowed?</text><text x="180" y="137" text-anchor="start">up?</text></g>
+      <g class="direct"><path class="ask" d="M44 149V224H122" marker-end="url(#tr)" /><path class="call" d="M86 124H250" marker-end="url(#tr)" /><text x="52" y="186" text-anchor="start">which servers?</text><text x="170" y="114">the call</text></g>
+      <g class="box"><rect x="2" y="101" width="84" height="48" /><rect x="124" y="2" width="94" height="48" class="gate" /><rect x="252" y="99" width="86" height="48" /></g>
+      <rect class="key" x="124" y="200" width="94" height="48" />
+      <g class="t"><text x="44" y="130">app</text><text x="171" y="31" class="gate-t">gateway</text><text x="295" y="128">server</text></g>
+      <text class="on" x="171" y="229">registry</text>
+    </svg>
+    {routes.map((r) => <ol class={r.value}>{r.steps.map((s) => <li>{s}</li>)}</ol>)}
+  </div>
+  <figcaption>On the direct route, nothing stands between the app and the server. The server has to do its own checking.</figcaption>
+</figure>
+
+<script>import '../../scripts/play-figures';</script>
+
+<style>
+  figure { margin-inline: 0; }
+  .body { display: grid; grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); gap: var(--space-5); align-items: center; }
+  svg { width: 100%; height: auto; font: 400 13px var(--font-mono); text-anchor: middle; }
+  svg g > text { fill: var(--muted); font-size: 12px; }
+  path { fill: none; stroke-width: 1.5; }
+  .call { stroke: var(--accent); stroke-width: 2.5; }
+  .ask { stroke: var(--muted); stroke-dasharray: 5 5; }
+  .play .ask { animation: flow 1.2s linear 8; }
+  @keyframes flow { to { stroke-dashoffset: -10; } }
+  .tip { fill: var(--ink); }
+  .box rect { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+  .key { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+  svg .t text, svg .on { fill: var(--ink); font-size: 13px; }
+  ol { margin: 0; font-size: 0.95rem; line-height: 1.55; }
+  .gate, .gate-t { transition: opacity 0.3s; }
+  figure:has(:global(input[value='via-gateway']:checked)) .direct, figure:has(:global(input[value='direct']:checked)) .via-gateway { display: none; }
+  figure:has(:global(input[value='direct']:checked)) .gate { stroke-dasharray: 4 4; }
+  figure:has(:global(input[value='direct']:checked)) .t .gate-t { fill: var(--faint); }
+  figcaption { font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); margin-top: var(--space-3); }
+  @media (max-width: 560px) { .body { grid-template-columns: 1fr; gap: var(--space-4); } ol { min-height: 12.5em; } }
+</style>

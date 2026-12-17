@@ -1,0 +1,70 @@
+---
+// Diagram: the whole system. Solid lines are tool calls; dashed lines are everything that makes them safe.
+const label = 'Apps send tool calls to the gateway, and the gateway sends them on to the servers. The gateway asks the registry whether a call is allowed and whether the server is up. Servers send the registry their heartbeats and tool lists. People set the rules on an admin screen, and the registry keeps everything in Postgres. Apps and the gateway get their tokens from the sign-in system.';
+const y = [81, 125, 169];
+const apps = ['support', 'releases', 'ticket admin'];
+const servers = ['tickets', 'docs', 'deploys'];
+---
+<figure data-play>
+  <svg class="wide" viewBox="0 0 700 360" role="img" aria-label={label}>
+    <defs><marker id="mw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l8 4-8 4z" class="tip" /></marker></defs>
+    <g class="call">
+      {y.map((v) => <path d={`M132 ${v}C200 ${v} 200 125 251 125`} marker-end="url(#mw)" />)}
+      {y.map((v) => <path d={`M437 125C490 125 495 ${v} 566 ${v}`} marker-end="url(#mw)" />)}
+    </g>
+    <g class="side">
+      <path d="M255 21H67V60" marker-end="url(#mw)" /><path d="M345 40V94" marker-end="url(#mw)" />
+      <path d="M345 156V218" marker-end="url(#mw)" /><path d="M132 252H251" marker-end="url(#mw)" />
+      <path d="M633 188V252H439" marker-end="url(#mw)" /><path d="M345 284V320" marker-end="url(#mw)" />
+    </g>
+    {y.map((v, i) => <circle class="dot" r="4" style={`offset-path: path('M132 ${v}C200 ${v} 200 125 251 125L437 125C490 125 495 ${y[2 - i]} 566 ${y[2 - i]}'); animation-delay: ${i * 0.8}s`} />)}
+    <g class="box">
+      {y.map((v) => <><rect x="2" y={v - 19} width="130" height="38" /><rect x="568" y={v - 19} width="130" height="38" /></>)}
+      <rect x="255" y="2" width="180" height="38" /><rect x="255" y="96" width="180" height="60" class="gate" /><rect x="2" y="233" width="130" height="38" /><rect x="255" y="322" width="180" height="36" />
+    </g>
+    <rect class="key" x="255" y="220" width="180" height="64" />
+    <g class="t">
+      {apps.map((a, i) => <text x="67" y={y[i] + 5}>{a}</text>)}{servers.map((s, i) => <text x="633" y={y[i] + 5}>{s}</text>)}
+      <text x="345" y="26">sign-in system</text><text x="345" y="122">gateway</text><text x="67" y="257">admin screen</text><text x="345" y="345">Postgres</text>
+    </g>
+    <g class="on"><text x="345" y="248">registry</text><text class="small" x="345" y="268">servers, rules, health</text></g>
+    <g class="s"><text x="345" y="141">checks, routes, logs</text><text x="67" y="206">AI apps</text><text x="168" y="14">tokens</text><text x="355" y="72" text-anchor="start">tokens</text><text x="355" y="192" text-anchor="start">allowed? up?</text><text x="192" y="244">rules</text><text x="536" y="244">heartbeats, tool lists</text><text x="698" y="50" text-anchor="end">MCP servers</text></g>
+  </svg>
+  <svg class="tall" viewBox="0 0 320 478" role="img" aria-label={label}>
+    <defs><marker id="mt" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0l8 4-8 4z" class="tip" /></marker></defs>
+    <g class="call"><path d="M52 112C52 140 120 134 120 162" marker-end="url(#mt)" /><path d="M160 112V162" marker-end="url(#mt)" /><path d="M268 112C268 140 200 134 200 162" marker-end="url(#mt)" /><path d="M170 216V260" marker-end="url(#mt)" /></g>
+    <g class="side"><path d="M52 36V70" marker-end="url(#mt)" /><path d="M42 190H10V360" marker-end="url(#mt)" /><path d="M310 19H314V190H280" marker-end="url(#mt)" /><path d="M220 316V360" marker-end="url(#mt)" /><path d="M78 442V426" marker-end="url(#mt)" /><path d="M242 424V440" marker-end="url(#mt)" /></g>
+    <circle class="dot" r="4" style="offset-path: path('M160 112V260')" />
+    <g class="box"><rect x="2" y="2" width="308" height="34" /><rect x="2" y="72" width="98" height="40" /><rect x="111" y="72" width="98" height="40" /><rect x="220" y="72" width="88" height="40" /><rect x="42" y="164" width="236" height="52" class="gate" /><rect x="22" y="262" width="296" height="54" class="group" /><rect x="30" y="270" width="88" height="38" /><rect x="126" y="270" width="88" height="38" /><rect x="222" y="270" width="88" height="38" /><rect x="2" y="442" width="152" height="34" /><rect x="166" y="442" width="152" height="34" /></g>
+    <rect class="key" x="2" y="362" width="316" height="62" />
+    <g class="t"><text x="156" y="24">sign-in system</text><text x="51" y="97">support</text><text x="160" y="97">releases</text><text x="264" y="97">admin</text><text x="160" y="187">gateway</text><text x="74" y="294">tickets</text><text x="170" y="294">docs</text><text x="266" y="294">deploys</text><text x="78" y="464">admin screen</text><text x="242" y="464">Postgres</text></g>
+    <g class="on"><text x="160" y="390">registry</text><text class="small" x="160" y="410">servers, rules, health</text></g>
+    <g class="s"><text x="160" y="205">checks, routes, logs</text><text x="62" y="58" text-anchor="start">tokens</text><text x="18" y="344" text-anchor="start">allowed? up?</text><text x="230" y="344" text-anchor="start">heartbeats</text><text x="180" y="244" text-anchor="start">calls</text></g>
+  </svg>
+  <figcaption>Solid lines are tool calls. Dashed lines are the tokens, rules and health checks that keep them safe.</figcaption>
+</figure>
+
+<script>import '../../scripts/play-figures';</script>
+
+<style>
+  figure { margin-inline: 0; }
+  svg { width: 100%; height: auto; font: 400 14px var(--font-mono); text-anchor: middle; }
+  .tall { display: none; max-width: 360px; margin-inline: auto; }
+  .call, .side { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  .call { stroke: var(--ink); }
+  .side { stroke-dasharray: 5 5; }
+  .tip { fill: var(--muted); stroke: none; }
+  .box rect { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+  .box .gate { stroke: var(--ink); }
+  .box .group { fill: none; stroke-dasharray: 2 4; }
+  .key { fill: var(--accent); }
+  .t { fill: var(--ink); }
+  .on { fill: var(--on-accent); font-weight: 500; }
+  .on .small { font-size: 12px; font-weight: 400; }
+  .s { fill: var(--muted); font-size: 12px; }
+  .dot { fill: var(--accent); opacity: 0; }
+  .play .dot { animation: travel 2.6s ease-in-out 4; }
+  @keyframes travel { 0% { offset-distance: 0%; opacity: 1; } 90% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+  figcaption { font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); margin-top: var(--space-3); }
+  @media (max-width: 640px) { .wide { display: none; } .tall { display: block; } }
+</style>

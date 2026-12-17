@@ -1,0 +1,54 @@
+---
+// Diagram: one call, two tokens. Below it, the first token tried at the wrong door.
+const label = 'The app calls the gateway with a token made for the gateway. The gateway calls the ticket server with a second token, made for tickets. If the first token is sent straight to the ticket server, the server refuses it, because it was not made for tickets.';
+---
+<figure data-play>
+  <div role="img" aria-label={label}>
+    <div class="row">
+      <span class="box">app</span>
+      <span class="way"><span class="badge round a">for: gateway</span></span>
+      <span class="box">gateway</span>
+      <span class="way"><span class="badge new b">for: tickets</span></span>
+      <span class="box">ticket server</span>
+    </div>
+    <div class="row bad">
+      <span class="box">app</span>
+      <span class="way long"><span class="badge round c">for: gateway</span><span class="x">✕ refused</span></span>
+      <span class="box">ticket server</span>
+    </div>
+  </div>
+  <figcaption>The round token opens the gateway and nothing else. The ticket server only accepts the square one, which was made for it.</figcaption>
+</figure>
+
+<script>import '../../scripts/play-figures';</script>
+
+<style>
+  figure { margin-inline: 0; }
+  .row { display: flex; align-items: center; font: 400 0.875rem/1.4 var(--font-mono); }
+  .row + .row { margin-top: var(--space-5); padding-top: var(--space-5); border-top: 1px dashed var(--rule); }
+  .box { flex: none; padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--rule); color: var(--ink); }
+  .way { --from: translateX(-2.2rem); position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 2.6rem; }
+  .way::before { content: ''; position: absolute; inset: 50% 0 auto; border-top: 1.5px solid var(--muted); }
+  .badge { position: relative; padding: 0.3em 0.7em; background: var(--bg); border: 1.5px solid var(--ink); color: var(--ink); font-size: 0.8125rem; white-space: nowrap; }
+  .round { border-radius: 99px; }
+  .new { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 500; }
+  .bad .way::before { border-top: 1.5px dashed var(--warn); }
+  .long { justify-content: space-evenly; }
+  .x { position: relative; padding: 0.3em 0.7em; background: var(--bg); color: var(--warn); font-size: 0.8125rem; white-space: nowrap; }
+  .play .a { animation: slide-a 6s ease-in-out 2 both; }
+  .play .b { animation: slide-b 6s ease-in-out 2 both; }
+  .play .c { animation: slide-c 6s ease-in-out 2 both; }
+  .play .x { animation: refuse 6s linear 2 both; }
+  @keyframes slide-a { 0% { transform: var(--from); opacity: 0; } 5% { opacity: 1; } 22%, 100% { transform: none; opacity: 1; } }
+  @keyframes slide-b { 0%, 26% { transform: var(--from); opacity: 0; } 32% { opacity: 1; } 48%, 100% { transform: none; opacity: 1; } }
+  @keyframes slide-c { 0%, 54% { transform: var(--from); opacity: 0; } 58% { opacity: 1; } 74%, 100% { transform: none; opacity: 1; } }
+  @keyframes refuse { 0%, 76% { opacity: 0; } 80%, 100% { opacity: 1; } }
+  figcaption { font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); margin-top: var(--space-4); }
+  @media (max-width: 640px) {
+    .row { flex-direction: column; align-items: stretch; text-align: center; }
+    .way { --from: translateY(-1.4rem); min-height: 5rem; }
+    .way::before { inset: 0 auto 0 50%; border-top: 0; border-left: 1.5px solid var(--muted); }
+    .bad .way::before { border-top: 0; border-left: 1.5px dashed var(--warn); }
+    .long { flex-direction: column; min-height: 6.5rem; }
+  }
+</style>

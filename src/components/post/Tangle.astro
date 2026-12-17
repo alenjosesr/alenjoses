@@ -1,0 +1,54 @@
+---
+// Diagram: four apps and five servers, wired one by one (20 lines) or through one gateway (9 lines).
+import Choice from './Choice.astro';
+const apps = [34, 88, 142, 196];
+const servers = [20, 68, 115, 162, 210];
+---
+<figure data-play data-then="one">
+  <Choice name="tangle" label="How the apps connect" options={[{ value: 'every', text: 'every app to every server' }, { value: 'one', text: 'through one gateway' }]} />
+  <div class="body">
+    <svg viewBox="0 0 340 230" role="img" aria-label="Four apps and five servers. Connected one by one they need twenty lines. Through one gateway they need nine: four from the apps and five to the servers.">
+      <g class="many">{apps.flatMap((a) => servers.map((s) => <path d={`M66 ${a}L258 ${s}`} />))}</g>
+      <g class="few">
+        {apps.map((a) => <path pathLength="1" d={`M66 ${a}L130 115`} />)}
+        {servers.map((s) => <path pathLength="1" d={`M206 115L258 ${s}`} />)}
+        <rect x="126" y="92" width="84" height="46" /><text x="168" y="120">gateway</text>
+      </g>
+      <g class="box">
+        {apps.map((a, i) => <><rect x="2" y={a - 16} width="64" height="32" /><text x="34" y={a + 5}>app {i + 1}</text></>)}
+        {servers.map((s, i) => <><rect x="258" y={s - 16} width="80" height="32" /><text x="298" y={s + 5}>server {i + 1}</text></>)}
+      </g>
+    </svg>
+    <p class="count" aria-live="polite"><span class="n many">20</span><span class="n few">9</span><span class="what">connections to set up, secure and keep working</span></p>
+  </div>
+  <figcaption>The same four apps and five servers. Add a sixth server and the first way needs four more connections. The second needs one.</figcaption>
+</figure>
+
+<script>import '../../scripts/play-figures';</script>
+
+<style>
+  figure { margin-inline: 0; }
+  .body { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: var(--space-5); align-items: center; }
+  svg { width: 100%; height: auto; font: 400 13px var(--font-mono); text-anchor: middle; }
+  path { fill: none; stroke-width: 1.5; }
+  path, .few rect, .few text { transition: opacity 0.5s, stroke-dashoffset 0.9s var(--ease-out); }
+  .many path { stroke: var(--warn); opacity: 0.75; }
+  .few path { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 1; }
+  .few rect { fill: var(--accent); }
+  .few text { fill: var(--on-accent); font-weight: 500; }
+  .box rect { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+  .box text { fill: var(--ink); }
+  .count { margin: 0; font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); }
+  .n { display: block; font: 800 4.5rem/1 var(--font-display); letter-spacing: -0.04em; }
+  .n.many { color: var(--warn); }
+  .n.few { color: var(--accent-ink); }
+  figure:has(:global(input[value='every']:checked)) .few :is(path, rect, text) { opacity: 0; stroke-dashoffset: 1; }
+  figure:has(:global(input[value='every']:checked)) .n.few, figure:has(:global(input[value='one']:checked)) .n.many { display: none; }
+  figure:has(:global(input[value='one']:checked)) .many path { opacity: 0; }
+  figcaption { font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); margin-top: var(--space-3); }
+  @media (max-width: 560px) {
+    .body { grid-template-columns: 1fr; gap: var(--space-3); }
+    .count { order: -1; display: flex; align-items: center; gap: var(--space-3); }
+    .n { font-size: 3rem; }
+  }
+</style>

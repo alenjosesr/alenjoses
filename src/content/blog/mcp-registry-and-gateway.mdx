@@ -1,0 +1,194 @@
+---
+title: 'Register each MCP server once, not in every app'
+description: 'How an MCP registry and gateway give every AI app the right tools, with one place to control access and see which servers are up.'
+pubDate: 2026-12-17
+tags: [mcp, architecture]
+heroImage: '/blog/mcp-registry-and-gateway.png'
+heroAlt: 'Left: four apps, each with its own copy of the same server list. Right: one registry that holds the list once.'
+ogImage: '/blog/mcp-registry-and-gateway-preview.png'
+---
+import Tangle from '../../components/post/Tangle.astro';
+import RegistryMap from '../../components/post/RegistryMap.astro';
+import PickApp from '../../components/post/PickApp.astro';
+import TwoTokens from '../../components/post/TwoTokens.astro';
+import TwoRoutes from '../../components/post/TwoRoutes.astro';
+import HeartbeatTimeline from '../../components/post/HeartbeatTimeline.astro';
+
+Connecting one AI app to one MCP server is easy. The trouble starts when you have several of both.
+
+MCP, the Model Context Protocol, is a standard way for AI apps to use outside tools. An MCP server offers a set of tools, such as "search tickets" or "read a document", and an app connects to it to use them.
+
+Now say you have four apps and five servers. If every app connects to every server, that's twenty connections, each with its own address, credentials and idea of what the app may do. Then someone asks a simple question: "Which apps can delete a ticket?" Nobody knows without checking all four.
+
+I ran into this at a previous company. There were many MCP servers to connect to, and looking after each one separately got harder with every new one. So I built an MCP registry. Each server is registered once. Each app connects to one place, and that place decides what the app can see.
+
+<Tangle />
+
+## The registry knows, the gateway routes
+
+These two words often get mixed up, so here is how I use them.
+
+- **The registry** is the record. It knows which servers exist, what tools they offer, whether they're up, and which app may use what.
+- **The gateway** is the road. Apps send their tool calls to it, and it passes each call to the right server.
+
+An app can also use the registry without sending its calls through the gateway. I'll come back to that.
+
+<RegistryMap />
+
+This design is for servers you reach over the network, not for ones that run on someone's laptop.
+
+## 1. A server registers itself
+
+When a server starts, it tells the registry its name, version, address and tools. In mine, that record lived in Postgres. You don't need anything more exotic.
+
+The server also has to prove who it is. If anyone can register, anyone can add a server called `payments` and wait for apps to send it data. So the server signs in with its own credentials. The registry checks that this identity may use that name and that address. Give every server a named owner too, so there's someone to call.
+
+## 2. It keeps saying "I'm alive"
+
+Registering once isn't enough, because servers crash. So each server sends the registry a small message on a timer, called a heartbeat.
+
+Say it's every 30 seconds. If the registry misses three in a row, it marks the server as unavailable and stops offering its tools. When the heartbeats return, so do the tools. A shorter timer spots a crash sooner, but also reacts to every small network problem.
+
+Save the time of the last heartbeat, not just "up" or "down". Then "is it available?" is a simple query, and the answer can't go stale.
+
+This matters more for AI apps than for ordinary ones. If a model is offered a broken tool, it may call it, fail, and try again. It's better not to offer the tool at all.
+
+MCP has no message for this, so the heartbeat belongs in your registry's own API. The registry can check from its side as well. Since the [July 2026 version](https://modelcontextprotocol.io/specification/2026-07-28/changelog), every MCP server must answer a `server/discover` request. The heartbeat says the server is running. The check shows that the registry can reach it.
+
+<Callout kind="warn" title="A heartbeat can lie">It proves the process is running, not that the tools work. If your ticket server can't reach its database, it should report that instead of sending a cheerful heartbeat.</Callout>
+
+## 3. Each app gets its own view
+
+Every app is a client in the registry, with its own rules. For example:
+
+```yaml
+client: support-assistant
+servers:
+  tickets:
+    tools: [search_tickets, get_ticket]
+  docs:
+    tools: [search_docs]
+    direct: true    # explained below
+```
+
+The ticket server also has a `delete_ticket` tool. The support assistant will never see it, because it isn't on the list.
+
+Anything not listed is denied. When a team adds a new tool to its server, no app gets it by accident.
+
+An admin screen on top of these rules helps. The person who decides access can see every app, server and tool in one place, and change a rule without a code release. "Which apps can delete a ticket?" becomes a search.
+
+## 4. Watch for tools that change
+
+Approving a tool by name isn't enough. The model reads each tool's description to decide what to do, so a changed description can change how your app behaves, even when your own code hasn't changed.
+
+So the registry I built didn't only check that servers were up. It also kept comparing what each server offered with what it had on record, and told the apps when something like a tool description changed.
+
+If you build this, decide what happens next. I'd do it in this order:
+
+1. When you approve a tool, save a fingerprint (a hash) of its description and inputs.
+2. If the server later shows something different, hide the tool until its owner reviews it.
+3. Tell the apps. MCP has a [standard notification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) for a changed tool list, and apps can subscribe to it.
+
+This won't catch a tool that was bad from the start, so the first review matters most.
+
+## 5. Check the call, not only the list
+
+Hiding a tool is useful. The model has fewer tools to choose from. But hiding is not security, because something can still send a call with the hidden tool's name.
+
+So the gateway applies the rules twice: when the app asks for its list of tools, and again on every call.
+
+<PickApp />
+
+A simplified version of that check:
+
+```python
+def call_tool(request):
+    app, user = verify_token(request.token, audience="mcp-gateway")
+    server, tool = registry.find_tool(request.tool)   # "tickets_get_ticket"
+
+    if not rules.allow(app, server, tool):
+        raise Forbidden()
+    if registry.needs_review(server, tool):           # changed since approval
+        raise Unavailable(tool)
+
+    target = registry.healthy_copy(server)
+    if target is None:
+        raise Unavailable(server)
+
+    # A new token, made for this server. Never forward the app's token.
+    token = get_token(audience=server, app=app, user=user)
+    audit.log(app, user, server, tool)
+    return forward(target, request, token, timeout=10)
+```
+
+Three things to get right around it:
+
+- **Names.** Two servers can both have a tool called `search`. Add the server's registered name in front, such as `docs_search`. MCP allows a dot there, but [Claude's API](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) doesn't.
+- **Caching.** If each app gets a different tool list, mark the list as private. Otherwise a shared cache could give one app another app's list.
+- **The back door.** Servers must refuse calls that skip the gateway, unless direct access is approved. Otherwise your rules are only a suggestion.
+
+## 6. Use a new token for every hop
+
+A token is like a visitor's badge, and it should open one door only.
+
+The app's token is made for the gateway. When the gateway calls the ticket server, it doesn't pass that token on. It gets a second one, made for the ticket server. Both come from an authorization server, usually the sign-in system your company already has. Each side checks that the token it received was meant for it.
+
+<TwoTokens />
+
+If the gateway passed the same token everywhere, one leaky server could use it to act as the app on all the others. The [MCP specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) forbids this too.
+
+If the app is acting for a person, keep that person's identity in the second token. Otherwise your logs will only say "the gateway did it".
+
+## Two ways to reach a server
+
+**Through the gateway.** The app knows one address. The gateway checks, routes and logs every call.
+
+**Directly.** The app asks the registry which servers it may use and where they are. It gets a token for one of them and calls it without the gateway in between.
+
+Direct access needs two yeses. The server has to accept direct calls, which it says when it registers. And the app's rule has to allow it, which is what `direct: true` means in the example.
+
+<TwoRoutes />
+
+| | Through the gateway | Direct |
+|---|---|---|
+| Who checks the tool rule | The gateway, on every call | The server, on its own |
+| Logs | In one place | Each server must send its own |
+| If the gateway goes down | Calls stop | Calls continue until their tokens expire |
+
+The first row is the one to remember. When an app goes direct, the gateway isn't there to stop a forbidden call. The allowed tools have to be written into the token, and the server has to check them.
+
+Keep direct tokens short-lived too. If you remove an app's access, a token it already holds may work until it expires.
+
+I'd start with the gateway for everything. Open the direct route when you have a reason, such as large responses or a delay you can measure.
+
+## Plan for things going down
+
+**A server.** One improvement I'd make is fallback copies. Run two or more copies of an important server, and let the gateway send calls to a healthy one. Track heartbeats for each copy, and call the server down only when every copy is.
+
+<HeartbeatTimeline />
+
+Two rules keep this safe. Every copy must run the same version with the same tools. And be careful with retries: if a call times out, the server may have done the work already. Repeating a search is fine. Repeating "create ticket" may give you two tickets.
+
+**The gateway.** You've put one thing in front of every tool, so run more than one copy of it as well.
+
+**The registry.** If the registry loses its own connection, every server seems to go quiet at once. Hiding every tool would turn a small problem into a full outage. So if they all disappear together, suspect the registry first: keep the last known list for a short time and raise an alert. Once that list is too old to trust, refuse the calls. Don't let them through unchecked.
+
+## Why not Kubernetes or an API gateway?
+
+Keep them if you have them. They're good at addresses, health checks, traffic and running several copies, and you shouldn't build those again.
+
+What they usually don't know is what's inside an MCP call: which app may use which tool, or whether a tool's description changed since someone approved it. That's the part to add, and it can sit on top of what you already run.
+
+## Do you need one?
+
+With one app and two servers, no. Connect them and move on.
+
+It starts to pay off when several teams share servers, when apps need different access to the same server, or when nobody can quickly answer "who can call this tool?"
+
+You may not have to write it all yourself. Look at open source options such as [MCP Gateway & Registry](https://github.com/agentic-community/mcp-gateway-registry) and [ContextForge](https://github.com/IBM/mcp-context-forge) first. The [official MCP Registry](https://modelcontextprotocol.io/registry/about) is only for public servers and its code isn't made for self-hosting, but you can follow its API format for your own.
+
+## Start with a list
+
+Before you build anything, make a table with four columns: app, server, tools it uses, and who approved it. Fill it in for what you run today.
+
+If that takes ten minutes, you may not need a registry yet. If you can't finish it, you've found your first reason to build one. That table is also the first version of your rules.
