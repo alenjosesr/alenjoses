@@ -2,6 +2,7 @@
 title: 'Register each MCP server once, not in every app'
 description: 'How an MCP registry and gateway give every AI app the right tools, with one place to control access and see which servers are up.'
 pubDate: 2026-12-17
+updatedDate: 2026-12-19
 tags: [mcp, architecture]
 heroImage: '/blog/mcp-registry-and-gateway.png'
 heroAlt: 'Left: four apps, each with its own copy of the same server list. Right: one registry that holds the list once.'
@@ -186,6 +187,8 @@ With one app and two servers, no. Connect them and move on.
 It starts to pay off when several teams share servers, when apps need different access to the same server, or when nobody can quickly answer "who can call this tool?"
 
 You may not have to write it all yourself. Look at open source options such as [MCP Gateway & Registry](https://github.com/agentic-community/mcp-gateway-registry) and [ContextForge](https://github.com/IBM/mcp-context-forge) first. The [official MCP Registry](https://modelcontextprotocol.io/registry/about) is only for public servers and its code isn't made for self-hosting, but you can follow its API format for your own.
+
+I've also built an open source one around the ideas in this article: [mcp-gateway](https://github.com/alenjosesr/mcp-gateway). When a tool changes, it stays hidden until a person approves it, and you see exactly which words changed. It's still early, but you can [run the demo on your laptop](https://alenjosesr.github.io/mcp-gateway/get-started/demo/) in about five minutes.
 
 ## Start with a list
 
