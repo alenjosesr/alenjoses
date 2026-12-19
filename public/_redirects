@@ -1,3 +1,6 @@
 # Old single-page site URLs
 /futuristic_linkedin_portfolio.html  /  301
 /index.html                          /  301
+
+# Short links for sharing. 302, so the target can change later.
+/mcp-gateway  https://alenjosesr.github.io/mcp-gateway/get-started/demo/  302

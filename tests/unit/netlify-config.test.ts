@@ -21,3 +21,9 @@ test('old site URLs redirect home permanently', () => {
   expect(redirects).toMatch(/^\/futuristic_linkedin_portfolio\.html\s+\/\s+301$/m);
   expect(redirects).toMatch(/^\/index\.html\s+\/\s+301$/m);
 });
+
+test('the short mcp-gateway link opens the demo', () => {
+  expect(redirects).toMatch(
+    /^\/mcp-gateway\s+https:\/\/alenjosesr\.github\.io\/mcp-gateway\/get-started\/demo\/\s+302$/m,
+  );
+});
