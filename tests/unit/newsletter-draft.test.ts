@@ -50,6 +50,8 @@ test('unknown articles, drafts and missing covers are refused', () => {
   expect(() => readArticle('no-such-post')).toThrow('No article called no-such-post');
   expect(() => readArticle('x', fakeSite('title: X\ndescription: Y\ndraft: true'))).toThrow('x is still a draft');
   expect(() => readArticle('x', fakeSite('title: X\ndescription: Y', false))).toThrow('Missing cover: public/blog/x.png');
+  expect(() => readArticle('x', fakeSite('description: Y'))).toThrow('x has no title');
+  expect(() => readArticle('x', fakeSite('title: X'))).toThrow('x has no description');
   expect(readArticle('x', fakeSite("title: 'X: \"quoted\"'\ndescription: Y\ntags: [a, b]")).title).toBe('X: "quoted"');
 });
 

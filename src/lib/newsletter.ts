@@ -1,12 +1,17 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 
 // Shared by the subscribe and confirm functions and the draft script.
 export const SITE = 'https://alenjoses.com';
 export const FROM = 'Alen Joses R <newsletter@alenjoses.com>';
 export const REPLY_TO = 'info@alenjoses.com';
-export const BOTS = /bot|crawl|spider|preview|headless|lighthouse|^$/i;
+export { BOTS } from './bots';
 
-const WEEK = 7 * 864e5;
+/** A confirm link works for a week. */
+export const WEEK = 7 * 864e5;
+/** One confirm email per address per hour, so nobody can flood an inbox. */
+export const COOLDOWN = 36e5;
+/** Resend's free plan sends 100 emails a day; keep some for everything else. */
+export const DAILY_CAP = 80;
 
 export function isEmail(value: unknown): value is string {
   if (typeof value !== 'string') return false;
@@ -14,24 +19,21 @@ export function isEmail(value: unknown): value is string {
   return v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 }
 
-// The confirm link carries the Resend contact id, a time and a signature. Never the email address.
-const sign = (body: string, secret: string) => createHmac('sha256', secret).update(body).digest('base64url');
+export const normalizeEmail = (value: string) => value.trim().toLowerCase();
 
-export function signToken(contactId: string, secret: string, now = Date.now()): string {
-  const body = `${contactId}.${now}`;
-  return `${body}.${sign(body, secret)}`;
+// The confirm link carries a time and a random id. Never the email address.
+export const newToken = (now = Date.now()) => `${now.toString(36)}-${randomUUID()}`;
+
+/** Milliseconds since the token was made, or null if it isn't one of ours. */
+export function tokenAge(token: string, now = Date.now()): number | null {
+  const m = /^([0-9a-z]{6,12})-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.exec(token);
+  if (!m) return null;
+  const age = now - parseInt(m[1], 36);
+  return age >= 0 ? age : null;
 }
 
-export function verifyToken(token: string, secret: string, now = Date.now(), maxAgeMs = WEEK): string | null {
-  const parts = token.split('.');
-  if (parts.length !== 3) return null;
-  const [id, ts, sig] = parts;
-  const want = Buffer.from(sign(`${id}.${ts}`, secret));
-  const got = Buffer.from(sig);
-  if (!id || got.length !== want.length || !timingSafeEqual(got, want)) return null;
-  const age = now - Number(ts);
-  return age >= 0 && age <= maxAgeMs ? id : null;
-}
+/** Stored instead of the address, to remember who was sent a confirm email. */
+export const addressKey = (email: string, secret: string) => createHmac('sha256', secret).update(email).digest('hex');
 
 /** Light "printout" colours: dark emails break in Gmail and Outlook. */
 export const MAIL = { bg: '#f4f5f0', card: '#ffffff', rule: '#c8cec4', ink: '#0f1210', text: '#1d231f', small: '#5f6a62', accent: '#2f6b00' };

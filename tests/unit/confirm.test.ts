@@ -1,65 +1,97 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import confirm from '../../netlify/functions/confirm.mts';
-import { signToken } from '../../src/lib/newsletter';
+import { newToken } from '../../src/lib/newsletter';
+import { EMAIL, type Routes, resend, state, store, useNewsletterEnv } from './newsletter-fakes';
 
-const SECRET = 'a-test-secret-that-is-long-enough-123';
-let calls: { method: string; url: string; body: any }[];
-
-function resend(status = 200) {
-  vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit = {}) => {
-    calls.push({ method: init.method ?? 'GET', url, body: init.body ? JSON.parse(String(init.body)) : undefined });
-    return Response.json({ object: 'contact', id: 'c1' }, { status });
-  }));
-}
-
-const open = (query: string, context = 'production') =>
-  confirm(new Request(`https://alenjoses.com/api/confirm${query}`), { deploy: { context }, params: {} } as any);
-
-beforeEach(() => {
-  calls = [];
-  vi.stubEnv('RESEND_API_KEY', 're_test');
-  vi.stubEnv('NEWSLETTER_SECRET', SECRET);
-});
-afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.useRealTimers(); });
+useNewsletterEnv();
 
 const CONFIRMED = '/newsletter/confirmed/';
 const EXPIRED = '/subscribe/?expired=1';
+const CREATED: Routes = { 'POST /contacts': [201, { object: 'contact', id: 'c_new' }] };
+const enc = encodeURIComponent(EMAIL);
 
-test('a valid link makes the contact a subscriber and opens the confirmed page', async () => {
-  resend();
-  const res = await open(`?t=${signToken('c1', SECRET)}`);
+/** A signup waiting to be confirmed, as the subscribe function leaves it. */
+async function pending(now = Date.now()) {
+  const t = newToken(now);
+  await store().setJSON(`pending/${t}`, { email: EMAIL });
+  return t;
+}
+
+const press = (t: string | null, context = 'production') =>
+  confirm(
+    new Request('https://alenjoses.com/api/confirm', { method: 'POST', body: t === null ? new URLSearchParams() : new URLSearchParams({ t }) }),
+    { deploy: { context }, params: {} } as any,
+  );
+
+test('pressing confirm adds the reader to the list as subscribed, then forgets the address', async () => {
+  resend(CREATED);
+  const t = await pending();
+  const res = await press(t);
   expect(res.status).toBe(303);
   expect(res.headers.get('location')).toBe(CONFIRMED);
-  expect(calls).toEqual([{ method: 'PATCH', url: 'https://api.resend.com/contacts/c1', body: { unsubscribed: false } }]);
+  expect(state.calls).toEqual([{ method: 'POST', path: '/contacts', body: { email: EMAIL, unsubscribed: false, segments: [{ id: 'seg_1' }] }, auth: 'Bearer re_test' }]);
+  expect(JSON.stringify(await store().get(`pending/${t}`, { type: 'json' }))).not.toContain('reader');
 });
 
-test('clicking the link twice is fine', async () => {
-  resend();
-  const t = signToken('c1', SECRET);
-  expect((await open(`?t=${t}`)).headers.get('location')).toBe(CONFIRMED);
-  expect((await open(`?t=${t}`)).headers.get('location')).toBe(CONFIRMED);
+test('pressing it twice is fine and calls Resend once', async () => {
+  resend(CREATED);
+  const t = await pending();
+  expect((await press(t)).headers.get('location')).toBe(CONFIRMED);
+  expect((await press(t)).headers.get('location')).toBe(CONFIRMED);
+  expect(state.calls).toHaveLength(1);
 });
 
-test('a tampered, missing or old link goes to the signup page with a note, without calling Resend', async () => {
-  resend();
-  const t = signToken('c1', SECRET);
-  for (const q of [`?t=c2${t.slice(2)}`, '', '?t=']) {
-    const res = await open(q);
-    expect(res.status, q).toBe(303);
-    expect(res.headers.get('location'), q).toBe(EXPIRED);
+test('a returning reader (already a contact, maybe unsubscribed) is resubscribed and put back on the list', async () => {
+  resend({
+    'POST /contacts': [409, { message: 'already exists' }],
+    [`GET /contacts/${enc}`]: [200, { object: 'contact', id: 'c_old', email: EMAIL, unsubscribed: true }],
+    'PATCH /contacts/c_old': [200, { object: 'contact', id: 'c_old' }],
+    'POST /contacts/c_old/segments/seg_1': [200, { id: 'seg_1' }],
+  });
+  expect((await press(await pending())).headers.get('location')).toBe(CONFIRMED);
+  expect(state.calls.find((c) => c.method === 'PATCH')!.body).toEqual({ unsubscribed: false });
+});
+
+test('a returning reader already in the segment is still confirmed', async () => {
+  resend({
+    'POST /contacts': [422, { message: 'already exists' }],
+    [`GET /contacts/${enc}`]: [200, { object: 'contact', id: 'c_old', email: EMAIL, unsubscribed: true }],
+    'PATCH /contacts/c_old': [200, { object: 'contact', id: 'c_old' }],
+    'POST /contacts/c_old/segments/seg_1': [422, { message: 'already in segment' }],
+  });
+  expect((await press(await pending())).headers.get('location')).toBe(CONFIRMED);
+});
+
+test('an unknown, made-up, missing or week-old token goes to the signup page with a note, without calling Resend', async () => {
+  resend(CREATED);
+  for (const t of [newToken(), 'garbage', '', null]) {
+    const res = await press(t);
+    expect(res.status, String(t)).toBe(303);
+    expect(res.headers.get('location'), String(t)).toBe(EXPIRED);
   }
-  vi.useFakeTimers({ now: Date.now() + 8 * 864e5 });
-  expect((await open(`?t=${t}`)).headers.get('location')).toBe(EXPIRED);
-  expect(calls).toHaveLength(0);
+  expect((await press(await pending(Date.now() - 8 * 864e5))).headers.get('location')).toBe(EXPIRED);
+  expect(state.calls).toHaveLength(0);
 });
 
-test('if Resend fails the reader can try again', async () => {
-  resend(500);
-  expect((await open(`?t=${signToken('c1', SECRET)}`)).headers.get('location')).toBe(EXPIRED);
+test('if Resend fails the link still works for another try', async () => {
+  resend({ 'POST /contacts': [500, {}], [`GET /contacts/${enc}`]: [500, {}] });
+  const t = await pending();
+  expect((await press(t)).headers.get('location')).toBe(EXPIRED);
+  resend(CREATED);
+  expect((await press(t)).headers.get('location')).toBe(CONFIRMED);
 });
 
 test('a preview deploy confirms without touching the live list', async () => {
-  resend();
-  expect((await open(`?t=${signToken('c1', SECRET)}`, 'deploy-preview')).headers.get('location')).toBe(CONFIRMED);
-  expect(calls).toHaveLength(0);
+  resend(CREATED);
+  expect((await press(newToken(), 'deploy-preview')).headers.get('location')).toBe(CONFIRMED);
+  expect(state.calls).toHaveLength(0);
+});
+
+test('opening the API link (GET, as a mail scanner would) changes nothing', async () => {
+  resend(CREATED);
+  const t = await pending();
+  const res = await confirm(new Request(`https://alenjoses.com/api/confirm?t=${t}`), { deploy: { context: 'production' }, params: {} } as any);
+  expect(res.status).toBe(405);
+  expect(state.calls).toHaveLength(0);
+  expect(await store().get(`pending/${t}`, { type: 'json' })).toEqual({ email: EMAIL });
 });

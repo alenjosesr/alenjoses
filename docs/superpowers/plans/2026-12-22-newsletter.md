@@ -164,3 +164,7 @@ Flow: verify → `PATCH https://api.resend.com/contacts/{id}` `{ unsubscribed: f
 - [ ] **Step 5:** Edit the skill files. Push branch `newsletter`, open PR (body ends with the Claude Code line). Merge only on Alen's yes.
 
 **Alen's part (after the preview):** create Resend account, add domain `alenjoses.com`, add Resend's DNS records in Cloudflare (Claude checks them), create a segment "Newsletter", turn tracking off, create an API key; put `RESEND_API_KEY`, `RESEND_SEGMENT_ID`, `NEWSLETTER_SECRET` in `.env` and Netlify env vars. Add a Cloudflare Email Routing rule `newsletter@` → Gmail so mail to the sender address is not lost. After the first real broadcast, check Gmail "Show original" for `List-Unsubscribe`.
+
+---
+
+**Ruling after the final review (2026-12-22):** Tasks 1 to 3 were reworked as described in the spec's "Changed after review" section: random confirm token plus Netlify Blobs instead of a signed contact id, contact created only on confirm, a per-address cooldown and a daily cap, and a POST-only confirm behind a button on `/newsletter/confirm/`. Review Focus item 1 changes to: a repeat signup gets at most one confirm email an hour and never a second contact. The write-article skill now says Claude never sends or schedules a newsletter.

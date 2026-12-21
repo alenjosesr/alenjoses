@@ -41,3 +41,14 @@ Alen picked Resend.
 ## Left to the builder
 - Exact copy within the mockups' meaning, kept short.
 - Rate-limit numbers for subscribe (tighter than views because each call can send an email).
+
+## Changed after review (2026-12-22)
+
+A fresh review before the PR found ways to abuse the first version. The flow is now:
+
+1. **Signup** (`POST /api/subscribe`, JSON or a plain form post) stores `{ email }` in Netlify Blobs under a random token (`<time>-<uuid>`) and emails a link to `/newsletter/confirm/?t=<token>`. Nothing is added to Resend yet, so junk signups can't fill the 1,000-contact limit.
+2. **Limits:** one confirm email per address per hour (keyed by an HMAC of the address with `NEWSLETTER_SECRET`, never the address itself) and at most 80 confirm emails a day, under the free plan's 100. Past the cap the box says "Too many signups today. Try again tomorrow."
+3. **Confirm** is a page with a button that POSTs the token to `/api/confirm`. Opening the link alone does nothing, so mail scanners that open every link can't subscribe anyone. Pressing it creates the contact (`unsubscribed: false`, in the segment) or, for a returning contact, resubscribes it and adds it to the segment, ignoring "already in the segment". The stored address is then replaced by a `{ done: true }` marker, so a second press still says "You're in" and an old link can't undo a later unsubscribe.
+4. **Housekeeping:** each signup deletes links older than a week (with the addresses in them) and earlier days' counters.
+5. **Trade-off:** someone already subscribed who signs up again gets another confirm email (at most one an hour). Pressing it just says "You're in". In return, signup never looks the address up in Resend.
+6. Addresses are lowercased. The honeypot field is `hp`. A form post without the script redirects to `/subscribe/?sent=1` or `?failed=1`.

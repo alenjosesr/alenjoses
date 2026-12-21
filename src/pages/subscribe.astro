@@ -8,6 +8,8 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   <section class="wrap section page">
     <p class="crumb"><a href="/">~</a><span class="faint">/subscribe</span></p>
     <p class="note" data-expired hidden>That link expired or didn't work. Enter your email again and I'll send a fresh one.</p>
+    <p class="note ok" data-sent hidden role="status">✓ check your inbox. Click the link I sent to confirm.</p>
+    <p class="note" data-failed hidden>That didn't work. Check the address and try again.</p>
     <Subscribe variant="page" />
     <h2 class="mono">what you'll get</h2>
     <ul class="latest" data-latest>
@@ -18,8 +20,11 @@ const latest = (await getPublishedPosts()).slice(0, 3);
 
 <script>
   document.addEventListener('astro:page-load', () => {
-    const note = document.querySelector<HTMLElement>('[data-expired]');
-    if (note) note.hidden = new URLSearchParams(location.search).get('expired') !== '1';
+    const q = new URLSearchParams(location.search);
+    for (const name of ['expired', 'sent', 'failed']) {
+      const note = document.querySelector<HTMLElement>(`[data-${name}]`);
+      if (note) note.hidden = q.get(name) !== '1';
+    }
   });
 </script>
 
@@ -28,6 +33,7 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   .crumb { font-size: var(--step--1); }
   .crumb a { color: var(--accent-ink); text-decoration: none; }
   .note { border: 1px solid var(--warn); color: var(--warn); padding: var(--space-3) var(--space-4); font-size: var(--step--1); }
+  .note.ok { border-color: var(--accent-ink); color: var(--accent-ink); }
   h2 { font-size: var(--step--1); font-weight: 500; color: var(--muted); letter-spacing: 0.02em; margin: var(--space-7) 0 var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px solid var(--rule); }
   .latest { list-style: none; margin: 0; padding: 0; }
   .latest li { display: grid; gap: var(--space-1); padding-block: var(--space-3); border-bottom: 1px dashed var(--rule); }

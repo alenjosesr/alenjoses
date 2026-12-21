@@ -9,7 +9,7 @@ import type { Config, Context } from '@netlify/functions';
 
 /** Below this the live site keeps the number hidden. */
 const SHOW_FROM = 100;
-const BOTS = /bot|crawl|spider|preview|headless|lighthouse|^$/i;
+import { BOTS } from '../../src/lib/bots';
 
 // The posts are shipped with the function by included_files in netlify.toml.
 const isPost = (slug: string) =>

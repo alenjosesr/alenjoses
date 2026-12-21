@@ -18,6 +18,7 @@ export function readArticle(slug, root = process.cwd()) {
   const [, front = '', ...rest] = readFileSync(file, 'utf8').split(/^---\s*$/m);
   const data = parse(front) ?? {};
   if (data.draft) throw new Error(`${slug} is still a draft`);
+  for (const field of ['title', 'description']) if (!data[field]) throw new Error(`${slug} has no ${field}`);
   if (!existsSync(join(root, 'public/blog', `${slug}.png`))) throw new Error(`Missing cover: public/blog/${slug}.png`);
   return { slug, title: String(data.title), description: String(data.description), tags: data.tags ?? [], minutes: readingTime(rest.join('---')) };
 }

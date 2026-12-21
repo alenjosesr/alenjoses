@@ -1,136 +1,151 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import subscribe from '../../netlify/functions/subscribe.mts';
+import { DAILY_CAP, addressKey } from '../../src/lib/newsletter';
+import { EMAIL, type Routes, SECRET, resend, state, store, useNewsletterEnv } from './newsletter-fakes';
 
-const EMAIL = 'reader@example.com';
-type Call = { method: string; url: string; body: any };
+useNewsletterEnv();
 
-let calls: Call[];
-let logs: string[];
-
-/** Fake Resend: `routes` maps "METHOD path" to [status, body]. Unknown routes answer 500. */
-function resend(routes: Record<string, [number, object]>) {
-  vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit = {}) => {
-    const method = init.method ?? 'GET';
-    const path = new URL(url).pathname;
-    calls.push({ method, url, body: init.body ? JSON.parse(String(init.body)) : undefined });
-    const [status, body] = routes[`${method} ${path}`] ?? [500, { message: 'boom' }];
-    return Response.json(body, { status });
-  }));
-}
-
-const NEW = { [`GET /contacts/${encodeURIComponent(EMAIL)}`]: [404, { message: 'not found' }], 'POST /contacts': [201, { object: 'contact', id: 'c_new' }], 'POST /emails': [200, { id: 'e1' }] } as Record<string, [number, object]>;
+const MAIL_OK: Routes = { 'POST /emails': [200, { id: 'e1' }] };
 
 function post(body: object, { ua = 'Mozilla/5.0', context = 'production' } = {}) {
   const req = new Request('https://alenjoses.com/api/subscribe', { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': ua }, body: JSON.stringify(body) });
   return subscribe(req, { deploy: { context }, params: {} } as any);
 }
 
-beforeEach(() => {
-  calls = [];
-  logs = [];
-  vi.stubEnv('RESEND_API_KEY', 're_test');
-  vi.stubEnv('RESEND_SEGMENT_ID', 'seg_1');
-  vi.stubEnv('NEWSLETTER_SECRET', 'a-test-secret-that-is-long-enough-123');
-  for (const level of ['log', 'info', 'warn', 'error', 'debug'] as const) {
-    vi.spyOn(console, level).mockImplementation((...a: unknown[]) => { logs.push(a.map(String).join(' ')); });
-  }
-});
+function postForm(fields: Record<string, string>) {
+  const req = new Request('https://alenjoses.com/api/subscribe', { method: 'POST', headers: { 'user-agent': 'Mozilla/5.0' }, body: new URLSearchParams(fields) });
+  return subscribe(req, { deploy: { context: 'production' }, params: {} } as any);
+}
 
-afterEach(() => {
-  expect(logs.join('\n')).not.toContain(EMAIL);
-  vi.unstubAllGlobals();
-  vi.unstubAllEnvs();
-  vi.restoreAllMocks();
-});
+const confirmLink = () => {
+  const mail = state.calls.find((c) => c.path === '/emails')!;
+  return mail.body.html.match(/https:\/\/alenjoses\.com\/newsletter\/confirm\/\?t=[^"]+/)![0] as string;
+};
 
-test('new subscriber: added unconfirmed, then sent a confirm link without the address in it', async () => {
-  resend(NEW);
-  const res = await post({ email: EMAIL, website: '' });
+test('new address: one confirm email, and nothing is added to Resend until the link is clicked', async () => {
+  resend(MAIL_OK);
+  const res = await post({ email: EMAIL, hp: '' });
   expect(res.status).toBe(200);
   expect(await res.json()).toEqual({ ok: true });
 
-  const create = calls.find((c) => c.method === 'POST' && c.url.endsWith('/contacts'))!;
-  expect(create.body).toEqual({ email: EMAIL, unsubscribed: true, segments: [{ id: 'seg_1' }] });
-
-  const mail = calls.find((c) => c.url.endsWith('/emails'))!;
+  expect(state.calls.map((c) => `${c.method} ${c.path}`)).toEqual(['POST /emails']);
+  const mail = state.calls[0];
+  expect(mail.auth).toBe('Bearer re_test');
   expect(mail.body.to).toEqual([EMAIL]);
   expect(mail.body.from).toBe('Alen Joses R <newsletter@alenjoses.com>');
   expect(mail.body.reply_to).toBe('info@alenjoses.com');
-  const link = mail.body.html.match(/https:\/\/alenjoses\.com\/api\/confirm\?t=[^"]+/)![0];
-  expect(link).toContain('c_new.');
+  expect(mail.body.text).toContain(confirmLink());
+
+  const link = confirmLink();
   expect(link).not.toContain('reader');
-  expect((globalThis.fetch as any).mock.calls.every(([, i]: any) => i.headers.Authorization === 'Bearer re_test')).toBe(true);
+  const token = new URL(link).searchParams.get('t')!;
+  expect(await store().get(`pending/${token}`, { type: 'json' })).toEqual({ email: EMAIL });
+});
+
+test('the address is stored lowercase, so Reader@ and reader@ are one person', async () => {
+  resend(MAIL_OK);
+  await post({ email: '  Reader@Example.COM ' });
+  expect(state.calls[0].body.to).toEqual([EMAIL]);
+  state.calls = [];
+  await post({ email: EMAIL });
+  expect(state.calls).toHaveLength(0);
+});
+
+test('asking again within the hour sends nothing new, and looks the same to the visitor', async () => {
+  resend(MAIL_OK);
+  await post({ email: EMAIL });
+  const again = await post({ email: EMAIL });
+  expect(again.status).toBe(200);
+  expect(await again.json()).toEqual({ ok: true });
+  expect(state.calls.filter((c) => c.path === '/emails')).toHaveLength(1);
+});
+
+test('after the hour a fresh link can be sent', async () => {
+  resend(MAIL_OK);
+  await post({ email: EMAIL });
+  await store().set(`sent/${addressKey(EMAIL, SECRET)}`, String(Date.now() - 61 * 60_000));
+  await post({ email: EMAIL });
+  expect(state.calls.filter((c) => c.path === '/emails')).toHaveLength(2);
+});
+
+test('once the daily cap is reached, signups pause with a clear message and no email', async () => {
+  resend(MAIL_OK);
+  const day = new Date().toISOString().slice(0, 10);
+  await Promise.all(Array.from({ length: DAILY_CAP }, (_, i) => store().set(`day/${day}/x${i}`, '1')));
+  const res = await post({ email: EMAIL });
+  expect(res.status).toBe(429);
+  expect(await res.json()).toEqual({ error: 'Too many signups today. Try again tomorrow.' });
+  expect(state.calls).toHaveLength(0);
+});
+
+test('links older than a week and earlier days are cleared out on the next signup', async () => {
+  resend(MAIL_OK);
+  const old = `${(Date.now() - 8 * 864e5).toString(36)}-00000000-0000-4000-8000-000000000000`;
+  await store().setJSON(`pending/${old}`, { email: 'old@example.com' });
+  await store().set('day/2020-01-01/x', '1');
+  await post({ email: EMAIL });
+  expect(await store().get(`pending/${old}`)).toBeNull();
+  expect(await store().get('day/2020-01-01/x')).toBeNull();
 });
 
 test('invalid email: 400 and Resend is never called', async () => {
-  resend(NEW);
+  resend(MAIL_OK);
   const res = await post({ email: 'not-an-email' });
   expect(res.status).toBe(400);
   expect(await res.json()).toEqual({ error: 'Check the address and try again.' });
-  expect(calls).toHaveLength(0);
+  expect(state.calls).toHaveLength(0);
 });
 
 test('honeypot filled: looks fine, does nothing', async () => {
-  resend(NEW);
-  const res = await post({ email: EMAIL, website: 'http://spam' });
-  expect(await res.json()).toEqual({ ok: true });
-  expect(calls).toHaveLength(0);
+  resend(MAIL_OK);
+  expect(await (await post({ email: EMAIL, hp: 'http://spam' })).json()).toEqual({ ok: true });
+  expect(state.calls).toHaveLength(0);
 });
 
 test('bot user-agent: looks fine, does nothing', async () => {
-  resend(NEW);
-  const res = await post({ email: EMAIL }, { ua: 'Googlebot/2.1' });
-  expect(await res.json()).toEqual({ ok: true });
-  expect(calls).toHaveLength(0);
+  resend(MAIL_OK);
+  expect(await (await post({ email: EMAIL }, { ua: 'Googlebot/2.1' })).json()).toEqual({ ok: true });
+  expect(state.calls).toHaveLength(0);
 });
 
-test('preview deploy never touches the live list', async () => {
-  resend(NEW);
-  const res = await post({ email: EMAIL }, { context: 'deploy-preview' });
-  expect(await res.json()).toEqual({ ok: true, preview: true });
-  expect(calls).toHaveLength(0);
+test('preview deploy never sends and stores nothing', async () => {
+  resend(MAIL_OK);
+  expect(await (await post({ email: EMAIL }, { context: 'deploy-preview' })).json()).toEqual({ ok: true, preview: true });
+  expect(state.calls).toHaveLength(0);
+  expect((await store().list()).blobs).toHaveLength(0);
 });
 
-test('already subscribed: no second contact, no email', async () => {
-  resend({ [`GET /contacts/${encodeURIComponent(EMAIL)}`]: [200, { object: 'contact', id: 'c_old', email: EMAIL, unsubscribed: false }] });
-  const res = await post({ email: EMAIL });
-  expect(await res.json()).toEqual({ ok: true });
-  expect(calls.map((c) => c.method)).toEqual(['GET']);
-});
-
-test('signed up before but never confirmed: joins the list and gets a fresh link', async () => {
-  resend({
-    [`GET /contacts/${encodeURIComponent(EMAIL)}`]: [200, { object: 'contact', id: 'c_old', email: EMAIL, unsubscribed: true }],
-    'POST /contacts/c_old/segments/seg_1': [200, { id: 'seg_1' }],
-    'POST /emails': [200, { id: 'e2' }],
-  });
-  const res = await post({ email: EMAIL });
-  expect(await res.json()).toEqual({ ok: true });
-  expect(calls.some((c) => c.url.endsWith('/contacts'))).toBe(false);
-  expect(calls.find((c) => c.url.endsWith('/emails'))!.body.html).toContain('c_old.');
-});
-
-test('Resend fails: 502 with a plain message, nothing from Resend leaks', async () => {
-  resend({ [`GET /contacts/${encodeURIComponent(EMAIL)}`]: [404, {}], 'POST /contacts': [500, { message: 'internal secret detail' }] });
+test('Resend fails: 502 with a plain message, the link is dropped and the address can try again at once', async () => {
+  resend({ 'POST /emails': [500, { message: 'internal secret detail' }] });
   const res = await post({ email: EMAIL });
   expect(res.status).toBe(502);
-  const body = await res.json();
-  expect(body).toEqual({ error: "That didn't work. Try again in a minute." });
+  expect(await res.json()).toEqual({ error: "That didn't work. Try again in a minute." });
+  expect((await store().list({ prefix: 'pending/' })).blobs).toHaveLength(0);
+  resend(MAIL_OK);
+  await post({ email: EMAIL });
+  expect(state.calls.filter((c) => c.path === '/emails')).toHaveLength(2);
 });
 
-test('missing API key in production: 502 and no calls', async () => {
+test('missing settings in production: 502 and no calls', async () => {
   vi.stubEnv('RESEND_API_KEY', '');
-  resend(NEW);
-  const res = await post({ email: EMAIL });
-  expect(res.status).toBe(502);
-  expect(calls).toHaveLength(0);
+  resend(MAIL_OK);
+  expect((await post({ email: EMAIL })).status).toBe(502);
+  expect(state.calls).toHaveLength(0);
 });
 
-test('a body that is not JSON: 400', async () => {
-  resend(NEW);
-  const req = new Request('https://alenjoses.com/api/subscribe', { method: 'POST', headers: { 'user-agent': 'Mozilla/5.0' }, body: 'email=x' });
-  const res = await subscribe(req, { deploy: { context: 'production' }, params: {} } as any);
-  expect(res.status).toBe(400);
+test('a plain form post (before the script loads) goes to the subscribe page with a note, not raw JSON', async () => {
+  resend(MAIL_OK);
+  const ok = await postForm({ email: EMAIL, hp: '' });
+  expect(ok.status).toBe(303);
+  expect(ok.headers.get('location')).toBe('/subscribe/?sent=1');
+  const bad = await postForm({ email: 'nope' });
+  expect(bad.headers.get('location')).toBe('/subscribe/?failed=1');
+  expect(bad.headers.get('location')).not.toContain('nope');
+});
+
+test('a broken body: 400', async () => {
+  const req = new Request('https://alenjoses.com/api/subscribe', { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0' }, body: '{oops' });
+  expect((await subscribe(req, { deploy: { context: 'production' }, params: {} } as any)).status).toBe(400);
 });
 
 test('GET is not allowed', async () => {

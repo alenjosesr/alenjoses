@@ -3,6 +3,8 @@
 interface Props { variant?: 'box' | 'strip' | 'page'; rss?: boolean }
 const { variant = 'box', rss = true } = Astro.props;
 const full = variant !== 'strip';
+// Each form on a page needs its own id for aria-describedby.
+const msgId = `sub-msg-${Math.random().toString(36).slice(2, 8)}`;
 ---
 <section id={variant === 'box' ? 'subscribe' : undefined} class:list={['sub', `sub-${variant}`]}>
   {full && <p class="mono faint">$ subscribe --to writing</p>}
@@ -12,10 +14,10 @@ const full = variant !== 'strip';
   <form data-subscribe data-state="idle" action="/api/subscribe" method="post">
     {!full && <span class="lead muted">new posts by email</span>}
     <label class="field"><span class="visually-hidden">Email</span><input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
-    <span class="visually-hidden" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off" /></span>
+    <span class="visually-hidden" aria-hidden="true"><input name="hp" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" /></span>
     <button class="btn" type="submit">subscribe<span aria-hidden="true"> →</span></button>
     {!full && rss && <a class="rss muted" href="/rss.xml">rss</a>}
-    <p class="msg" data-subscribe-msg role="status" aria-live="polite"></p>
+    <p class="msg" id={msgId} data-subscribe-msg role="status" aria-live="polite" tabindex="-1"></p>
   </form>
   {full && <p class="small faint">free · unsubscribe anytime</p>}
 </section>
@@ -28,6 +30,7 @@ const full = variant !== 'strip';
       form.dataset.bound = '1';
       const msg = form.querySelector<HTMLElement>('[data-subscribe-msg]')!;
       const button = form.querySelector<HTMLButtonElement>('button')!;
+      const input = form.querySelector<HTMLInputElement>('input[type=email]')!;
       const label = button.innerHTML;
 
       form.addEventListener('submit', async (e) => {
@@ -38,23 +41,28 @@ const full = variant !== 'strip';
         button.disabled = true;
         button.textContent = 'sending_';
         msg.textContent = '';
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-describedby');
         let error = FALLBACK;
         try {
           const res = await fetch('/api/subscribe', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: data.get('email'), website: data.get('website') ?? '' }),
+            body: JSON.stringify({ email: data.get('email'), hp: data.get('hp') ?? '' }),
           });
           const body = await res.json().catch(() => ({}));
           if (res.ok) {
             form.dataset.state = 'done';
             msg.textContent = '✓ check your inbox. Click the link I sent to confirm.';
+            msg.focus();
             return;
           }
           if (typeof body.error === 'string') error = body.error;
         } catch {}
         form.dataset.state = 'error';
         msg.textContent = error;
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', msg.id);
         button.disabled = false;
         button.innerHTML = label;
       });
@@ -86,6 +94,7 @@ const full = variant !== 'strip';
 
   .msg { flex-basis: 100%; margin: 0; font-size: var(--step--1); }
   .msg:empty { display: none; }
+  .msg:focus { outline: none; }
   form[data-state='done'] .msg { color: var(--accent-ink); font-size: var(--step-0); }
   form[data-state='error'] .msg { color: var(--warn); }
   form[data-state='done'] :is(.field, .btn, .lead) { display: none; }
