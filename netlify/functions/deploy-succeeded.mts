@@ -8,6 +8,7 @@ import { MAX_AUTO_SEND, SITE, isArticleList, isEmail, type Article } from '../..
 //
 // Deploy preview: a new article is emailed to Alen only (NEWSLETTER_PREVIEW_TO), marked [preview].
 // Production:     a new article is sent to the newsletter list, once, when NEWSLETTER_AUTO_SEND is "true".
+//                 While it's off, new articles are only recorded, so they're never sent later.
 //
 // "New" means: in the article list the build writes (/newsletter/articles.json) and never sent
 // before. UI changes and edits to an article that was already sent never email anyone.
@@ -41,8 +42,6 @@ async function prNumber(req: Request): Promise<number | null> {
 
 async function production() {
   const { RESEND_API_KEY: apiKey, RESEND_SEGMENT_ID: segmentId, NEWSLETTER_AUTO_SEND: on } = process.env;
-  if (on !== 'true') return { skipped: 'NEWSLETTER_AUTO_SEND is not "true"' };
-  if (!apiKey || !segmentId) return { error: 'RESEND_API_KEY or RESEND_SEGMENT_ID is missing' };
 
   // The live site, not the deploy: an article only goes out once readers can open it.
   const live = await readArticles(SITE);
@@ -50,12 +49,16 @@ async function production() {
 
   const s = store();
   const at = new Date().toISOString();
-  if (!(await s.get('seeded'))) {
-    // First run: everything already published counts as sent, so nobody gets old articles.
-    for (const a of live) await s.setJSON(`sent/${a.slug}`, { status: 'existing', at }, { onlyIfNew: true });
+  // Switched off, or the first run ever: record what's published and send nothing. Doing this on
+  // every deploy while off means turning it on later never mails articles from before, and never
+  // swallows the next new one (changing a setting in Netlify doesn't redeploy the site).
+  if (on !== 'true' || !(await s.get('seeded'))) {
+    let marked = 0;
+    for (const a of live) if ((await s.setJSON(`sent/${a.slug}`, { status: 'not sent: auto-send was off', at }, { onlyIfNew: true })).modified) marked++;
     await s.setJSON('seeded', { at });
-    return { seeded: live.length };
+    return { skipped: on === 'true' ? 'first run: recorded the published articles' : 'NEWSLETTER_AUTO_SEND is not "true"', marked };
   }
+  if (!apiKey || !segmentId) return { error: 'RESEND_API_KEY or RESEND_SEGMENT_ID is missing' };
 
   const { blobs } = await s.list({ prefix: 'sent/' });
   const done = new Set(blobs.map((b) => b.key.slice('sent/'.length)));

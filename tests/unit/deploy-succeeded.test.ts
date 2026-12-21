@@ -42,21 +42,33 @@ async function seeded(slugs = OLD.map((p) => p.slug)) {
 
 // --- production -------------------------------------------------------------------------------
 
-test('production sends nothing unless NEWSLETTER_AUTO_SEND is "true"', async () => {
-  const sent = world({ live: [...OLD, post('new-one')] });
-  await seeded();
-  expect(await result('production')).toEqual({ skipped: 'NEWSLETTER_AUTO_SEND is not "true"' });
+test('while NEWSLETTER_AUTO_SEND is off, articles are only recorded, and never sent later', async () => {
+  let sent = world({ live: [...OLD, post('while-off')] });
+  expect(await result('production')).toEqual({ skipped: 'NEWSLETTER_AUTO_SEND is not "true"', marked: 3 });
   vi.stubEnv('NEWSLETTER_AUTO_SEND', 'yes');
   await result('production');
   expect(sent).toEqual([]);
+
+  // Turned on later: nothing from before goes out, and the next new article does.
+  vi.stubEnv('NEWSLETTER_AUTO_SEND', 'true');
+  expect(await result('production')).toEqual({ sent: [] });
+  sent = world({ live: [...OLD, post('while-off'), post('after')] });
+  expect(await result('production')).toEqual({ sent: { after: 'sent' } });
+  expect(sent).toHaveLength(1);
 });
 
-test('the first run marks every published article as sent and emails nobody', async () => {
+test('the first run ever records the published articles and emails nobody', async () => {
   vi.stubEnv('NEWSLETTER_AUTO_SEND', 'true');
   const sent = world();
-  expect(await result('production')).toEqual({ seeded: 2 });
-  expect(sent).toEqual([]);
+  expect(await result('production')).toEqual({ skipped: 'first run: recorded the published articles', marked: 2 });
   expect(await result('production')).toEqual({ sent: [] });
+  expect(sent).toEqual([]);
+});
+
+test('the article list is recorded even before the Resend settings are checked', async () => {
+  vi.stubEnv('RESEND_API_KEY', '');
+  const sent = world();
+  expect((await result('production')).marked).toBe(2);
   expect(sent).toEqual([]);
 });
 
