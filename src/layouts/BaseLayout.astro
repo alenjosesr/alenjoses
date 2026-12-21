@@ -19,8 +19,10 @@ export interface Props {
   type?: 'website' | 'article';
   publishedTime?: Date;
   motion?: boolean;
+  /** Keep this page out of search results. */
+  noindex?: boolean;
 }
-const { title, description, ogImage, type, publishedTime, motion = true } = Astro.props;
+const { title, description, ogImage, type, publishedTime, motion = true, noindex = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -29,6 +31,7 @@ const { title, description, ogImage, type, publishedTime, motion = true } = Astr
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0a0c0b" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {noindex && <meta name="robots" content="noindex" />}
     <Seo title={title} description={description} ogImage={ogImage} type={type} publishedTime={publishedTime} />
     <script is:inline>
       (function () {

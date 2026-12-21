@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedPosts } from '../../lib/blog';
+const [latest] = await getPublishedPosts();
+---
+<BaseLayout title="You're in · Alen Joses R" description="You're subscribed to new articles on alenjoses.com." noindex>
+  <section class="wrap section page">
+    <p class="crumb"><a href="/">~</a><span class="faint">/newsletter/</span><span class="accent">confirmed</span></p>
+    <h1>You're in.</h1>
+    <p class="lede">The next article lands in your inbox the day it's published. Meanwhile, here's where to start:</p>
+    <ul class="links">
+      {latest && <li><a href={`/blog/${latest.id}/`}><span class="faint">latest →</span> {latest.data.title}</a></li>}
+      <li><a href="/blog/"><span class="faint">all writing →</span> ./writing</a></li>
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .page { max-width: 760px; }
+  .crumb { font-size: var(--step--1); }
+  .crumb a { color: var(--accent-ink); text-decoration: none; }
+  h1 { font-size: clamp(2.5rem, 5vw + 0.5rem, 4rem); margin-block: var(--space-3) var(--space-4); }
+  .lede { max-width: 56ch; margin-bottom: var(--space-5); }
+  .links { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+  .links a { display: block; padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
+  .links a:hover { border-color: var(--accent-ink); }
+</style>
