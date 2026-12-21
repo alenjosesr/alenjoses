@@ -25,6 +25,7 @@ const url = new URL(`/blog/${post.id}/`, Astro.site ?? 'https://alenjoses.com').
       {` / ${readingTime(post.body ?? '')} min read`}
       <Views slug={post.id} />
     </p>
+    <ShareLinks url={url} title={title} top />
     {part && <p class="series panel"><span class="faint">part {part.index} of {part.total} in</span> <a href={`/blog/series/${part.slug}/`}>{part.name}</a></p>}
     {heroImage && <img class="hero" src={heroImage} alt={heroAlt ?? ''} />}
     <div class="prose"><slot /></div>

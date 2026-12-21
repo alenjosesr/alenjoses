@@ -11,9 +11,28 @@ const year = new Date().getFullYear();
       <li><a href="/subscribe/">newsletter</a></li>
       <li><a href="/rss.xml">rss</a></li>
     </ul>
-    <p class="faint">© {year} Alen Joses R</p>
+    <p class="faint">© {year} Alen Joses R<span data-total-views hidden></span></p>
   </div>
 </footer>
+
+<script>
+  // The total of all article views (netlify/functions/views.mts), once it's worth showing.
+  async function total() {
+    const el = document.querySelector<HTMLElement>('footer [data-total-views]');
+    if (!el) return;
+    try {
+      const res = await fetch('/api/views');
+      if (!res.ok) return;
+      const { views, show } = await res.json();
+      if (!show) return;
+      el.textContent = ` / ${views.toLocaleString('en-US')} article ${views === 1 ? 'view' : 'views'}`;
+      el.hidden = false;
+    } catch {
+      /* the page works without a count */
+    }
+  }
+  document.addEventListener('astro:page-load', total);
+</script>
 
 <style>
   .footer { margin-top: var(--space-8); border-top: 1px solid var(--rule); font-size: var(--step--1); }

@@ -11,7 +11,7 @@ import Terminal from '../components/Terminal.astro';
 import Subscribe from '../components/Subscribe.astro';
 import AgentBuild from '../components/AgentBuild.astro';
 import { getPublishedPosts } from '../lib/blog';
-import { BUILT_KEY } from '../lib/build';
+import { LAST_VISIT_KEY, AWAY_MS } from '../lib/visit';
 import { resume } from '../data/resume';
 
 const [newest, ...older] = await getPublishedPosts();
@@ -34,12 +34,17 @@ const headline = 'Agentic AI, shipped to production.'.split(' ');
 ---
 <BaseLayout title="Alen Joses R · Senior AI Engineer" description="Alen Joses R builds production agentic AI: agent platforms, MCP registries, evaluation harnesses and guardrails. Senior AI engineer at Red Hat, previously Comcast.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
-  <script slot="head" is:inline define:vars={{ BUILT_KEY }}>
-    // Decide before the first paint, on full page loads only. If the animation script never arrives, show the page.
+  <script slot="head" is:inline define:vars={{ LAST_VISIT_KEY, AWAY_MS }}>
+    // Decide before the first paint, on full page loads only: build the page on a new visit (see lib/visit.ts).
+    // BaseLayout records this page's time later, so the time read here is still the previous one.
+    // If the animation script never arrives, show the page.
     (function () {
       var root = document.documentElement;
       if (document.readyState !== 'loading' || location.hash || root.classList.contains('reduced')) return;
-      try { if (localStorage.getItem(BUILT_KEY)) return; } catch (e) { return; }
+      try {
+        var last = localStorage.getItem(LAST_VISIT_KEY), now = Date.now();
+        if (last !== null && now - Number(last) < AWAY_MS && Number(last) <= now) return;
+      } catch (e) { return; }
       root.classList.add('building');
       window.buildFailsafe = setTimeout(function () { root.classList.remove('building'); }, 4000);
     })();
@@ -57,6 +62,13 @@ const headline = 'Agentic AI, shipped to production.'.split(' ');
 
   <div class="wrap" data-build="panel"><NumberStrip /></div>
   <AgentBuild />
+
+  {posts.length > 0 && (
+    <section class="wrap section">
+      <div class="section-head"><h2>More writing</h2><a href="/blog/">cd ./writing</a></div>
+      <PostList posts={posts} />
+    </section>
+  )}
 
   <section class="wrap section">
     <div class="section-head"><h2>Selected work</h2><a href="/work/">ls ./work</a></div>
@@ -85,13 +97,6 @@ const headline = 'Agentic AI, shipped to production.'.split(' ');
       </div>
     </dl>
   </section>
-
-  {posts.length > 0 && (
-    <section class="wrap section">
-      <div class="section-head"><h2>More writing</h2><a href="/blog/">cd ./writing</a></div>
-      <PostList posts={posts} />
-    </section>
-  )}
 
   <section class="wrap section">
     <div class="section-head"><h2>Play</h2><a href="/play/">ls ./play</a></div>

@@ -25,7 +25,39 @@ test('a first visit watches the agent build the page, get corrected and ship', a
   await expectFinished(page);
   await expect(page.locator('h1')).toHaveText(HEADLINE);
   await page.reload();
-  await expect(root(page)).not.toHaveClass(/building/); // once per visitor
+  await expect(root(page)).not.toHaveClass(/building/); // not again on the same visit
+});
+
+test('it plays again for a visitor who was away for 30 minutes or more', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem('last-visit', String(Date.now() - 31 * 60 * 1000));
+      sessionStorage.setItem('seeded', '1');
+    }
+  });
+  await page.goto('/');
+  await expect(root(page)).toHaveClass(/building/);
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expectFinished(page);
+});
+
+test('it does not play again for a visitor back within 30 minutes', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem('last-visit', String(Date.now() - 10 * 60 * 1000));
+      sessionStorage.setItem('seeded', '1');
+    }
+  });
+  await page.goto('/');
+  await expect(root(page)).not.toHaveClass(/building/);
+});
+
+test('reading an article and coming back home does not play it again', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.goto('/blog/');
+  await page.goto('/');
+  await expect(root(page)).not.toHaveClass(/building/);
 });
 
 for (const [name, act] of Object.entries({

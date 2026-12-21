@@ -1,6 +1,5 @@
-// First visit to the home page: an agent's cursor builds the page, gets one thing wrong, is corrected, and ships.
+// A new visit to the home page (see lib/visit.ts): an agent's cursor builds the page, gets one thing wrong, is corrected, and ships.
 // The real content is in the page the whole time; this only covers and uncovers it.
-import { BUILT_KEY } from '../lib/build';
 
 const root = document.documentElement;
 const FIRST_TRY = 'Welcome to\nmy website.';
@@ -15,7 +14,6 @@ export function playBuild() {
   const trace = [...document.querySelectorAll<HTMLElement>('[data-trace] li')];
   if (!h1 || trace.length === 0) return root.classList.remove('building');
 
-  try { localStorage.setItem(BUILT_KEY, '1'); } catch { /* plays again next time */ }
   scrollTo(0, 0);
   const pieces = [...document.querySelectorAll<HTMLElement>('[data-build]')];
   pieces.forEach((p) => p.classList.remove('placed'));
@@ -188,7 +186,7 @@ export function playBuild() {
   })().catch(() => { /* stopped by the visitor */ });
 }
 
-/** Runs once per full page load. The page's inline script has already added `building` if this is a first visit. */
+/** Runs once per full page load. The page's inline script has already added `building` if this is a new visit. */
 export function startBuild() {
   addEventListener('home:build', playBuild);
   document.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-replay]')) playBuild(); });

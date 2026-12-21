@@ -40,10 +40,44 @@ for (const slug of POSTS) {
       expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
     });
 
-    test('share row links to LinkedIn with its own URL', async ({ page }) => {
+    test('share rows below the title and at the end link to LinkedIn and WhatsApp with its own URL', async ({ page }) => {
       await page.goto(`/blog/${slug}/`);
-      await expect(page.locator('[data-share] a', { hasText: 'linkedin' })).toHaveAttribute(
-        'href', `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url(slug))}`);
+      const rows = page.locator('[data-share]');
+      await expect(rows).toHaveCount(2);
+      await expect(rows.first()).toBeInViewport(); // reachable without scrolling to the end
+      for (const row of await rows.all()) {
+        await expect(row.getByRole('link', { name: 'Share on LinkedIn' })).toHaveAttribute(
+          'href', `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url(slug))}`);
+        await expect(row.getByRole('link', { name: 'Share on X' })).toHaveAttribute('href', /^https:\/\/x\.com\//);
+        const whatsapp = await row.getByRole('link', { name: 'Share on WhatsApp' }).getAttribute('href');
+        expect(whatsapp?.startsWith('https://wa.me/?text=')).toBe(true);
+        expect(decodeURIComponent(whatsapp!.split('text=')[1]).endsWith(` ${url(slug)}`)).toBe(true);
+      }
+    });
+
+    test('share logos are drawn, labelled, and themed in light and dark', async ({ page }) => {
+      await page.goto(`/blog/${slug}/`);
+      const icons = page.locator('[data-share]').first().locator('a.icon');
+      await expect(icons).toHaveCount(3);
+      for (const icon of await icons.all()) {
+        await expect(icon.locator('svg path')).toHaveAttribute('fill', 'currentColor');
+        const box = await icon.locator('svg').boundingBox();
+        expect(box!.width).toBeGreaterThan(10);
+        expect(await icon.getAttribute('title')).toBe(await icon.getAttribute('aria-label'));
+      }
+      const color = () => icons.first().evaluate((el) => getComputedStyle(el).color);
+      const dark = await color();
+      await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+      await expect.poll(color).not.toBe(dark); // after the short colour fade
+    });
+
+    test('the copy link button copies the article address', async ({ page, context }) => {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+      await page.goto(`/blog/${slug}/`);
+      const row = page.locator('[data-share]').first();
+      await row.getByRole('button', { name: 'copy link' }).click();
+      await expect(row.locator('[role="status"]')).toHaveText('copied');
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url(slug));
     });
 
     test('every copy button copies its prompt', async ({ page, context }) => {
