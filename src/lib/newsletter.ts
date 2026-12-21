@@ -12,6 +12,17 @@ export const WEEK = 7 * 864e5;
 export const COOLDOWN = 36e5;
 /** Resend's free plan sends 100 emails a day; keep some for everything else. */
 export const DAILY_CAP = 80;
+/** More new articles than this in one deploy looks like a mistake: they wait as drafts instead. */
+export const MAX_AUTO_SEND = 2;
+
+/** One entry of /newsletter/articles.json, which the build writes for the deploy-succeeded function. */
+export type Article = { slug: string; title: string; description: string; tags: string[]; minutes: number; newsletter: boolean };
+
+export function isArticleList(value: unknown): value is Article[] {
+  return Array.isArray(value) && value.every((a) =>
+    a && typeof a === 'object' && /^[a-z0-9-]+$/.test(a.slug) && typeof a.title === 'string' && typeof a.description === 'string'
+    && Array.isArray(a.tags) && Number.isInteger(a.minutes) && typeof a.newsletter === 'boolean');
+}
 
 export function isEmail(value: unknown): value is string {
   if (typeof value !== 'string') return false;
