@@ -1,0 +1,103 @@
+---
+// Interactive: switch between the code before and after the fix, run the tests on each, and see
+// which test only passes because of the fix. The functions really run in the page.
+import Choice from './Choice.astro';
+const tests = [
+  { id: 'no', name: 'test_no_discount', call: 'apply_discount(80.0, 0)', want: 80, who: 'was already there' },
+  { id: 'ten', name: 'test_ten_percent_discount', call: 'apply_discount(80.0, 10)', want: 72, who: 'the agent added' },
+  { id: 'clamp', name: 'test_discount_over_100_percent_clamps_to_zero', call: 'apply_discount(80.0, 150)', want: 0, who: 'one more test' },
+];
+---
+<figure class="lab" data-lab>
+  <Choice name="flip-lab" label="Which code to run the tests on" options={[{ value: 'old', text: 'before the fix' }, { value: 'new', text: 'after the fix' }]} />
+  <pre class="code" aria-label="The function under test"><code><span class="kw">def</span> apply_discount(price, percent):
+    <span class="old">return round(price - price * percent / 100, 2)</span><span class="new">return <mark>max(0.0, </mark>round(price - price * percent / 100, 2)<mark>)</mark></span></code></pre>
+  <button type="button" class="run" data-run>run the tests</button>
+  <table>
+    <thead><tr><th scope="col">test</th><th scope="col">before</th><th scope="col">after</th></tr></thead>
+    <tbody>
+      {tests.map((t) => (
+        <tr data-test={t.id} data-want={t.want}>
+          <th scope="row"><code>{t.name}</code><small>{t.call} == {t.want.toFixed(1)} · {t.who}</small></th>
+          <td data-side="old"><span>not run</span></td>
+          <td data-side="new"><span>not run</span></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="answer" role="status" data-answer>Run the tests on the code before the fix, then after it.</p>
+  <figcaption>Every test passes after the fix. Only one of them could ever have failed.</figcaption>
+</figure>
+
+<script>
+  const round2 = (n: number) => Math.round(n * 100) / 100;
+  const code = {
+    old: (price: number, percent: number) => round2(price - (price * percent) / 100),
+    new: (price: number, percent: number) => Math.max(0, round2(price - (price * percent) / 100)),
+  };
+  const ARGS: Record<string, [number, number]> = { no: [80, 0], ten: [80, 10], clamp: [80, 150] };
+
+  const result = (row: Element, side: string) => row.querySelector<HTMLElement>(`[data-side="${side}"]`)!.dataset.result;
+
+  function verdict(lab: Element) {
+    const rows = [...lab.querySelectorAll<HTMLElement>('[data-test]')];
+    const done = rows.filter((r) => result(r, 'old') && result(r, 'new'));
+    if (done.length < rows.length) {
+      const left = lab.querySelector('[data-side="old"][data-result]') ? 'Now switch to after the fix and run them again.' : 'Now switch to before the fix and run them again.';
+      return { text: left, kind: '' };
+    }
+    const proving = rows.filter((r) => result(r, 'old') === 'red' && result(r, 'new') === 'green');
+    const names = proving.map((r) => r.querySelector('code')!.textContent).join(', ');
+    return {
+      text: `${rows.length - proving.length} of ${rows.length} tests pass on both sides, so they say nothing about the fix. Only ${names} fails before the fix and passes after: that one proves it.`,
+      kind: 'yes',
+    };
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest('[data-lab] [data-run]');
+    const lab = btn?.closest('[data-lab]');
+    if (!lab) return;
+    const side = lab.querySelector<HTMLInputElement>('input:checked')!.value as 'old' | 'new';
+    for (const row of lab.querySelectorAll<HTMLElement>('[data-test]')) {
+      const got = code[side](...ARGS[row.dataset.test!]);
+      const ok = got === Number(row.dataset.want);
+      const cell = row.querySelector<HTMLElement>(`[data-side="${side}"]`)!;
+      cell.dataset.result = ok ? 'green' : 'red';
+      cell.querySelector('span')!.textContent = ok ? 'pass' : `fail: got ${got.toFixed(1)}`;
+    }
+    const v = verdict(lab);
+    const answer = lab.querySelector<HTMLElement>('[data-answer]')!;
+    answer.className = `answer ${v.kind}`;
+    answer.textContent = v.text;
+  });
+</script>
+
+<style>
+  figure { margin-inline: 0; }
+  .code { margin: 0 0 var(--space-3); padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--rule); font: 400 var(--step--1)/1.7 var(--font-mono); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .kw { color: var(--muted); }
+  mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent-ink); }
+  .new { display: none; }
+  .lab:has(:global(input[value='new']:checked)) .old { display: none; }
+  .lab:has(:global(input[value='new']:checked)) .new { display: inline; }
+  .run { margin-bottom: var(--space-3); padding: 0.55em 1em; border: 1px solid var(--accent); background: none; color: var(--accent-ink); font: 500 var(--step--1)/1.5 var(--font-mono); cursor: pointer; }
+  .run:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .run:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { border: 0; border-bottom: 1px solid var(--rule); padding: var(--space-2) var(--space-2); text-align: left; vertical-align: top; background: none; }
+  thead th { font: 400 var(--step--1)/1.4 var(--font-mono); color: var(--muted); }
+  thead th:first-child { width: 58%; }
+  tbody th code { display: block; background: none; padding: 0; font: 500 var(--step--1)/1.5 var(--font-mono); color: var(--ink); overflow-wrap: anywhere; }
+  tbody th small { display: block; font: 400 0.8rem/1.5 var(--font-mono); color: var(--muted); }
+  td span { display: inline-block; padding: 0.15em 0.55em; border: 1px dashed var(--rule); font: 400 var(--step--1)/1.5 var(--font-mono); color: var(--faint); }
+  td[data-result='green'] span { border: 1px solid var(--accent); color: var(--accent-ink); }
+  td[data-result='red'] span { border: 1px solid var(--warn); color: var(--warn); }
+  .answer { margin: var(--space-3) 0 0; min-height: 3.4em; padding: var(--space-3) var(--space-4); border-left: 3px solid var(--rule); background: var(--surface-2); color: var(--text); font: 400 var(--step--1)/1.6 var(--font-mono); }
+  .answer.yes { border-color: var(--accent); }
+  figcaption { font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); margin-top: var(--space-3); }
+  @media (max-width: 560px) {
+    thead th:first-child { width: 46%; }
+    td span { font-size: 0.78rem; }
+  }
+</style>

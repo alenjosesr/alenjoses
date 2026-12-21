@@ -1,0 +1,60 @@
+---
+// Animated: the same touched tests run in two trees that differ only by the source change.
+// Results light up in order to show the sequence; reduced motion shows them all at once.
+const rows = [
+  { name: 'test_ten_percent_discount', before: 'green', after: 'green', verdict: 'proves nothing', proof: false },
+  { name: 'test_discount_over_100_percent_clamps_to_zero', before: 'red', after: 'green', verdict: 'proves the fix', proof: true },
+];
+---
+<figure class="trees">
+  <div class="grid" role="table" aria-label="The same two tests run before and after the change. The 10% test is green both times, so it proves nothing. The clamp test is red before and green after, so it proves the fix.">
+    <div class="head" role="row">
+      <span role="columnheader">touched test</span>
+      <span role="columnheader">before<small>old source + new tests</small></span>
+      <span role="columnheader">after<small>new source + new tests</small></span>
+      <span role="columnheader">so</span>
+    </div>
+    {rows.map((r, i) => (
+      <div class="row" role="row" style={`--i:${i}`}>
+        <code role="rowheader">{r.name}</code>
+        <span role="cell" class={`dot ${r.before} b`} data-label="before">{r.before === 'green' ? 'pass' : 'fail'}</span>
+        <span role="cell" class={`dot ${r.after} a`} data-label="after">{r.after === 'green' ? 'pass' : 'fail'}</span>
+        <span role="cell" class:list={['verdict', { proof: r.proof }]}>{r.verdict}</span>
+      </div>
+    ))}
+  </div>
+  <figcaption>Both trees get the new tests. They differ only by the change, so a test that changes colour is a test of the change.</figcaption>
+</figure>
+
+<style>
+  figure { margin-inline: 0; }
+  .grid { display: grid; gap: var(--space-2); }
+  .head, .row { display: grid; grid-template-columns: minmax(0, 2.2fr) 1fr 1fr minmax(0, 1.1fr); gap: var(--space-3); align-items: center; }
+  .head span { font: 400 var(--step--1)/1.4 var(--font-mono); color: var(--muted); }
+  .head small { display: block; font-size: 0.75rem; color: var(--faint); }
+  .row { padding: var(--space-3); background: var(--surface); border: 1px solid var(--rule); }
+  code { background: none; padding: 0; font: 500 var(--step--1)/1.5 var(--font-mono); color: var(--ink); overflow-wrap: anywhere; }
+  .dot { justify-self: start; padding: 0.15em 0.6em; border: 1px solid; font: 500 var(--step--1)/1.5 var(--font-mono); }
+  .dot.green { border-color: var(--accent); color: var(--accent-ink); }
+  .dot.red { border-color: var(--warn); color: var(--warn); }
+  .verdict { font: 400 var(--step--1)/1.5 var(--font-mono); color: var(--muted); }
+  .verdict.proof { color: var(--on-accent); background: var(--accent); padding: 0.15em 0.6em; justify-self: start; font-weight: 500; }
+
+  /* The run order: before, then after, then the verdict, one row after another, on a loop. */
+  .b, .a, .verdict { animation: light 7s infinite both; }
+  .b { animation-delay: calc(var(--i) * 0.6s); }
+  .a { animation-delay: calc(1.6s + var(--i) * 0.6s); }
+  .verdict { animation-delay: calc(3.2s + var(--i) * 0.6s); }
+  @keyframes light { 0% { opacity: 0.12; } 6%, 88% { opacity: 1; } 100% { opacity: 0.12; } }
+  @media (prefers-reduced-motion: reduce) { .b, .a, .verdict { animation: none; } }
+
+  figcaption { font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); margin-top: var(--space-3); }
+
+  @media (max-width: 640px) {
+    .head { display: none; }
+    .row { grid-template-columns: 1fr 1fr; }
+    code { grid-column: 1 / -1; }
+    .dot::before { content: attr(data-label) ': '; color: var(--muted); font-weight: 400; }
+    .verdict { grid-column: 1 / -1; }
+  }
+</style>

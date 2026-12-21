@@ -13,6 +13,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 img, svg, canvas, video { display: block; max-width: 100%; }
+img { height: auto; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 a:hover { color: var(--accent-ink); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
