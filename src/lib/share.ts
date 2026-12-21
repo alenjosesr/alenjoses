@@ -4,5 +4,6 @@ export function shareLinks(url: string, title: string) {
   return {
     linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`,
     x: `https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${u}`,
+    whatsapp: `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`,
   };
 }
