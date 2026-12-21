@@ -12,9 +12,12 @@ const tests = [
   <Choice name="flip-lab" label="Which code to run the tests on" options={[{ value: 'old', text: 'before the fix' }, { value: 'new', text: 'after the fix' }]} />
   <pre class="code" aria-label="The function under test"><code><span class="kw">def</span> apply_discount(price, percent):
     <span class="old">return round(price - price * percent / 100, 2)</span><span class="new">return <mark>max(0.0, </mark>round(price - price * percent / 100, 2)<mark>)</mark></span></code></pre>
-  <button type="button" class="run" data-run>run the tests</button>
+  <div class="actions">
+    <button type="button" class="run" data-run>run the tests on the code <span class="old">before</span><span class="new">after</span> the fix</button>
+    <button type="button" class="reset" data-reset hidden>start over</button>
+  </div>
   <table>
-    <thead><tr><th scope="col">test</th><th scope="col">before</th><th scope="col">after</th></tr></thead>
+    <thead><tr><th scope="col">test</th><th scope="col" data-col="old">before</th><th scope="col" data-col="new">after</th></tr></thead>
     <tbody>
       {tests.map((t) => (
         <tr data-test={t.id} data-want={t.want}>
@@ -54,22 +57,64 @@ const tests = [
     };
   }
 
-  document.addEventListener('click', (e) => {
-    const btn = (e.target as Element).closest('[data-lab] [data-run]');
-    const lab = btn?.closest('[data-lab]');
-    if (!lab) return;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
+
+  function say(lab: Element, text: string, kind = '') {
+    const answer = lab.querySelector<HTMLElement>('[data-answer]')!;
+    answer.className = `answer ${kind}`;
+    answer.textContent = text;
+  }
+
+  async function run(lab: HTMLElement) {
+    if (lab.dataset.busy) return;
+    lab.dataset.busy = '1';
+    const btn = lab.querySelector<HTMLButtonElement>('[data-run]')!;
+    btn.disabled = true;
     const side = lab.querySelector<HTMLInputElement>('input:checked')!.value as 'old' | 'new';
-    for (const row of lab.querySelectorAll<HTMLElement>('[data-test]')) {
+    const rows = [...lab.querySelectorAll<HTMLElement>('[data-test]')];
+    const cells = rows.map((row) => row.querySelector<HTMLElement>(`[data-side="${side}"]`)!);
+    for (const cell of cells) {
+      delete cell.dataset.result;
+      cell.dataset.running = '1';
+      cell.querySelector('span')!.textContent = 'running…';
+    }
+    say(lab, `Running 3 tests on the code ${side === 'old' ? 'before' : 'after'} the fix…`);
+    await wait(350);
+    for (const [i, row] of rows.entries()) {
       const got = code[side](...ARGS[row.dataset.test!]);
       const ok = got === Number(row.dataset.want);
-      const cell = row.querySelector<HTMLElement>(`[data-side="${side}"]`)!;
+      const cell = cells[i];
+      delete cell.dataset.running;
       cell.dataset.result = ok ? 'green' : 'red';
       cell.querySelector('span')!.textContent = ok ? 'pass' : `fail: got ${got.toFixed(1)}`;
+      await wait(220);
     }
     const v = verdict(lab);
-    const answer = lab.querySelector<HTMLElement>('[data-answer]')!;
-    answer.className = `answer ${v.kind}`;
-    answer.textContent = v.text;
+    say(lab, v.text, v.kind);
+    lab.querySelector<HTMLElement>('[data-reset]')!.hidden = !lab.querySelector('[data-result]');
+    btn.disabled = false;
+    delete lab.dataset.busy;
+  }
+
+  function reset(lab: HTMLElement) {
+    for (const cell of lab.querySelectorAll<HTMLElement>('[data-side]')) {
+      delete cell.dataset.result;
+      cell.querySelector('span')!.textContent = 'not run';
+    }
+    const old = lab.querySelector<HTMLInputElement>('input[value="old"]')!;
+    old.checked = true;
+    old.dispatchEvent(new Event('change', { bubbles: true }));
+    lab.querySelector<HTMLElement>('[data-reset]')!.hidden = true;
+    say(lab, 'Run the tests on the code before the fix, then after it.');
+    old.focus();
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    const lab = t.closest<HTMLElement>('[data-lab]');
+    if (!lab) return;
+    if (t.closest('[data-run]')) run(lab);
+    else if (t.closest('[data-reset]')) reset(lab);
   });
 </script>
 
@@ -81,7 +126,21 @@ const tests = [
   .new { display: none; }
   .lab:has(:global(input[value='new']:checked)) .old { display: none; }
   .lab:has(:global(input[value='new']:checked)) .new { display: inline; }
-  .run { margin-bottom: var(--space-3); padding: 0.55em 1em; border: 1px solid var(--accent); background: none; color: var(--accent-ink); font: 500 var(--step--1)/1.5 var(--font-mono); cursor: pointer; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+  .run .new { display: none; }
+  .run:disabled { opacity: 0.6; cursor: progress; }
+  .reset { padding: 0.55em 1em; border: 1px solid var(--rule); background: none; color: var(--muted); font: 400 var(--step--1)/1.5 var(--font-mono); cursor: pointer; }
+  .reset:hover { border-color: var(--ink); color: var(--ink); }
+  .reset:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  /* the column of the side you picked */
+  .lab:not(:has(:global(input[value='new']:checked))) :is(th[data-col='old'], td[data-side='old']),
+  .lab:has(:global(input[value='new']:checked)) :is(th[data-col='new'], td[data-side='new']) { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .lab:not(:has(:global(input[value='new']:checked))) th[data-col='old'],
+  .lab:has(:global(input[value='new']:checked)) th[data-col='new'] { color: var(--accent-ink); }
+  td[data-running] span { border-style: solid; color: var(--muted); animation: pulse 0.7s ease-in-out infinite alternate; }
+  @keyframes pulse { from { opacity: 0.45; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { td[data-running] span { animation: none; } }
+  .run { padding: 0.55em 1em; border: 1px solid var(--accent); background: none; color: var(--accent-ink); font: 500 var(--step--1)/1.5 var(--font-mono); cursor: pointer; }
   .run:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
   .run:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
