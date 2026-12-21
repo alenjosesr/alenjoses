@@ -75,3 +75,43 @@ test("the confirmed page says you're in and stays out of search", async ({ page 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await expect(page.locator('main a[href^="/blog/"]').first()).toBeVisible();
 });
+
+test.describe('finding the newsletter', () => {
+  test('home page has a signup strip under the featured article', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.featured-slot form[data-subscribe]')).toBeVisible();
+  });
+
+  test('home terminal greeting mentions subscribe', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('[data-term-out]')).toContainText('type subscribe to get articles by email');
+  });
+
+  test('a long article has one nudge halfway that jumps to the signup box', async ({ page }) => {
+    await page.goto('/blog/mcp-registry-and-gateway/');
+    const nudge = page.locator('.prose .nudge');
+    await expect(nudge).toHaveCount(1);
+    await expect(nudge.locator('a')).toHaveAttribute('href', '#subscribe');
+    await expect(nudge).toContainText('Get the next one by email');
+  });
+
+  test('a short article has no nudge', async ({ page }) => {
+    await page.goto('/blog/do-it-once-then-make-it-a-skill/');
+    await expect(page.locator('#subscribe')).toBeVisible();
+    await expect(page.locator('.prose .nudge')).toHaveCount(0);
+  });
+
+  test('footer links to the newsletter', async ({ page }) => {
+    await page.goto('/work/');
+    await expect(page.locator('footer a[href="/subscribe/"]')).toHaveText('newsletter');
+  });
+
+  test('the jump menu finds Subscribe by email', async ({ page }) => {
+    await page.goto('/');
+    await page.keyboard.press('Control+k');
+    const dialog = page.locator('dialog[data-cmdk]');
+    await dialog.getByRole('combobox').fill('subscribe');
+    await dialog.getByRole('combobox').press('Enter');
+    await expect(page).toHaveURL(/\/subscribe\/$/);
+  });
+});

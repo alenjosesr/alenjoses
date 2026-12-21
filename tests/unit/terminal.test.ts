@@ -12,6 +12,10 @@ describe('runCommand', () => {
     expect(runCommand('play').navigate).toBe('/play/');
     expect(runCommand('resume').navigate).toBe('/resume/');
   });
+  test('subscribe opens the newsletter page', () => {
+    expect(runCommand('subscribe').navigate).toBe('/subscribe/');
+    expect(runCommand('help').lines.map((l) => l.text).join(' ')).toContain('subscribe');
+  });
   test('contact links the email', () => {
     expect(runCommand('contact').lines.some((l) => l.href === 'mailto:alenjosesr@gmail.com')).toBe(true);
   });

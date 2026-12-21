@@ -12,6 +12,7 @@ const index: IndexItem[] = [
   { title: 'Writing', kind: 'page', url: '/blog/' },
   { title: 'Play', kind: 'page', url: '/play/' },
   { title: 'Resume', kind: 'page', url: '/resume/' },
+  { title: 'Subscribe by email', kind: 'page', url: '/subscribe/' },
   ...work.map((w) => ({ title: w.data.title, kind: 'work' as const, url: `/work/${w.id}/` })),
   ...posts.map((p) => ({ title: p.data.title, kind: 'post' as const, url: `/blog/${p.id}/` })),
   ...games.map((g) => ({ title: g.title, kind: 'game' as const, url: g.href })),
