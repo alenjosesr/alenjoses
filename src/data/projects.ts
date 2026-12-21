@@ -34,7 +34,7 @@ export const projects: Project[] = [
     openSource: true,
     links: [
       { label: 'GitHub', href: 'https://github.com/alenjosesr/mcp-gateway', icon: 'github' },
-      { label: 'Docs', href: 'https://alenjosesr.github.io/mcp-gateway/' },
+      { label: 'Docs', href: 'https://alenjosesr.github.io/mcp-gateway/', icon: 'docs' },
     ],
     article: 'mcp-registry-and-gateway',
   },

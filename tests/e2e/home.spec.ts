@@ -79,7 +79,7 @@ test('home leads with the work and leaves the full resume to the resume page', a
   const order = await page.locator('main h2').allTextContents();
   const at = (t: string) => order.findIndex((h) => h.includes(t));
   expect(at('Selected work')).toBeGreaterThan(-1);
-  expect((await page.locator('main .section-head h2').allTextContents())[0]).toBe('More writing'); // the first section after the introduction
+  expect((await page.locator('main .section-head h2').allTextContents())[0]).toBe('Open source and projects'); // the first section after the introduction, then the writing
   expect(at('Selected work')).toBeLessThan(at('Background'));
   for (const resumeOnly of ['Experience', 'Stack', 'Earlier builds']) expect(at(resumeOnly)).toBe(-1);
   await expect(page.locator('main a[href="/resume/"]').last()).toBeVisible();
@@ -107,7 +107,8 @@ test.describe('featured article', () => {
 
   test('the featured article is not repeated further down the page', async ({ page }) => {
     await page.goto('/');
-    const hrefs = await page.locator('main a[href^="/blog/"]').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+    // Project cards link their own article on purpose, so they don't count here.
+    const hrefs = await page.locator('main a[href^="/blog/"]:not([data-project] a)').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
     const posts = hrefs.filter((h) => h !== '/blog/');
     expect(posts.length).toBeGreaterThan(0);
     expect(new Set(posts).size).toBe(posts.length);

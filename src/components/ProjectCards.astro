@@ -1,11 +1,10 @@
 ---
 // Public projects with their licence and links (GitHub, PyPI, download, article).
 import { projects } from '../data/projects';
-import { brandIcons } from '../data/brand-icons';
+import Icon from './Icon.astro';
 import { getPublishedPosts } from '../lib/blog';
-// The newest post is already featured at the top of the home page, so its card doesn't link it again.
-const [, ...rest] = await getPublishedPosts();
-const published = new Set(rest.map((p) => p.id));
+// An article link shows only once that post is published, so it never points at a missing page.
+const published = new Set((await getPublishedPosts()).map((p) => p.id));
 ---
 <ul class="projects">
   {projects.map((p) => (
@@ -18,11 +17,11 @@ const published = new Set(rest.map((p) => p.id));
       <ul class="links">
         {p.links.map((l) => (
           <li><a href={l.href}>
-            {l.icon && <svg viewBox={brandIcons[l.icon].box} width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d={brandIcons[l.icon].d} /></svg>}
+            {l.icon && <Icon name={l.icon} />}
             {l.label}
           </a></li>
         ))}
-        {p.article && published.has(p.article) && <li><a href={`/blog/${p.article}/`}>read the article</a></li>}
+        {p.article && published.has(p.article) && <li><a href={`/blog/${p.article}/`}><Icon name="article" />read the article</a></li>}
       </ul>
     </li>
   ))}

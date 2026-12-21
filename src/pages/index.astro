@@ -64,6 +64,10 @@ const headline = 'Agentic AI, shipped to production.'.split(' ');
   <div class="wrap" data-build="panel"><NumberStrip /></div>
   <AgentBuild />
 
+  <section class="wrap section">
+    <div class="section-head"><h2>Open source and projects</h2><a href="https://github.com/alenjosesr">github.com/alenjosesr</a></div>
+    <ProjectCards />
+  </section>
   {posts.length > 0 && (
     <section class="wrap section">
       <div class="section-head"><h2>More writing</h2><a href="/blog/">cd ./writing</a></div>
@@ -71,10 +75,6 @@ const headline = 'Agentic AI, shipped to production.'.split(' ');
     </section>
   )}
 
-  <section class="wrap section">
-    <div class="section-head"><h2>Open source and projects</h2><a href="https://github.com/alenjosesr">github.com/alenjosesr</a></div>
-    <ProjectCards />
-  </section>
   <section class="wrap section">
     <div class="section-head"><h2>Selected work</h2><a href="/work/">ls ./work</a></div>
     <WorkGrid entries={featured} />
