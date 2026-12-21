@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+// The link in the confirm email lands here. Only pressing the button subscribes, so mail scanners
+// that open every link can't sign anyone up.
+---
+<BaseLayout title="Confirm · Alen Joses R" description="Confirm your subscription to new articles on alenjoses.com." noindex>
+  <section class="wrap section page">
+    <p class="crumb"><a href="/">~</a><span class="faint">/newsletter/</span><span class="accent">confirm</span></p>
+    <h1>One more click.</h1>
+    <form method="post" action="/api/confirm" data-confirm data-astro-reload hidden>
+      <p class="lede">Press confirm and the next article lands in your inbox the day it's published.</p>
+      <input type="hidden" name="t" />
+      <button class="btn" type="submit">confirm subscription<span aria-hidden="true"> →</span></button>
+    </form>
+    <p class="lede" data-no-token>This link is missing a part. <a href="/subscribe/">Sign up again</a> and I'll send a fresh one.</p>
+  </section>
+</BaseLayout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const form = document.querySelector<HTMLFormElement>('form[data-confirm]');
+    if (!form) return;
+    const t = new URLSearchParams(location.search).get('t') ?? '';
+    form.querySelector<HTMLInputElement>('input[name=t]')!.value = t;
+    form.hidden = !t;
+    document.querySelector<HTMLElement>('[data-no-token]')!.hidden = Boolean(t);
+  });
+</script>
+
+<style>
+  .page { max-width: 760px; }
+  .crumb { font-size: var(--step--1); }
+  .crumb a { color: var(--accent-ink); text-decoration: none; }
+  h1 { font-size: clamp(2.5rem, 5vw + 0.5rem, 4rem); margin-block: var(--space-3) var(--space-4); }
+  .lede { max-width: 56ch; margin-bottom: var(--space-5); }
+  .lede a { color: var(--accent-ink); }
+</style>

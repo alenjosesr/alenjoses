@@ -3,7 +3,7 @@ import { resume } from '../data/resume';
 export type TermLine = { text: string; href?: string; tone?: 'ok' | 'warn' | 'muted' };
 export type TermOutput = { lines: TermLine[]; navigate?: string; clear?: boolean; toggleTheme?: boolean; build?: boolean };
 
-export const COMMANDS = ['help', 'whoami', 'work', 'blog', 'writing', 'play', 'resume', 'contact', 'theme', 'build', 'clear'] as const;
+export const COMMANDS = ['help', 'whoami', 'work', 'blog', 'writing', 'play', 'resume', 'contact', 'theme', 'build', 'subscribe', 'clear'] as const;
 
 const ROUTES: Record<string, [string, string]> = {
   work: ['/work/', 'opening ./work …'],
@@ -11,6 +11,7 @@ const ROUTES: Record<string, [string, string]> = {
   writing: ['/blog/', 'opening ./writing …'],
   play: ['/play/', 'opening ./play …'],
   resume: ['/resume/', 'opening ./resume …'],
+  subscribe: ['/subscribe/', 'opening ./subscribe …'],
 };
 
 export function runCommand(input: string): TermOutput {
@@ -33,6 +34,7 @@ export function runCommand(input: string): TermOutput {
           { text: '  contact   email and linkedin', tone: 'muted' },
           { text: '  theme     toggle light / dark', tone: 'muted' },
           { text: '  build     watch an agent build this page', tone: 'muted' },
+          { text: '  subscribe new articles by email', tone: 'muted' },
           { text: '  clear     clear the screen', tone: 'muted' },
         ],
       };

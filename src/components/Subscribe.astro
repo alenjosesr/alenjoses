@@ -1,0 +1,101 @@
+---
+// Newsletter signup. Posts to /api/subscribe; the reader then confirms from their inbox.
+interface Props { variant?: 'box' | 'strip' | 'page'; rss?: boolean }
+const { variant = 'box', rss = true } = Astro.props;
+const full = variant !== 'strip';
+// Each form on a page needs its own id for aria-describedby.
+const msgId = `sub-msg-${Math.random().toString(36).slice(2, 8)}`;
+---
+<section id={variant === 'box' ? 'subscribe' : undefined} class:list={['sub', `sub-${variant}`]}>
+  {full && <p class="mono faint">$ subscribe --to writing</p>}
+  {variant === 'page' && <h1>Get the next article by email</h1>}
+  {variant === 'box' && <h2>Get the next article by email</h2>}
+  {full && <p class="muted pitch">One email when I publish. No spam, no tracking. Leave with one click.</p>}
+  <form data-subscribe data-state="idle" action="/api/subscribe" method="post">
+    {!full && <span class="lead muted">new posts by email</span>}
+    <label class="field"><span class="visually-hidden">Email</span><input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
+    <span class="visually-hidden" aria-hidden="true"><input name="hp" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" /></span>
+    <button class="btn" type="submit">subscribe<span aria-hidden="true"> →</span></button>
+    {!full && rss && <a class="rss muted" href="/rss.xml">rss</a>}
+    <p class="msg" id={msgId} data-subscribe-msg role="status" aria-live="polite" tabindex="-1"></p>
+  </form>
+  {full && <p class="small faint">free · unsubscribe anytime</p>}
+</section>
+
+<script>
+  const FALLBACK = "That didn't work. Try again in a minute.";
+
+  function bind() {
+    document.querySelectorAll<HTMLFormElement>('form[data-subscribe]:not([data-bound])').forEach((form) => {
+      form.dataset.bound = '1';
+      const msg = form.querySelector<HTMLElement>('[data-subscribe-msg]')!;
+      const button = form.querySelector<HTMLButtonElement>('button')!;
+      const input = form.querySelector<HTMLInputElement>('input[type=email]')!;
+      const label = button.innerHTML;
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (form.dataset.state === 'sending') return;
+        const data = new FormData(form);
+        form.dataset.state = 'sending';
+        button.disabled = true;
+        button.textContent = 'sending_';
+        msg.textContent = '';
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-describedby');
+        let error = FALLBACK;
+        try {
+          const res = await fetch('/api/subscribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: data.get('email'), hp: data.get('hp') ?? '' }),
+          });
+          const body = await res.json().catch(() => ({}));
+          if (res.ok) {
+            form.dataset.state = 'done';
+            msg.textContent = '✓ check your inbox. Click the link I sent to confirm.';
+            msg.focus();
+            return;
+          }
+          if (typeof body.error === 'string') error = body.error;
+        } catch {}
+        form.dataset.state = 'error';
+        msg.textContent = error;
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', msg.id);
+        button.disabled = false;
+        button.innerHTML = label;
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', bind);
+</script>
+
+<style>
+  .sub > * { margin: 0; }
+  .sub h1, .sub h2 { margin-block: var(--space-2) var(--space-3); }
+  .sub h2 { font-size: var(--step-2); }
+  .pitch { max-width: 52ch; margin-bottom: var(--space-4); }
+  .small { font-size: var(--step--1); margin-top: var(--space-3); }
+
+  .sub-box { margin-top: var(--space-6); padding: var(--space-5); background: var(--surface); border: 1px solid var(--rule); border-left: 2px solid var(--accent); }
+  .sub-page h1 { font-size: clamp(2rem, 4vw + 0.5rem, 3.25rem); max-width: 18ch; }
+  .sub-strip form { border-block: 1px solid var(--rule); padding-block: var(--space-3); }
+
+  form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .field { flex: 1 1 15rem; min-width: 0; }
+  input[type='email'] { width: 100%; font: 400 var(--step--1)/1 var(--font-mono); color: var(--text); background: var(--bg); border: 1px solid var(--rule); padding: 0.85em 0.9em; border-radius: 0; }
+  input[type='email']::placeholder { color: var(--faint); }
+  input[type='email']:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; border-color: var(--focus); }
+  .sub-strip input[type='email'] { padding-block: 0.6em; }
+  .sub-strip .btn { padding-block: 0.6em; }
+  .lead, .rss { font-size: var(--step--1); white-space: nowrap; }
+  .btn:disabled { cursor: progress; filter: none; opacity: 0.85; }
+
+  .msg { flex-basis: 100%; margin: 0; font-size: var(--step--1); }
+  .msg:empty { display: none; }
+  .msg:focus { outline: none; }
+  form[data-state='done'] .msg { color: var(--accent-ink); font-size: var(--step-0); }
+  form[data-state='error'] .msg { color: var(--warn); }
+  form[data-state='done'] :is(.field, .btn, .lead) { display: none; }
+</style>
