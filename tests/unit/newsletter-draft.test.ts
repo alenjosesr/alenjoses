@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -77,4 +78,14 @@ test('createDraft makes a draft, never a send', async () => {
 test('a Resend error is reported by status only', async () => {
   const fetchImpl = vi.fn(async () => Response.json({ message: 'secret detail' }, { status: 422 }));
   await expect(createDraft(article, { apiKey: 'k', segmentId: 's', fetchImpl })).rejects.toThrow('Resend answered 422');
+});
+
+test('the script runs under plain Node, as npm run newsletter:draft does', () => {
+  // Vitest resolves imports Node can't, so run the real command. Without a key it stops before any network call.
+  const run = spawnSync(process.execPath, ['scripts/newsletter-draft.mjs', 'mcp-registry-and-gateway'], {
+    encoding: 'utf8',
+    env: { PATH: process.env.PATH ?? '' },
+  });
+  expect(run.stderr).not.toContain('ERR_MODULE_NOT_FOUND');
+  expect(run.stderr + run.stdout).toContain('Set RESEND_API_KEY and RESEND_SEGMENT_ID');
 });

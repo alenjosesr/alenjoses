@@ -4,7 +4,7 @@ import { createHmac, randomUUID } from 'node:crypto';
 export const SITE = 'https://alenjoses.com';
 export const FROM = 'Alen Joses R <newsletter@alenjoses.com>';
 export const REPLY_TO = 'info@alenjoses.com';
-export { BOTS } from './bots';
+export { BOTS } from './bots.ts';
 
 /** A confirm link works for a week. */
 export const WEEK = 7 * 864e5;
