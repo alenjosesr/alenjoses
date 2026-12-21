@@ -7,10 +7,10 @@
 - Double opt-in: a confirm email first; only a clicked link makes someone a subscriber.
 - `/newsletter/confirmed/` landing page after the link.
 - `scripts/newsletter-draft.mjs <slug>` creates a Resend broadcast **draft** for an article. Alen reviews and sends it himself in Resend.
-- Promotion: footer link, ⌘K item, `subscribe` terminal command, a closing line in each LinkedIn post (write-article skill).
+- Promotion (picked by Alen 2026-12-22: options 1, 2, 3): a strip under the featured post on the home page, a line in the home terminal greeting (`new: type subscribe to get articles by email`), and a one-line nudge halfway through articles of 6+ minutes that jumps to the signup box. Plus footer link, ⌘K item, `subscribe` terminal command, and a closing line in each LinkedIn post (write-article skill).
 
 ## Non-goals
-- No popups, sticky bars, exit-intent boxes.
+- No popups, sticky bars, exit-intent boxes, slide-in cards (option 4 declined for now).
 - No automatic sending. Nothing goes to subscribers without Alen pressing send.
 - No own subscriber database; Resend holds the list.
 - No open/click tracking (Resend's tracking stays off; the copy promises it).

@@ -127,12 +127,13 @@ Flow: verify → `PATCH https://api.resend.com/contacts/{id}` `{ unsubscribed: f
 ### Task 5: Promotion links
 
 **Files:**
+- Modify: `src/pages/index.astro` (`<Subscribe variant="strip" />` right under the featured post card), `src/components/Terminal.astro` (greeting gets a line after the help hint: `new: type <code>subscribe</code> to get articles by email`, tone accent), `src/layouts/PostLayout.astro` (box gets `id="subscribe"`; root gets `data-minutes={minutes}`; inline script: when minutes ≥ 6 and `.prose` has ≥ 2 `h2`, insert `<p class="nudge"><a href="#subscribe">Enjoying this? Get the next one by email ↓</a></p>` before the `h2` nearest the middle of the article, once, on `astro:page-load`; styled like a callout: left accent rule, mono, small)
 - Modify: `src/components/Footer.astro` (`<li><a href="/subscribe/">newsletter</a></li>` before rss), `src/components/CommandMenu.astro` (`{ title: 'Subscribe by email', kind: 'page', url: '/subscribe/' }` after Resume), `src/lib/terminal.ts` (`subscribe` in `COMMANDS`, `ROUTES.subscribe = ['/subscribe/', 'opening ./subscribe …']`, help line `  subscribe new articles by email`)
 - Test: `tests/unit/terminal.test.ts`, `tests/e2e/subscribe.spec.ts`
 
-- [ ] **Step 1: Failing tests:** unit `runCommand('subscribe')` → `navigate: '/subscribe/'`, `help` lists `subscribe`; e2e `footer has a newsletter link to /subscribe/`, `⌘K finds Subscribe by email` (follow `terminal-cmdk.spec.ts`).
+- [ ] **Step 1: Failing tests:** e2e `home page has the strip under the featured post`, `home terminal greeting mentions subscribe`, `long article shows one nudge linking to #subscribe` (use the longest post in `tests/e2e/posts.ts`), `short article has no nudge` (find or note one under 6 min; skip with reason if none); unit `runCommand('subscribe')` → `navigate: '/subscribe/'`, `help` lists `subscribe`; e2e `footer has a newsletter link to /subscribe/`, `⌘K finds Subscribe by email` (follow `terminal-cmdk.spec.ts`).
 - [ ] **Step 2:** FAIL. **Step 3:** Implement. **Step 4:** PASS.
-- [ ] **Step 5:** Commit `Newsletter links in the footer, ⌘K and the terminal`.
+- [ ] **Step 5:** Commit `Newsletter on the home page, mid-article nudge, footer, ⌘K and the terminal`.
 
 ### Task 6: Article email and draft script
 
