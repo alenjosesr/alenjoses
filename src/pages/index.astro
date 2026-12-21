@@ -35,7 +35,7 @@ const headline = 'Agentic AI, shipped to production.'.split(' ');
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
   <script slot="head" is:inline define:vars={{ LAST_VISIT_KEY, AWAY_MS }}>
     // Decide before the first paint, on full page loads only: build the page on a new visit (see lib/visit.ts).
-    // The footer records this visit later, so the time read here is still the previous one.
+    // BaseLayout records this page's time later, so the time read here is still the previous one.
     // If the animation script never arrives, show the page.
     (function () {
       var root = document.documentElement;

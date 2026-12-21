@@ -6,7 +6,7 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:4321',
-    // Start mid-visit, so the build animation stays out of the way and no new visit is counted.
+    // Start mid-visit, so the build animation stays out of the way.
     storageState: { cookies: [], origins: [{ origin: 'http://localhost:4321', localStorage: [{ name: 'last-visit', value: String(Date.now()) }] }] },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

@@ -10,32 +10,27 @@ const year = new Date().getFullYear();
       <li><a href="https://github.com/alenjosesr" rel="me">github</a></li>
       <li><a href="/rss.xml">rss</a></li>
     </ul>
-    <p class="faint">© {year} Alen Joses R<span data-visits-wrap hidden> / <span data-visits></span></span></p>
+    <p class="faint">© {year} Alen Joses R<span data-total-views hidden></span></p>
   </div>
 </footer>
 
 <script>
-  import { LAST_VISIT_KEY, isNewVisit } from '../lib/visit';
-  import { getNumber, setNumber } from '../lib/storage';
-
-  // Records this page as part of a visit, counts the visit if it is a new one, and shows the total once it's worth showing.
-  async function visit() {
-    const now = Date.now();
-    const fresh = isNewVisit(getNumber(LAST_VISIT_KEY), now);
-    setNumber(LAST_VISIT_KEY, now);
-    const wrap = document.querySelector<HTMLElement>('footer [data-visits-wrap]');
+  // The total of all article views (netlify/functions/views.mts), once it's worth showing.
+  async function total() {
+    const el = document.querySelector<HTMLElement>('footer [data-total-views]');
+    if (!el) return;
     try {
-      const res = await fetch('/api/visits', { method: fresh ? 'POST' : 'GET' });
-      if (!res.ok) return; // a visit that failed to count is not retried: that would also replay the home page build
-      const { visits, show } = await res.json();
-      if (!show || !wrap) return;
-      wrap.querySelector('[data-visits]')!.textContent = `${visits.toLocaleString('en-US')} ${visits === 1 ? 'visit' : 'visits'}`;
-      wrap.hidden = false;
+      const res = await fetch('/api/views');
+      if (!res.ok) return;
+      const { views, show } = await res.json();
+      if (!show) return;
+      el.textContent = ` / ${views.toLocaleString('en-US')} article ${views === 1 ? 'view' : 'views'}`;
+      el.hidden = false;
     } catch {
       /* the page works without a count */
     }
   }
-  document.addEventListener('astro:page-load', visit);
+  document.addEventListener('astro:page-load', total);
 </script>
 
 <style>

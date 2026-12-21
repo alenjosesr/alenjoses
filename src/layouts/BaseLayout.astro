@@ -63,8 +63,14 @@ const { title, description, ogImage, type, publishedTime, motion = true } = Astr
     <CommandMenu />
     <script>
       import { initMotion } from '../scripts/motion';
+      import { setNumber } from '../lib/storage';
+      import { LAST_VISIT_KEY } from '../lib/visit';
       let stop: (() => void) | undefined;
-      document.addEventListener('astro:page-load', () => { stop = initMotion(); });
+      document.addEventListener('astro:page-load', () => {
+        stop = initMotion();
+        // Runs after the home page's inline check, which still reads the previous time.
+        setNumber(LAST_VISIT_KEY, Date.now());
+      });
       document.addEventListener('astro:before-swap', () => stop?.());
     </script>
   </body>

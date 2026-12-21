@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { BlobsServer } from '@netlify/blobs/server';
 import type { Context } from '@netlify/functions';
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
-import handler from '../../netlify/functions/views.mts';
+import handler, { config } from '../../netlify/functions/views.mts';
 
 // Runs the real function against Netlify's own local storage server.
 const SLUG = 'do-it-once-then-make-it-a-skill';
@@ -59,4 +59,25 @@ test('bots and link previews are not counted', async () => {
 
 test('only real articles can be counted', async () => {
   for (const slug of ['no-such-post', '../../package', '', 'a'.repeat(700)]) expect((await call('POST', { slug })).status).toBe(404);
+});
+
+const total = (method = 'GET', deploy = 'production') =>
+  handler(new Request('https://alenjoses.com/api/views', { method }), { params: {}, deploy: { context: deploy } } as unknown as Context);
+
+test('the total adds up the views of every article', async () => {
+  expect(await (await total()).json()).toEqual({ views: 0, show: false });
+  await Promise.all([...Array.from({ length: 3 }, () => call('POST')), call('POST', { slug: 'mcp-registry-and-gateway' })]);
+  expect((await (await total()).json()).views).toBe(4);
+});
+
+test('the total is only shown from 100 views on the live site, and previews keep their own', async () => {
+  await Promise.all(Array.from({ length: 100 }, () => call('POST')));
+  expect(await (await total()).json()).toEqual({ views: 100, show: true });
+  expect((await (await total('GET', 'deploy-preview')).json()).views).toBe(0);
+});
+
+test('the total can only be read, and only briefly cached', async () => {
+  expect((await total('POST')).status).toBe(405);
+  expect((await total()).headers.get('Netlify-CDN-Cache-Control')).toContain('s-maxage=60');
+  expect(config.path).toEqual(['/api/views/:slug', '/api/views']);
 });
