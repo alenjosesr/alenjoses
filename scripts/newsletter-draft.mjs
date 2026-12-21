@@ -1,5 +1,6 @@
-// Turns a published article into a Resend broadcast DRAFT. It never sends:
-// Alen reviews the draft in Resend and presses send himself.
+// Turns a published article into a Resend broadcast DRAFT. It never sends. New articles are
+// sent automatically when they reach main (netlify/functions/deploy-succeeded.mts); this script
+// is for the rest: an article that was held back, or one to send again by hand from Resend.
 //
 //   npm run newsletter:draft -- <slug>
 //
@@ -8,9 +9,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';
-import { FROM, REPLY_TO, SITE } from '../src/lib/newsletter.ts';
+import { SITE } from '../src/lib/newsletter.ts';
 import { readingTime } from '../src/lib/posts.ts';
-import { buildArticleEmail } from './newsletter-email.mjs';
+import { createBroadcast } from './newsletter-email.mjs';
 
 export function readArticle(slug, root = process.cwd()) {
   const file = ['mdx', 'md'].map((ext) => join(root, 'src/content/blog', `${slug}.${ext}`)).find((f) => existsSync(f));
@@ -23,15 +24,8 @@ export function readArticle(slug, root = process.cwd()) {
   return { slug, title: String(data.title), description: String(data.description), tags: data.tags ?? [], minutes: readingTime(rest.join('---')) };
 }
 
-export async function createDraft(article, { apiKey, segmentId, fetchImpl = fetch }) {
-  const res = await fetchImpl('https://api.resend.com/broadcasts', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ segment_id: segmentId, from: FROM, reply_to: REPLY_TO, name: `article: ${article.slug}`, ...buildArticleEmail(article) }),
-  });
-  if (!res.ok) throw new Error(`Resend answered ${res.status}`);
-  return { id: (await res.json()).id };
-}
+/** Always a draft: the script never sends. */
+export const createDraft = (article, { apiKey, segmentId, fetchImpl = fetch }) => createBroadcast(article, { apiKey, segmentId, fetchImpl });
 
 async function main() {
   const slug = process.argv[2];

@@ -30,6 +30,7 @@ const blog = defineCollection({
     heroAlt: z.string().optional(),
     ogImage: z.string().optional(), // 1200x630 PNG for link previews; falls back to heroImage
     series: z.string().optional(),
+    newsletter: z.boolean().default(true), // false: publish without emailing subscribers
   }),
 });
 

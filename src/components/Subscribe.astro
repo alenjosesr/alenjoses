@@ -53,7 +53,7 @@ const msgId = `sub-msg-${Math.random().toString(36).slice(2, 8)}`;
           const body = await res.json().catch(() => ({}));
           if (res.ok) {
             form.dataset.state = 'done';
-            msg.textContent = '✓ check your inbox. Click the link I sent to confirm.';
+            msg.textContent = '✓ check your inbox. Click the link I sent to confirm. Nothing yet? Check spam, or try again in an hour.';
             msg.focus();
             return;
           }

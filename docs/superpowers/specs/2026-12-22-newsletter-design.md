@@ -52,3 +52,14 @@ A fresh review before the PR found ways to abuse the first version. The flow is 
 4. **Housekeeping:** each signup deletes links older than a week (with the addresses in them) and earlier days' counters.
 5. **Trade-off:** someone already subscribed who signs up again gets another confirm email (at most one an hour). Pressing it just says "You're in". In return, signup never looks the address up in Resend.
 6. Addresses are lowercased. The honeypot field is `hp`. A form post without the script redirects to `/subscribe/?sent=1` or `?failed=1`.
+
+## Automatic sending (2026-12-22, after launch)
+
+Alen asked for the newsletter to go out when an article reaches `main`, with a preview in the PR first. This replaces "Alen presses Send in Resend" for new articles.
+
+- `netlify/functions/deploy-succeeded.mts` runs after every successful deploy. It compares `/newsletter/articles.json` (written by the build: published articles only) with what it already handled, in the `newsletter-articles` Blobs store.
+- **Deploy preview:** each new article (in the preview, not on the live site) is emailed to `NEWSLETTER_PREVIEW_TO` only, with `RESEND_PREVIEW_API_KEY` (a send-only key), subject `[preview] …`, a note on top, links to the deploy preview, and no unsubscribe placeholder. It emails again only when the email changed.
+- **Production:** only while `NEWSLETTER_AUTO_SEND` is `true`. The first run marks every published article as already sent. After that each new article becomes a broadcast with `send: true`, once: it's claimed first with an `onlyIfNew` write. It reads the live site's list, so an article is only sent once readers can open it.
+- Safety: more than 2 new articles in one deploy become drafts instead. `newsletter: false` in front matter skips an article. A Resend failure marks it `failed` and isn't retried on its own, since Resend may have sent it anyway. Branch deploys do nothing.
+- Netlify settings: the list key, segment ID and secret exist only in Production; the preview key and address only in Deploy Previews. So a preview can't reach subscribers even with a bug.
+- Not covered: renaming an article's slug makes it new again. The request body isn't trusted (context and deploy id come from Netlify's runtime), so a forged call can at most trigger what a deploy would.
