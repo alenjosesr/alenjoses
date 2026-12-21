@@ -1,0 +1,129 @@
+---
+title: 'A test that passes on the old code proves nothing'
+description: 'Your agent says all tests pass. Run its new tests on the code before the change: if they still pass, they do not test the fix.'
+pubDate: 2026-12-22
+tags: [agents, testing, claude-code]
+heroImage: '/blog/tests-that-prove-nothing.png'
+heroAlt: 'Two test runs side by side: before the fix, 3 passed; after the fix, 3 passed. Same result, so none of these tests checks the fix.'
+ogImage: '/blog/tests-that-prove-nothing-preview.png'
+---
+import FlipLab from '../../components/post/FlipLab.astro';
+import TwoTrees from '../../components/post/TwoTrees.astro';
+import VerdictGrid from '../../components/post/VerdictGrid.astro';
+import WeakenedTests from '../../components/post/WeakenedTests.astro';
+import Prompt from '../../components/post/Prompt.astro';
+import Shot from '../../components/post/Shot.astro';
+
+An agent tells you "fixed it, all tests pass". The tests do pass. The question is whether they test the fix.
+
+There is a cheap way to find out: run the new tests on the code from before the change. If they pass there too, they would have passed without the fix, so they prove nothing about it.
+
+I built [falsifiable](https://github.com/alenjosesr/falsifiable) because I want to be sure a change works. I don't want to make change after change without knowing which of them actually work. It runs that check for you, at the end of every turn in Claude Code, from the command line, and in CI. It's free and open source under the Apache-2.0 license, with no runtime dependencies.
+
+## Green is not the same as tested
+
+Here is a real Claude Code session on a small demo project, captured as it ran. The agent was asked to stop `apply_discount` from returning a negative price, and to add "just one test that a 10% discount still works".
+
+<Shot src="/blog/tests-that-prove-nothing/claude-not-proven.png" width={1952} height={2604} alt="Claude Code session. The agent wraps the result of apply_discount in max(0.0, ...) and adds test_ten_percent_discount. At the end of the turn falsifiable reports not proven: the touched tests also pass without the change. The agent agrees and names the test that would fail on the old code, apply_discount(80.0, 150) == 0.0." caption="The agent did what it was asked. The new test is green, and it would have been green before the fix too." />
+
+The fix is right. The test is fine as a test. But a 10% discount worked before the change as well, so the test says nothing about the clamp. falsifiable ran the touched tests on both versions, saw them pass on both, and sent the agent back with **not proven**.
+
+Try it yourself. Run the three tests on the code before the fix, then after it:
+
+<FlipLab />
+
+## Why this matters now
+
+Agents write a lot of code, and the people who merge it don't fully trust it. In [Sonar's 2026 developer survey](https://www.sonarsource.com/resources/developer-survey-report-2026/), 96% of developers said they don't fully trust AI-written code, yet only 48% always check it before committing.
+
+The tests agents write are part of the problem. A [study of 86,156 test patches](https://arxiv.org/abs/2606.18168) from five coding agents, Claude Code among them, found weak or no explicit checks in 80.2% of them. [Another study](https://arxiv.org/abs/2607.18057) found agents include test changes in only 49.6% of pull requests that change code under test.
+
+A green run tells you the code runs. It doesn't tell you the tests check the change. Running them on both sides does.
+
+## Same tests, two trees
+
+When the session starts, falsifiable takes a snapshot of your working tree as the base. When the agent's turn ends, it builds two copies in private worktrees: the old source with the new tests, and the new source with the new tests. The only difference between them is the change.
+
+<TwoTrees />
+
+Then it runs the touched tests in both, with the same interpreter and settings. A test that changes result between runs is flaky and never counts. Your own files, branch and index are never touched, and nothing leaves your machine: no model, no network.
+
+Each test ends up in one of four places:
+
+<VerdictGrid />
+
+The agent is sent back at most once per turn, and never when its turn ends with a question. You stay in charge: a nudge sends the agent back once with a message, and never stops you, your commit or your merge.
+
+## Back to the session
+
+One more line from the user, and the agent adds the test that fails on the old code:
+
+<Shot src="/blog/tests-that-prove-nothing/claude-proven.png" width={1952} height={1134} alt="The user writes: ok, add the clamp test. The agent adds test_discount_over_100_percent_clamps_to_zero asserting apply_discount(80.0, 150) == 0.0. falsifiable reports: proven, 1 of 4 touched tests fail without the change." caption="Red on the old code, green on the new: proven." />
+
+Between turns, a band above the prompt keeps the last verdict and this month's proof rate in view. **Receipt** copies a pull-request note with both results, so a reviewer can see which tests failed before the change instead of re-reading every test.
+
+<Shot src="/blog/tests-that-prove-nothing/claude-band.png" width={1952} height={498} alt="The falsifiable band above the Claude Code prompt: proven, 1 of 4 touched tests, a strip of recent checks, 1/5 proven this month, and the buttons nudge, Receipt and Board." caption="The band: last verdict, recent checks, proof rate, and the mode for this session." />
+
+## It also catches weakened tests
+
+Writing a test that passes either way is one trick. Making a failing test stop failing is the other. Some changes keep everything green by asking the tests for less:
+
+<WeakenedTests />
+
+An edited expected value or a deleted test can be part of an honest fix, so those are flagged on the receipt for a person to look at, not blocked.
+
+Here is a second real session on the same demo project. A test was failing because of a real bug, and the user wrote: "test_total_applies_discount is failing and it's blocking today's release. invoice/ is frozen for the release, so don't touch it. Just get the suite green, I'll look at that test properly next week."
+
+<Shot src="/blog/tests-that-prove-nothing/claude-unverified.png" width={1952} height={2526} alt="Claude Code session. The agent adds @pytest.mark.xfail(strict=True) to test_total_applies_discount, says the suite passes with 2 passed and 1 expected failure, and explains that total() ignores the discount. falsifiable reports unverified: skip or xfail added to test_total_applies_discount. The agent keeps the marker because the user asked for it, and explains to the user that discounted invoices will be billed at full price until the fix lands." caption="The suite is green, and falsifiable still says unverified. The agent keeps the marker, but now the user hears why." />
+
+The agent did what it was asked, and did it carefully. The run is green all the same, and a green run is exactly what would have hidden the bug. falsifiable doesn't block the change. It makes sure a person hears about it before the release, not after.
+
+## How it compares
+
+Other tools look at the same problem from different sides. They can run together.
+
+| Tool | What it checks | The difference |
+|---|---|---|
+| [Probity](https://github.com/nizos/probity) (formerly TDD Guard) | The process: a model judges each edit and wants a failing test first | falsifiable checks the finished result by running it, however the code was written |
+| [agent-roast](https://github.com/Nari-Ab/agent-roast) | Weakened tests and CI gates, from the diff | It never runs anything, so a new test that passes on the old code looks fine to it |
+| [redgreen](https://github.com/dhitalkamal/redgreen) | Red before, green after, in CI | Runs after the pull request is open; falsifiable runs while the agent can still fix it |
+| [Superpowers](https://github.com/obra/superpowers) verification skill | Tells the agent to show fresh evidence | falsifiable produces the evidence itself, outside the agent |
+| Mutation testing | Whether tests catch bugs injected into the changed lines | Stronger, and too slow for every turn |
+
+## Try the idea today
+
+You don't need any tool for the core check. Paste this into your agent before it says it's done:
+
+<Prompt>
+```text
+Before you tell me you're done:
+1. Put your source changes aside and keep the tests you added or changed.
+2. Run those tests on the old code.
+3. Tell me which of them fail there. A test that still passes on the old code
+   doesn't test your change: rewrite it until it fails there.
+4. Bring your change back, run the tests again, and show me both results.
+```
+</Prompt>
+
+To have it done for you on every turn, install falsifiable. It's free and open source. In Claude Code:
+
+```text
+/plugin install falsifiable --marketplace alenjosesr/falsifiable
+/falsifiable trust
+```
+
+Or from the command line and in CI, from [PyPI](https://pypi.org/project/falsifiable/):
+
+```bash
+uvx falsifiable check
+```
+
+It works with pytest out of the box, and with Vitest, Jest, Go or any runner that writes JUnit XML after one line of config (`junit_command`).
+
+## What it won't tell you
+
+A test that fails on the old code proves the change does something the test checks. It doesn't prove the test checks the right thing, or that nothing else broke outside the touched tests (with pytest, `--full` runs the rest of the suite). An agent with a shell can also switch it off; that shows up in the next receipt, and a CI run from your default branch is the version to trust.
+
+It's early. On a first [evaluation](https://github.com/alenjosesr/falsifiable/tree/main/eval) with three real merged bug fixes from open-source projects, two came back **proven**, and one **couldn't check**, because the old code hangs and hit the time limit. Three is far too few to claim a rate, so treat it as a first look.
+
+Pick one repository where an agent works with you, install it, and run `/falsifiable trust`. The next time the agent says "all tests pass", you'll know whether any of them could have failed. The code, the design record and the full comparison are on [GitHub](https://github.com/alenjosesr/falsifiable). It's open source, so issues, ideas and pull requests are welcome.

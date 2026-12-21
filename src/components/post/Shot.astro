@@ -1,0 +1,48 @@
+---
+// A screenshot that opens full size when pressed. Without scripts it is a plain link to the image.
+interface Props { src: string; alt: string; width: number; height: number; caption: string }
+const { src, alt, width, height, caption } = Astro.props;
+---
+<figure class="shot" data-shot>
+  <a href={src} target="_blank" rel="noopener" aria-label={`Open the screenshot full size: ${caption}`}>
+    <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+    <span class="hint" aria-hidden="true">⤢ full size</span>
+  </a>
+  <figcaption>{caption}</figcaption>
+  <dialog aria-label={caption}>
+    <form method="dialog"><button type="submit" class="close">close ✕</button></form>
+    <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+  </dialog>
+</figure>
+
+<script>
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest<HTMLAnchorElement>('[data-shot] > a');
+    if (link) {
+      const dialog = link.parentElement!.querySelector('dialog')!;
+      if (typeof dialog.showModal !== 'function') return; // old browser: follow the link
+      e.preventDefault();
+      dialog.showModal();
+      return;
+    }
+    // A press on the dark backdrop around the picture closes it.
+    const dialog = e.target as Element;
+    if (dialog instanceof HTMLDialogElement && dialog.closest('[data-shot]')) dialog.close();
+  });
+</script>
+
+<style>
+  figure { margin-inline: 0; }
+  a { position: relative; display: block; cursor: zoom-in; }
+  a img { border: 1px solid var(--rule); }
+  a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .hint { position: absolute; right: var(--space-2); bottom: var(--space-2); padding: 0.2em 0.6em; background: var(--surface-2); border: 1px solid var(--rule); color: var(--accent-ink); font: 400 var(--step--1)/1.5 var(--font-mono); opacity: 0.9; }
+  a:hover .hint, a:focus-visible .hint { border-color: var(--accent-ink); opacity: 1; }
+  figcaption { font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); margin-top: var(--space-2); }
+  dialog { width: min(96vw, 1400px); max-width: none; max-height: 94vh; padding: 0; overflow: auto; background: var(--bg); border: 1px solid var(--rule); color: var(--text); }
+  dialog::backdrop { background: color-mix(in srgb, #000 78%, transparent); }
+  dialog img { width: 100%; height: auto; border: 0; }
+  dialog form { position: sticky; top: 0; display: flex; justify-content: flex-end; padding: var(--space-2); background: var(--bg); border-bottom: 1px solid var(--rule); }
+  .close { padding: 0.35em 0.8em; border: 1px solid var(--rule); background: none; color: var(--accent-ink); font: 400 var(--step--1)/1.5 var(--font-mono); cursor: pointer; }
+  .close:hover, .close:focus-visible { border-color: var(--accent-ink); }
+</style>

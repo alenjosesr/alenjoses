@@ -1,0 +1,59 @@
+---
+// Interactive: the four ways a test can turn out before and after a change. Press a cell.
+const cells = [
+  { before: 'red', after: 'green', label: 'proven', kind: 'proof', back: false, text: 'It fails on the old code and passes on the new: the test checks something the change does. This is the only pair that counts as proof.' },
+  { before: 'green', after: 'green', label: 'not proven', kind: 'warn', back: true, text: 'It passes either way, so it says nothing about the change. The agent is sent back once to write a test that fails on the old code. Fine for a refactor, if you declare it as one.' },
+  { before: 'red', after: 'red', label: 'still failing', kind: 'muted', back: 'own', text: 'It was failing and still is. If the agent wrote this test, its own test fails: tests failing, and it goes back once.' },
+  { before: 'green', after: 'red', label: 'breaks tests', kind: 'warn', back: true, text: 'It passed before and fails now: the change broke something. The agent is sent back once.' },
+];
+---
+<figure class="vgrid" data-vgrid>
+  <div class="axes">
+    <span class="corner" aria-hidden="true"></span>
+    <span class="col">after: fails</span><span class="col">after: passes</span>
+  </div>
+  <div class="cells" role="group" aria-label="Press a pair of results to see what it means">
+    <span class="rowlabel">before: fails</span>
+    {[cells[2], cells[0]].map((c) => <button type="button" class={c.kind} data-text={c.text} data-back={String(c.back)} aria-pressed={c.label === 'proven' ? 'true' : 'false'}><b>{c.label}</b><small>{c.before} → {c.after}</small></button>)}
+    <span class="rowlabel">before: passes</span>
+    {[cells[3], cells[1]].map((c) => <button type="button" class={c.kind} data-text={c.text} data-back={String(c.back)} aria-pressed="false"><b>{c.label}</b><small>{c.before} → {c.after}</small></button>)}
+  </div>
+  <p class="answer" role="status" data-answer>{cells[0].text}</p>
+  <figcaption>A flaky test, a setup error or an unclear failure is never proof: those come back as couldn't check.</figcaption>
+</figure>
+
+<script>
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLButtonElement>('[data-vgrid] button');
+    const box = btn?.closest('[data-vgrid]');
+    if (!btn || !box) return;
+    box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    const b = btn.dataset.back;
+    const back = b === 'own' ? ' Sends the agent back: only if it wrote or changed that test.' : b === 'true' ? ' Sends the agent back: yes, once.' : ' Sends the agent back: no.';
+    box.querySelector('[data-answer]')!.textContent = btn.dataset.text + back;
+  });
+</script>
+
+<style>
+  figure { margin-inline: 0; }
+  .axes, .cells { display: grid; grid-template-columns: 8.5em 1fr 1fr; gap: var(--space-2); }
+  .axes span { font: 400 var(--step--1)/1.4 var(--font-mono); color: var(--muted); padding-bottom: var(--space-1); }
+  .rowlabel { align-self: center; font: 400 var(--step--1)/1.4 var(--font-mono); color: var(--muted); }
+  button { display: grid; gap: 0.2em; min-height: 5.2em; padding: var(--space-3); text-align: left; background: var(--surface); border: 1px solid var(--rule); color: var(--ink); cursor: pointer; font: 400 var(--step--1)/1.4 var(--font-mono); }
+  button b { font-weight: 500; }
+  button small { color: var(--muted); }
+  button.proof b { color: var(--accent-ink); }
+  button.warn b { color: var(--warn); }
+  button:hover { border-color: var(--ink); }
+  button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  button[aria-pressed='true'] { border: 2px solid var(--accent); }
+  button.proof[aria-pressed='true'] { background: var(--accent); }
+  button.proof[aria-pressed='true'] b, button.proof[aria-pressed='true'] small { color: var(--on-accent); }
+  .answer { margin: var(--space-3) 0 0; min-height: 4.6em; padding: var(--space-3) var(--space-4); border-left: 3px solid var(--accent); background: var(--surface-2); color: var(--text); font: 400 var(--step--1)/1.6 var(--font-mono); }
+  figcaption { font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); margin-top: var(--space-3); }
+  @media (max-width: 560px) {
+    .axes { display: none; }
+    .cells { grid-template-columns: 1fr 1fr; }
+    .rowlabel { grid-column: 1 / -1; padding-top: var(--space-2); }
+  }
+</style>
