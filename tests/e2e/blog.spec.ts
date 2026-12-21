@@ -46,12 +46,29 @@ for (const slug of POSTS) {
       await expect(rows).toHaveCount(2);
       await expect(rows.first()).toBeInViewport(); // reachable without scrolling to the end
       for (const row of await rows.all()) {
-        await expect(row.locator('a', { hasText: 'linkedin' })).toHaveAttribute(
+        await expect(row.getByRole('link', { name: 'Share on LinkedIn' })).toHaveAttribute(
           'href', `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url(slug))}`);
-        const whatsapp = await row.locator('a', { hasText: 'whatsapp' }).getAttribute('href');
+        await expect(row.getByRole('link', { name: 'Share on X' })).toHaveAttribute('href', /^https:\/\/x\.com\//);
+        const whatsapp = await row.getByRole('link', { name: 'Share on WhatsApp' }).getAttribute('href');
         expect(whatsapp?.startsWith('https://wa.me/?text=')).toBe(true);
         expect(decodeURIComponent(whatsapp!.split('text=')[1]).endsWith(` ${url(slug)}`)).toBe(true);
       }
+    });
+
+    test('share logos are drawn, labelled, and themed in light and dark', async ({ page }) => {
+      await page.goto(`/blog/${slug}/`);
+      const icons = page.locator('[data-share]').first().locator('a.icon');
+      await expect(icons).toHaveCount(3);
+      for (const icon of await icons.all()) {
+        await expect(icon.locator('svg path')).toHaveAttribute('fill', 'currentColor');
+        const box = await icon.locator('svg').boundingBox();
+        expect(box!.width).toBeGreaterThan(10);
+        expect(await icon.getAttribute('title')).toBe(await icon.getAttribute('aria-label'));
+      }
+      const color = () => icons.first().evaluate((el) => getComputedStyle(el).color);
+      const dark = await color();
+      await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+      await expect.poll(color).not.toBe(dark); // after the short colour fade
     });
 
     test('the copy link button copies the article address', async ({ page, context }) => {
