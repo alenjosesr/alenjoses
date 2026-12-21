@@ -88,7 +88,8 @@ async function preview(deployId: string, pr: number | null) {
 
   const base = `https://${deployId}--${NETLIFY_SITE}.netlify.app`;
   const [mine, live] = await Promise.all([readArticles(base), readArticles(SITE)]);
-  if (!mine || !live) return { error: 'could not read the article lists' };
+  if (!mine) return { error: `could not read ${base}${MANIFEST}` };
+  if (!live) return { error: `could not read ${SITE}${MANIFEST}` };
 
   const published = new Set(live.map((a) => a.slug));
   const fresh = mine.filter((a) => a.newsletter && !published.has(a.slug));

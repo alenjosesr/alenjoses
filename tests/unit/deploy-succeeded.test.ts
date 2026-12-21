@@ -189,6 +189,13 @@ test('previews skip newsletter: false articles and work without a PR number', as
   expect(sent[0].body.html).toContain('Preview from a deploy preview.');
 });
 
+test('a preview says which article list it could not read, and emails nobody', async () => {
+  previewEnv();
+  const sent = world({ live: { not: 'a list' } as any, deploy: [...OLD, post('new-one')] });
+  expect(await result('deploy-preview')).toEqual({ error: 'could not read https://alenjoses.com/newsletter/articles.json' });
+  expect(sent).toEqual([]);
+});
+
 test('previews do nothing when the preview settings are missing', async () => {
   vi.stubEnv('RESEND_PREVIEW_API_KEY', '');
   const sent = world({ deploy: [...OLD, post('new-one')] });
