@@ -2,9 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
-// @ts-expect-error plain JS script
 import { buildArticleEmail } from '../../scripts/newsletter-email.mjs';
-// @ts-expect-error plain JS script
 import { createDraft, readArticle } from '../../scripts/newsletter-draft.mjs';
 
 const article = { slug: 'my-post', title: 'Agents in prod', description: 'What broke and why.', tags: ['agents', 'mcp'], minutes: 8 };
