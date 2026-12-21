@@ -12,7 +12,7 @@
 
 ## Global Constraints
 - Env vars: `RESEND_API_KEY`, `RESEND_SEGMENT_ID`, `NEWSLETTER_SECRET` (≥32 random chars). Never committed; `.env` git-ignored; `.env.example` committed with empty values.
-- From: `Alen Joses R <hello@alenjoses.com>`. Reply-to: `info@alenjoses.com`. Site origin: `https://alenjoses.com`.
+- From: `Alen Joses R <newsletter@alenjoses.com>`. Reply-to: `info@alenjoses.com`. Site origin: `https://alenjoses.com`.
 - No email address in any URL, query string, log line or error body. Functions never call `console.*` with request data.
 - Non-production deploys (`context.deploy.context !== 'production'`) never call Resend; they answer as if it worked, with `preview: true`.
 - Bot filter regex copied from `views.mts`: `/bot|crawl|spider|preview|headless|lighthouse|^$/i`.
@@ -163,4 +163,4 @@ Flow: verify → `PATCH https://api.resend.com/contacts/{id}` `{ unsubscribed: f
 - [ ] **Step 4:** Local preview (`npm run build && npm run preview`), screenshots: article box dark + light, phone width, states (mocked), `/blog/` strip, `/subscribe/`, `/newsletter/confirmed/`, and the article email HTML rendered from `buildArticleEmail` for the newest article. Send to Alen.
 - [ ] **Step 5:** Edit the skill files. Push branch `newsletter`, open PR (body ends with the Claude Code line). Merge only on Alen's yes.
 
-**Alen's part (after the preview):** create Resend account, add domain `alenjoses.com`, add Resend's DNS records in Cloudflare (Claude checks them), create a segment "Newsletter", turn tracking off, create an API key; put `RESEND_API_KEY`, `RESEND_SEGMENT_ID`, `NEWSLETTER_SECRET` in `.env` and Netlify env vars. Add a Cloudflare Email Routing rule `hello@` → Gmail if he wants replies to that address too. After the first real broadcast, check Gmail "Show original" for `List-Unsubscribe`.
+**Alen's part (after the preview):** create Resend account, add domain `alenjoses.com`, add Resend's DNS records in Cloudflare (Claude checks them), create a segment "Newsletter", turn tracking off, create an API key; put `RESEND_API_KEY`, `RESEND_SEGMENT_ID`, `NEWSLETTER_SECRET` in `.env` and Netlify env vars. Add a Cloudflare Email Routing rule `newsletter@` → Gmail so mail to the sender address is not lost. After the first real broadcast, check Gmail "Show original" for `List-Unsubscribe`.

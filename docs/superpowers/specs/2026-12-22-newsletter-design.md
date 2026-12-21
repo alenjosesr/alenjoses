@@ -23,7 +23,7 @@
 - Same function pattern as `netlify/functions/views.mts`: Netlify rate limit, bot filter, previews never touch the live list.
 - CSP stays as is (`connect-src 'self'`, `form-action 'self'`): the form posts to our own function.
 - API key only in Netlify env vars and a git-ignored `.env`. Site copy rules: no phone number, public email alenjosesr@gmail.com, short human copy, no "powered by Resend".
-- Sender `Alen Joses R <hello@alenjoses.com>`, reply-to `info@alenjoses.com` (forwards to Gmail via Cloudflare Email Routing).
+- Sender `Alen Joses R <newsletter@alenjoses.com>`, reply-to `info@alenjoses.com` (forwards to Gmail via Cloudflare Email Routing).
 - Email uses the site's light "printout" palette (dark emails break in Gmail/Outlook); site boxes use the Control Room tokens.
 
 ## Approaches

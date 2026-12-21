@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 // Shared by the subscribe and confirm functions and the draft script.
 export const SITE = 'https://alenjoses.com';
-export const FROM = 'Alen Joses R <hello@alenjoses.com>';
+export const FROM = 'Alen Joses R <newsletter@alenjoses.com>';
 export const REPLY_TO = 'info@alenjoses.com';
 export const BOTS = /bot|crawl|spider|preview|headless|lighthouse|^$/i;
 

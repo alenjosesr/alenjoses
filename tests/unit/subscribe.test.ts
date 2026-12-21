@@ -54,7 +54,7 @@ test('new subscriber: added unconfirmed, then sent a confirm link without the ad
 
   const mail = calls.find((c) => c.url.endsWith('/emails'))!;
   expect(mail.body.to).toEqual([EMAIL]);
-  expect(mail.body.from).toBe('Alen Joses R <hello@alenjoses.com>');
+  expect(mail.body.from).toBe('Alen Joses R <newsletter@alenjoses.com>');
   expect(mail.body.reply_to).toBe('info@alenjoses.com');
   const link = mail.body.html.match(/https:\/\/alenjoses\.com\/api\/confirm\?t=[^"]+/)![0];
   expect(link).toContain('c_new.');

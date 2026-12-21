@@ -64,7 +64,7 @@ test('createDraft makes a draft, never a send', async () => {
   expect((init.headers as Record<string, string>).Authorization).toBe('Bearer re_test');
   const body = JSON.parse(String(init.body));
   expect(body.segment_id).toBe('seg_1');
-  expect(body.from).toBe('Alen Joses R <hello@alenjoses.com>');
+  expect(body.from).toBe('Alen Joses R <newsletter@alenjoses.com>');
   expect(body.reply_to).toBe('info@alenjoses.com');
   expect(body.subject).toBe('Agents in prod');
   expect(body.name).toBe('article: my-post');
