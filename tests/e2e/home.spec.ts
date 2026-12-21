@@ -113,3 +113,15 @@ test.describe('featured article', () => {
     expect(new Set(posts).size).toBe(posts.length);
   });
 });
+
+test('projects you can use: each card names its licence and links to GitHub', async ({ page }) => {
+  await page.goto('/');
+  const cards = page.locator('[data-project]');
+  await expect(cards).toHaveCount(3);
+  for (const card of await cards.all()) {
+    await expect(card.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', /^https:\/\/github\.com\/alenjosesr\//);
+    await expect(card.locator('.lic')).not.toBeEmpty();
+  }
+  await expect(cards.filter({ hasText: 'meme' }).locator('.lic')).toHaveText('free for personal use');
+  await expect(cards.filter({ hasText: 'falsifiable' }).getByRole('link', { name: 'PyPI' })).toHaveAttribute('href', 'https://pypi.org/project/falsifiable/');
+});
