@@ -16,6 +16,7 @@ test('the email has the cover by absolute URL, a Read link and the unsubscribe l
   expect(html).toContain('href="{{{RESEND_UNSUBSCRIBE_URL}}}"');
   expect(html).toContain('8 min read · #agents #mcp');
   expect(html).not.toContain('<script');
+  expect(html).toContain('Alen&nbsp;Joses&nbsp;R');
   expect(text).toContain('https://alenjoses.com/blog/my-post/');
   expect(text).toContain('{{{RESEND_UNSUBSCRIBE_URL}}}');
 });

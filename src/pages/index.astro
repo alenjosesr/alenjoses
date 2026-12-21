@@ -50,7 +50,7 @@ const headline = 'Agentic AI, shipped to production.'.split(' ');
       <h1 data-split data-build="head">{headline.map((w, i) => <span class="w" style={`--i:${i}`}>{w} </span>)}</h1>
       <p class="lede" data-build="lede">I build agent platforms, MCP registries, evaluation harnesses and guardrails, and I care about the part after the demo: making agents reliable in production. Now at Red Hat AI Factory, previously at Comcast.</p>
     </div>
-    {newest && <div class="featured-slot" data-build="panel"><FeaturedPost post={newest} /><Subscribe variant="strip" /></div>}
+    {newest && <div class="featured-slot" data-build="panel"><FeaturedPost post={newest} /><Subscribe variant="strip" rss={false} /></div>}
     <div class="term-slot" data-build="panel"><Terminal /></div>
     <div class="trace-slot"><AgentTrace /></div>
   </section>

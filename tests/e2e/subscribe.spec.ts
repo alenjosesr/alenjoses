@@ -80,6 +80,7 @@ test.describe('finding the newsletter', () => {
   test('home page has a signup strip under the featured article', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.featured-slot form[data-subscribe]')).toBeVisible();
+    await expect(page.locator('.featured-slot a[href="/rss.xml"]')).toHaveCount(0);
   });
 
   test('home terminal greeting mentions subscribe', async ({ page }) => {

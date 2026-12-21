@@ -24,7 +24,7 @@ export function buildArticleEmail({ slug, title, description, tags, minutes }) {
 <a href="${url}" style="display:inline-block;background:${MAIL.accent};color:#ffffff;padding:11px 18px;font-size:14px;font-weight:500;text-decoration:none;">Read it &rarr;</a>
 <p style="margin:18px 0 0;font-size:12px;color:${MAIL.small};">${escape(meta)}</p>
 </td></tr>
-<tr><td style="padding:14px 20px;border-top:1px dashed ${MAIL.rule};font-size:11px;line-height:1.6;color:${MAIL.small};">You get this because you subscribed at alenjoses.com. <a href="${UNSUBSCRIBE}" style="color:${MAIL.small};">Unsubscribe</a> &middot; Alen Joses R</td></tr>
+<tr><td style="padding:14px 20px;border-top:1px dashed ${MAIL.rule};font-size:11px;line-height:1.6;color:${MAIL.small};">You get this because you subscribed at alenjoses.com. <a href="${UNSUBSCRIBE}" style="color:${MAIL.small};">Unsubscribe</a> &middot; Alen&nbsp;Joses&nbsp;R</td></tr>
 </table></td></tr></table></body></html>`;
   const text = `${title}\n\n${description}\n\nRead it: ${url}\n\n${meta}\n\n--\nYou get this because you subscribed at alenjoses.com.\nUnsubscribe: ${UNSUBSCRIBE}\nAlen Joses R`;
   return { subject: title, html, text };

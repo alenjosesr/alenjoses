@@ -1,7 +1,7 @@
 ---
 // Newsletter signup. Posts to /api/subscribe; the reader then confirms from their inbox.
-interface Props { variant?: 'box' | 'strip' | 'page' }
-const { variant = 'box' } = Astro.props;
+interface Props { variant?: 'box' | 'strip' | 'page'; rss?: boolean }
+const { variant = 'box', rss = true } = Astro.props;
 const full = variant !== 'strip';
 ---
 <section id={variant === 'box' ? 'subscribe' : undefined} class:list={['sub', `sub-${variant}`]}>
@@ -14,7 +14,7 @@ const full = variant !== 'strip';
     <label class="field"><span class="visually-hidden">Email</span><input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
     <span class="visually-hidden" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off" /></span>
     <button class="btn" type="submit">subscribe<span aria-hidden="true"> →</span></button>
-    {!full && <a class="rss muted" href="/rss.xml">rss</a>}
+    {!full && rss && <a class="rss muted" href="/rss.xml">rss</a>}
     <p class="msg" data-subscribe-msg role="status" aria-live="polite"></p>
   </form>
   {full && <p class="small faint">free · unsubscribe anytime</p>}
