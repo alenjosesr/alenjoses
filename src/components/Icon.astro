@@ -1,0 +1,8 @@
+---
+// One icon from src/data/brand-icons.ts, sized to the text and hidden from screen readers.
+import { brandIcons, type BrandIcon } from '../data/brand-icons';
+interface Props { name: BrandIcon; size?: number }
+const { name, size = 16 } = Astro.props;
+const { box, d } = brandIcons[name];
+---
+<svg viewBox={box} width={size} height={size} aria-hidden="true" focusable="false"><path fill="currentColor" d={d} /></svg>

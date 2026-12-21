@@ -1,0 +1,47 @@
+---
+// Public projects with their licence and links (GitHub, PyPI, download, article).
+import { projects } from '../data/projects';
+import Icon from './Icon.astro';
+import { getPublishedPosts } from '../lib/blog';
+// An article link shows only once that post is published, so it never points at a missing page.
+const published = new Set((await getPublishedPosts()).map((p) => p.id));
+---
+<ul class="projects">
+  {projects.map((p) => (
+    <li class="card reveal" data-project>
+      <div class="top">
+        <h3><a href={p.links[0].href}>{p.name}</a> <span class="lang faint">{p.language}</span></h3>
+        <span class="lic" class:list={{ open: p.openSource }}>{p.openSource ? `open source · ${p.licence}` : p.licence}</span>
+      </div>
+      <p class="summary">{p.summary}</p>
+      <ul class="links">
+        {p.links.map((l) => (
+          <li><a href={l.href}>
+            {l.icon && <Icon name={l.icon} />}
+            {l.label}
+          </a></li>
+        ))}
+        {p.article && published.has(p.article) && <li><a href={`/blog/${p.article}/`}><Icon name="article" />read the article</a></li>}
+      </ul>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .projects { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 760px) { .projects { grid-template-columns: repeat(3, 1fr); } }
+  .card { display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-3); padding: var(--space-5); background: var(--surface); border: 1px solid var(--rule); transition: border-color 0.2s; }
+  .card:hover { border-color: var(--accent-ink); }
+  .top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+  h3 { font-size: var(--step-1); letter-spacing: -0.015em; }
+  h3 a { color: var(--ink); text-decoration: none; }
+  h3 a:hover { color: var(--accent-ink); }
+  .lic { font: 400 var(--step--1)/1.4 var(--font-mono); color: var(--muted); }
+  .lic.open { color: var(--accent-ink); }
+  .summary { margin: 0; font-family: var(--font-body); font-size: 0.95rem; line-height: 1.6; color: var(--text); }
+  .lang { font: 400 var(--step--1)/1 var(--font-mono); letter-spacing: 0; margin-left: 0.4em; }
+  .links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+  .links a { display: inline-flex; align-items: center; gap: 0.45em; min-height: 2.25rem; padding: 0.3em 0.7em; border: 1px solid var(--rule); color: var(--ink); text-decoration: none; font: 400 var(--step--1)/1.4 var(--font-mono); }
+  .links a:hover { border-color: var(--accent-ink); color: var(--accent-ink); }
+  .links a:focus-visible, h3 a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+</style>
