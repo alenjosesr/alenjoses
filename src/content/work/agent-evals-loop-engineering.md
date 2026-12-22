@@ -7,7 +7,7 @@ period: Jun 2026 – Present
 tags: [evals, mcp, guardrails, agent platforms]
 metrics:
   - { value: 'Trajectories', label: 'evaluated, not just final answers' }
-  - { value: 'Team-wide', label: 'adoption of Loop Engineering' }
+  - { value: '4 controls', label: 'in Loop Engineering: evals, tool governance, tracing, human review' }
 order: 1
 featured: true
 ---
@@ -28,7 +28,7 @@ I researched NVIDIA Skill Spector and brought its approach into the evaluator fr
 
 ## Loop Engineering
 
-Agents run in loops: plan, act, observe, repeat. I wrote **Loop Engineering**, a framework for agent control loops that are safe, observable and repeatable. It covers evaluation, tool governance, traceability and human-in-the-loop controls, and the team adopted it as an engineering focus.
+Agents run in loops: plan, act, observe, repeat. I wrote **Loop Engineering**, a framework for agent control loops that are safe, observable and repeatable. It covers evaluation, tool governance, traceability and human-in-the-loop controls.
 
 ## Lifecycle and integration
 

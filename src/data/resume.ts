@@ -64,7 +64,7 @@ export const resume: Resume = {
         { label: 'Multi-package restoration & lifecycle', text: 'Implemented multi-package restoration and rollback support across versioned agent artifacts, strengthening recovery, compatibility, and lifecycle management across platform packages.' },
         { label: 'Skill lifecycle & security', text: 'Designed skill/subagent versioning for safe rollout and rollback; evaluated security-scanning approaches for MCP-specific vulnerabilities and skill publication.' },
         { label: 'Open-source evaluation integration', text: 'Researched NVIDIA Skill Spector and integrated the approach into the evaluator framework to strengthen repeatable skill quality assessment.' },
-        { label: 'Loop Engineering', text: 'Authored a framework for safe, observable, repeatable agent control loops with evaluation, tool governance, traceability, and human-in-the-loop controls; adopted as a team engineering focus.' },
+        { label: 'Loop Engineering', text: 'Authored a framework for safe, observable, repeatable agent control loops with evaluation, tool governance, traceability, and human-in-the-loop controls.' },
         { label: 'Production engineering', text: 'Developed end-to-end acceptance tests and production troubleshooting workflows for agent/MCP integrations, partnering across platform teams to isolate failures and ship reliable fixes.' },
       ],
     },
