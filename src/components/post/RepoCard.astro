@@ -1,0 +1,41 @@
+---
+// The project's repo, up front in its article: name, licence, install command and links.
+// Data comes from src/data/projects.ts, the same as the home page cards.
+import { projects } from '../../data/projects';
+import Icon from '../Icon.astro';
+// `prompt` is the sign before the install line: $ for a shell, > for a Claude Code command.
+interface Props { name: string; install?: string; prompt?: string }
+const { name, install, prompt = '$' } = Astro.props;
+const p = projects.find((x) => x.name === name)!;
+const [gh, ...rest] = p.links;
+const repo = gh.href.replace('https://github.com/', '');
+---
+<aside class="repo" aria-label={`${p.name} on GitHub`}>
+  <a class="name" href={gh.href}><Icon name="github" size={22} /><span>{repo}</span></a>
+  <p class="meta"><span class="open">{p.openSource ? `open source · ${p.licence}` : p.licence}</span> · {p.language}</p>
+  <p class="summary">{p.summary}</p>
+  {install && <p class="install"><span aria-hidden="true">{prompt}</span> <code>{install}</code></p>}
+  <ul class="links">
+    <li><a class="primary" href={gh.href}><Icon name="github" />Star it on GitHub</a></li>
+    {rest.map((l) => <li><a href={l.href}>{l.icon && <Icon name={l.icon} />}{l.label}</a></li>)}
+  </ul>
+</aside>
+
+<style>
+  .repo { margin: var(--space-6, 2.5rem) 0; padding: var(--space-5); background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); }
+  .name { display: inline-flex; align-items: center; gap: 0.5em; color: var(--ink); text-decoration: none; font: 700 var(--step-1)/1.2 var(--font-display); letter-spacing: -0.01em; }
+  .name:hover { color: var(--accent-ink); }
+  .meta { margin: var(--space-2) 0 0; font: 400 var(--step--1)/1.4 var(--font-mono); color: var(--muted); }
+  .open { color: var(--accent-ink); }
+  .summary { margin: var(--space-3) 0 0; font-size: 0.95rem; line-height: 1.6; color: var(--text); }
+  .install { margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); background: var(--surface-2); font: 400 var(--step--1)/1.5 var(--font-mono); color: var(--muted); }
+  .install code { background: none; padding: 0; color: var(--ink); font: inherit; }
+  .links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+  .links li { margin: 0; }
+  .links li::before { content: none; }
+  .links a { display: inline-flex; align-items: center; gap: 0.45em; min-height: 2.25rem; padding: 0.3em 0.8em; border: 1px solid var(--rule); color: var(--ink); text-decoration: none; font: 400 var(--step--1)/1.4 var(--font-mono); }
+  .links a:hover { border-color: var(--accent-ink); color: var(--accent-ink); }
+  .links a.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 500; }
+  .links a.primary:hover { filter: brightness(1.08); color: var(--on-accent); }
+  a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+</style>

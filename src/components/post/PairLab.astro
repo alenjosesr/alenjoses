@@ -1,0 +1,106 @@
+---
+// Interactive: pair a phone the way lend does. Scan, compare two words, then y allows and Enter blocks.
+// A stranger on the same Wi-Fi without a fresh code never gets a prompt at all.
+---
+<figure class="pair" data-pair data-state="start">
+  <div class="screens">
+    <div class="term" aria-label="The Mac's terminal">
+      <p class="bar">lend</p>
+      <div class="body">
+        <p data-show="start">Scan this code with your phone.<br /><span class="qr" aria-hidden="true"></span><small>works once, for 5 minutes</small></p>
+        <p data-show="ask">A phone wants to connect.<br />Does it show the words <mark>amber-river</mark>?<br /><br /><span class="keys"><kbd>y</kbd> allow · <kbd>Enter</kbd> block</span></p>
+        <p data-show="allowed"><span class="ok">● iPhone allowed.</span><br />Waiting for its first page…</p>
+        <p data-show="blocked"><span class="no">● Blocked.</span><br />Nothing was shared.</p>
+        <p data-show="stranger">Scan this code with your phone.<br /><span class="qr" aria-hidden="true"></span><small>No prompt. Without a fresh code, nobody can ask.</small></p>
+      </div>
+    </div>
+    <div class="phone" aria-label="The phone's screen">
+      <div class="body">
+        <p data-show="start" class="dim">Camera</p>
+        <p data-show="ask">Lend on <b>your Mac</b><br /><br />Check that your Mac shows<br /><mark class="big">amber-river</mark></p>
+        <p data-show="allowed">Allowed.<br /><br /><small>Paste this in Settings → Wi-Fi → ⓘ → Configure Proxy → Automatic:</small><br /><code>http://your-mac.local:8899/lend.pac</code></p>
+        <p data-show="blocked">This Mac said no.</p>
+        <p data-show="stranger"><small>A stranger on the same Wi-Fi opens an old or made-up link:</small><br /><br />This link doesn't work.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" data-act="scan" data-for="start stranger allowed blocked">scan the code with your phone</button>
+    <button type="button" data-act="stranger" data-for="start allowed blocked">someone else on the Wi-Fi tries</button>
+    <button type="button" class="key" data-act="allow" data-for="ask"><kbd>y</kbd> allow</button>
+    <button type="button" class="key" data-act="block" data-for="ask"><kbd>Enter</kbd> block</button>
+  </div>
+  <p class="answer" role="status" data-answer>Scan the code, then compare the words on both screens.</p>
+  <figcaption>Allowing takes a deliberate y. A tired Enter blocks, and a phone without a fresh code never gets a prompt.</figcaption>
+</figure>
+
+<script>
+  const SAY: Record<string, [string, string]> = {
+    start: ['Scan the code, then compare the words on both screens.', ''],
+    ask: ['Same two words on both screens? Then it\'s your phone. Press y, or try Enter.', ''],
+    allowed: ['Allowed. One address in the Wi-Fi settings and the phone uses the Mac\'s connection.', 'yes'],
+    blocked: ['Enter alone blocks, so a reflex can\'t let a phone in.', 'warn'],
+    stranger: ['The code works once and only for 5 minutes, so other people on the network can\'t even ask.', 'yes'],
+  };
+  const NEXT: Record<string, string> = { scan: 'ask', stranger: 'stranger', allow: 'allowed', block: 'blocked' };
+
+  function set(fig: HTMLElement, state: string) {
+    fig.dataset.state = state;
+    for (const b of fig.querySelectorAll<HTMLButtonElement>('[data-act]')) b.hidden = !b.dataset.for!.split(' ').includes(state);
+    const [text, kind] = SAY[state];
+    const answer = fig.querySelector<HTMLElement>('[data-answer]')!;
+    answer.className = `answer ${kind}`;
+    answer.textContent = text;
+    if (state === 'ask') fig.querySelector<HTMLButtonElement>('[data-act="allow"]')!.focus({ preventScroll: true });
+  }
+
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-pair]')) set(fig, 'start');
+
+  document.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-pair] [data-act]');
+    if (b) set(b.closest<HTMLElement>('[data-pair]')!, NEXT[b.dataset.act!]);
+  });
+  document.addEventListener('keydown', (e) => {
+    const fig = (e.target as Element).closest?.<HTMLElement>('[data-pair]');
+    if (!fig || fig.dataset.state !== 'ask') return;
+    if (e.key === 'y') { e.preventDefault(); set(fig, 'allowed'); }
+    else if (e.key === 'Enter') { e.preventDefault(); set(fig, 'blocked'); }
+  });
+</script>
+
+<style>
+  figure { margin-inline: 0; }
+  .screens { display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--space-4); align-items: stretch; }
+  .term, .phone { border: 1px solid var(--rule); background: var(--surface); font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--text); }
+  .bar { margin: 0; padding: 0.3em var(--space-3); border-bottom: 1px solid var(--rule); color: var(--muted); font-size: 0.78rem; }
+  .body { padding: var(--space-3) var(--space-4); min-height: 11.5em; }
+  .body p { margin: 0; }
+  .phone { border-radius: 22px; border-width: 2px; max-width: 260px; justify-self: center; width: 100%; }
+  .phone .body { text-align: center; padding-top: var(--space-5, 2rem); }
+  [data-show] { display: none; }
+  .pair[data-state='start'] [data-show='start'], .pair[data-state='ask'] [data-show='ask'], .pair[data-state='allowed'] [data-show='allowed'],
+  .pair[data-state='blocked'] [data-show='blocked'], .pair[data-state='stranger'] [data-show='stranger'] { display: block; animation: in 0.25s ease-out; }
+  @keyframes in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent-ink); padding: 0 0.25em; }
+  mark.big { display: inline-block; margin-top: var(--space-2); font: 500 var(--step-1, 1.25rem)/1.4 var(--font-mono); }
+  .qr { display: block; width: 72px; height: 72px; margin: var(--space-2) 0; background:
+    conic-gradient(from 90deg at 30% 30%, var(--ink) 25%, transparent 0) 0 0 / 18px 18px,
+    linear-gradient(var(--surface-2), var(--surface-2)); border: 4px solid var(--ink); opacity: 0.85; }
+  small { color: var(--muted); font-size: 0.78rem; }
+  .dim { color: var(--muted); }
+  .ok { color: var(--accent-ink); }
+  .no { color: var(--warn); }
+  code { font: 400 0.72rem/1.4 var(--font-mono); background: var(--surface-2); padding: 0.2em 0.4em; overflow-wrap: anywhere; color: var(--ink); }
+  kbd { font: 500 0.8rem/1 var(--font-mono); padding: 0.15em 0.4em; border: 1px solid var(--rule); border-bottom-width: 2px; color: var(--ink); background: var(--surface-2); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+  .actions button { padding: 0.55em 1em; border: 1px solid var(--accent); background: none; color: var(--accent-ink); font: 500 var(--step--1)/1.5 var(--font-mono); cursor: pointer; }
+  .actions button[data-act='stranger'], .actions button[data-act='block'] { border-color: var(--rule); color: var(--muted); }
+  .actions button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .actions button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .answer { margin: var(--space-3) 0 0; min-height: 3.4em; padding: var(--space-3) var(--space-4); border-left: 3px solid var(--rule); background: var(--surface-2); color: var(--text); font: 400 var(--step--1)/1.6 var(--font-mono); }
+  .answer.yes { border-color: var(--accent); }
+  .answer.warn { border-color: var(--warn); }
+  figcaption { font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); margin-top: var(--space-3); }
+  @media (max-width: 640px) { .screens { grid-template-columns: 1fr; } }
+</style>

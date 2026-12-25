@@ -1,11 +1,15 @@
 ---
 // A screenshot that opens full size when pressed. Without scripts it is a plain link to the image.
-interface Props { src: string; alt: string; width: number; height: number; caption: string }
-const { src, alt, width, height, caption } = Astro.props;
+// `still` is an optional still image, shown instead of an animated `src` when reduced motion is on.
+interface Props { src: string; alt: string; width: number; height: number; caption: string; still?: string }
+const { src, alt, width, height, caption, still } = Astro.props;
 ---
 <figure class="shot" data-shot>
   <a href={src} target="_blank" rel="noopener" aria-label={`Open the screenshot full size: ${caption}`}>
-    <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+    <picture>
+      {still && <source media="(prefers-reduced-motion: reduce)" srcset={still} />}
+      <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+    </picture>
     <span class="hint" aria-hidden="true">⤢ full size</span>
   </a>
   <figcaption>{caption}</figcaption>

@@ -13,12 +13,15 @@ import VerdictGrid from '../../components/post/VerdictGrid.astro';
 import WeakenedTests from '../../components/post/WeakenedTests.astro';
 import Prompt from '../../components/post/Prompt.astro';
 import Shot from '../../components/post/Shot.astro';
+import RepoCard from '../../components/post/RepoCard.astro';
 
 An agent tells you "fixed it, all tests pass". The tests do pass. The question is whether they test the fix.
 
 There is a cheap way to find out: run the new tests on the code from before the change. If they pass there too, they would have passed without the fix, so they prove nothing about it.
 
 I built [falsifiable](https://github.com/alenjosesr/falsifiable) because I want to be sure a change works. I don't want to make change after change without knowing which of them actually work. It runs that check for you, at the end of every turn in Claude Code, from the command line, and in CI. It's free and open source under the Apache-2.0 license, with no runtime dependencies.
+
+<RepoCard name="falsifiable" prompt=">" install="/plugin install falsifiable --marketplace alenjosesr/falsifiable" />
 
 ## Green is not the same as tested
 
@@ -127,3 +130,5 @@ A test that fails on the old code proves the change does something the test chec
 It's early. On a first [evaluation](https://github.com/alenjosesr/falsifiable/tree/main/eval) with three real merged bug fixes from open-source projects, two came back **proven**, and one **couldn't check**, because the old code hangs and hit the time limit. Three is far too few to claim a rate, so treat it as a first look.
 
 Pick one repository where an agent works with you, install it, and run `/falsifiable trust`. The next time the agent says "all tests pass", you'll know whether any of them could have failed. The code, the design record and the full comparison are on [GitHub](https://github.com/alenjosesr/falsifiable). It's open source, so issues, ideas and pull requests are welcome.
+
+<RepoCard name="falsifiable" prompt=">" install="/plugin install falsifiable --marketplace alenjosesr/falsifiable" />

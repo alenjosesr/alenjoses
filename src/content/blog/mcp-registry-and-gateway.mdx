@@ -14,6 +14,7 @@ import PickApp from '../../components/post/PickApp.astro';
 import TwoTokens from '../../components/post/TwoTokens.astro';
 import TwoRoutes from '../../components/post/TwoRoutes.astro';
 import HeartbeatTimeline from '../../components/post/HeartbeatTimeline.astro';
+import RepoCard from '../../components/post/RepoCard.astro';
 
 Connecting one AI app to one MCP server is easy. The trouble starts when you have several of both.
 
@@ -189,6 +190,8 @@ It starts to pay off when several teams share servers, when apps need different 
 You may not have to write it all yourself. Look at open source options such as [MCP Gateway & Registry](https://github.com/agentic-community/mcp-gateway-registry) and [ContextForge](https://github.com/IBM/mcp-context-forge) first. The [official MCP Registry](https://modelcontextprotocol.io/registry/about) is only for public servers and its code isn't made for self-hosting, but you can follow its API format for your own.
 
 I've also built an open source one around the ideas in this article: [mcp-gateway](https://github.com/alenjosesr/mcp-gateway). When a tool changes, it stays hidden until a person approves it, and you see exactly which words changed. It's still early, but you can [run the demo on your laptop](https://alenjosesr.github.io/mcp-gateway/get-started/demo/) in about five minutes.
+
+<RepoCard name="mcp-gateway" />
 
 ## Start with a list
 
