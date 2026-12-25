@@ -1,0 +1,26 @@
+---
+// Real screenshots of a phone page, side by side in a simple phone frame. Stacks on narrow screens.
+interface Props { shots: { src: string; alt: string; label: string }[]; caption: string; width: number; height: number }
+const { shots, caption, width, height } = Astro.props;
+---
+<figure class="phones">
+  <div class="row">
+    {shots.map((s) => (
+      <div class="one">
+        <div class="frame"><img src={s.src} alt={s.alt} width={width} height={height} loading="lazy" decoding="async" /></div>
+        <p class="label">{s.label}</p>
+      </div>
+    ))}
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  figure { margin: var(--space-6, 2.5rem) 0; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-5); }
+  .one { width: min(260px, 100%); }
+  .frame { padding: 8px; border: 2px solid var(--rule); border-radius: 36px; background: #000; }
+  .frame img { display: block; width: 100%; height: auto; border-radius: 28px; }
+  .label { margin: var(--space-2) 0 0; text-align: center; font: 400 var(--step--1)/1.5 var(--font-mono); color: var(--muted); }
+  figcaption { margin-top: var(--space-3); text-align: center; font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); }
+</style>

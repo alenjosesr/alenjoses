@@ -4,7 +4,7 @@ description: "lend shares your Mac's connection, VPN included, with your phone: 
 pubDate: 2026-12-25
 tags: [open-source, networking, tools]
 heroImage: '/blog/phone-on-your-macs-vpn.png'
-heroAlt: 'An iPhone and a Mac both showing the words amber-river, joined by a line that runs from the phone through the Mac to a VPN.'
+heroAlt: "An iPhone showing lend's page with the words amber-river, joined over Wi-Fi to a Mac running lend that asks about the same words, and on to the VPN. No app on the phone."
 ogImage: '/blog/phone-on-your-macs-vpn-preview.png'
 ---
 import LendPath from '../../components/post/LendPath.astro';
@@ -13,6 +13,7 @@ import RefuseLab from '../../components/post/RefuseLab.astro';
 import Prompt from '../../components/post/Prompt.astro';
 import Shot from '../../components/post/Shot.astro';
 import RepoCard from '../../components/post/RepoCard.astro';
+import PhoneScreens from '../../components/post/PhoneScreens.astro';
 
 My Mac was on a VPN. My phone wasn't, so sites that only open through that VPN wouldn't load on the phone.
 
@@ -61,6 +62,11 @@ Anyone on the same Wi-Fi can see the Mac. So lend asks you about every phone, an
 <PairLab />
 
 The code holds a link that works once, for 5 minutes. Without it there's no prompt, so other people on the network can't fill your screen with requests. The two words prove that the phone asking is the one in your hand.
+
+<PhoneScreens width={780} height={1688} caption="lend's real phone page, before and after you allow the phone." shots={[
+  { src: '/blog/phone-on-your-macs-vpn/phone-waiting.png', label: 'after you scan', alt: "lend's page on an iPhone: Allow this phone on your computer. Check that your computer shows the same two words, then choose Allow there. The words amber-river, and Waiting for your computer." },
+  { src: '/blog/phone-on-your-macs-vpn/phone-allowed.png', label: 'after you allow it', alt: "lend's page on an iPhone: One setting left on this phone. The address to copy, a Copy address button, four steps for the iPhone's Wi-Fi settings, a Check my phone button, and the result: This phone is using your Mac." },
+]} />
 
 ## A proxy that says no doesn't stop anything
 
