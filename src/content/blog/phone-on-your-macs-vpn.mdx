@@ -1,0 +1,110 @@
+---
+title: "Your phone can use your Mac's VPN"
+description: "lend shares your Mac's connection, VPN included, with your phone: scan a code, check two words, change one Wi-Fi setting."
+pubDate: 2026-12-25
+tags: [open-source, networking, tools]
+heroImage: '/blog/phone-on-your-macs-vpn.png'
+heroAlt: "An iPhone showing lend's page with the words amber-river, joined over Wi-Fi to a Mac running lend that asks about the same words, and on to the VPN. No app on the phone."
+ogImage: '/blog/phone-on-your-macs-vpn-preview.png'
+---
+import LendPath from '../../components/post/LendPath.astro';
+import PairLab from '../../components/post/PairLab.astro';
+import RefuseLab from '../../components/post/RefuseLab.astro';
+import Prompt from '../../components/post/Prompt.astro';
+import Shot from '../../components/post/Shot.astro';
+import RepoCard from '../../components/post/RepoCard.astro';
+import PhoneScreens from '../../components/post/PhoneScreens.astro';
+
+My Mac was on a VPN. My phone wasn't, so sites that only open through that VPN wouldn't load on the phone.
+
+So I built [lend](https://github.com/alenjosesr/lend). You run one command on the Mac, scan a code with the phone, check that both screens show the same two words, and paste one address into the phone's Wi-Fi settings. After that, sites that need the VPN open on the phone too. There's no VPN app and no certificate to install on the phone.
+
+It's an experiment: free, open source under Apache-2.0, for macOS, and tested on one iPhone so far.
+
+<RepoCard name="lend" install="uv tool install lend" />
+
+## Try it in 30 seconds
+
+You need a Mac and [uv](https://docs.astral.sh/uv/). This opens lend's screen with sample data and shares nothing:
+
+<Prompt>
+
+```bash
+uvx lend --demo
+```
+
+</Prompt>
+
+<Shot src="/blog/phone-on-your-macs-vpn/demo.gif" still="/blog/phone-on-your-macs-vpn/on-dark.png" width={994} height={685} alt="lend running in a terminal. A code appears to scan. A phone asks to connect, and both screens show the words amber-river. Once it is allowed, a line from This Mac through the VPN to the iPhone moves with the traffic, and recent sites appear, each marked VPN or Wi-Fi." caption="The demo: scan, compare two words, allow, and the phone uses the Mac's VPN. Sample data, nothing shared." />
+
+## Why not a hotspot, or a proxy by hand
+
+The Mac's Internet Sharing turns it into a hotspot, but it can't receive and share over the same Wi-Fi, and it generally doesn't carry the VPN.
+
+A proxy does carry it. A proxy is a program that fetches pages on another device's behalf, so the phone asks the Mac and the Mac connects through its VPN. My first try was tinyproxy by hand: Homebrew, a config file, two IP addresses and two terminal windows. It failed because the wrong phone address was on the allowed list, and the only sign was one line in a log. It also breaks whenever either address changes.
+
+lend is that proxy with the setup, the approval and the labels done for you.
+
+## How a phone gets through
+
+Open a site on the phone and follow it:
+
+<LendPath />
+
+The phone doesn't get a new connection. It gets a setting, a PAC file: a short script at an address on the Mac that tells the phone to send its web traffic there. The Mac then connects the same way it would for its own browser. If the Mac's routing sends a site through the VPN, it goes through the VPN.
+
+Two limits show up in the demo above. Apps that ignore the phone's proxy setting, and most calls and games, still use the phone's own connection. And if the VPN drops, lend can't pause sharing yet, so those sites carry on over the Mac's normal connection.
+
+## Only phones you allow
+
+Anyone on the same Wi-Fi can see the Mac. So lend asks you about every phone, and makes saying yes a deliberate act:
+
+<PairLab />
+
+The code holds a link that works once, for 5 minutes. Without it there's no prompt, so other people on the network can't fill your screen with requests. The two words prove that the phone asking is the one in your hand.
+
+<PhoneScreens width={780} height={1688} caption="lend's real phone page, before and after you allow the phone." shots={[
+  { src: '/blog/phone-on-your-macs-vpn/phone-waiting.png', label: 'after you scan', alt: "lend's page on an iPhone: Allow this phone on your computer. Check that your computer shows the same two words, then choose Allow there. The words amber-river, and Waiting for your computer." },
+  { src: '/blog/phone-on-your-macs-vpn/phone-allowed.png', label: 'after you allow it', alt: "lend's page on an iPhone: One setting left on this phone. The address to copy, a Copy address button, four steps for the iPhone's Wi-Fi settings, a Check my phone button, and the result: This phone is using your Mac." },
+]} />
+
+## A proxy that says no doesn't stop anything
+
+This is the part that surprised me. lend needs a way to turn a request away: a phone that isn't allowed, sharing that's off, or one day a VPN that has dropped. The obvious answer is an error. I tested what Apple's networking actually does with one:
+
+<RefuseLab />
+
+On a Mac, refusing is worse than doing nothing. The request goes straight to the site, around the proxy, in a third of a second. On the iPhone, an error stops the page but looks like a broken tool. Hanging up was unreliable, and only holding a request kept it in every time.
+
+So lend hangs up on a phone it doesn't know. The phone then uses its own connection, which is fine, because nothing private was going through lend for it. Holding is saved for the future VPN guard, where a leak would matter.
+
+<Callout kind="warn" title="When you stop using lend">
+Set the phone's **Configure Proxy** back to **Off** (on Android, **Proxy** to **None**). Until you do, pages may not load on the phone while lend is off or the Mac is asleep. That's the unreliable hang-up from the test above.
+</Callout>
+
+## What lend can see
+
+| Can lend see… | |
+|---|---|
+| what's on secure pages? | **No.** They're encrypted from the phone to the site, and lend installs no certificate |
+| which sites you visit? | Yes, by name. The last 50 are kept in memory and forgotten when it turns off |
+| other devices on your network? | No. Phones can't reach them, or the Mac itself, through lend |
+
+If the VPN isn't yours, check that you're allowed to share it first. A phone you allow can reach what the VPN reaches.
+
+## What it can't do yet
+
+- **Pause when the VPN drops.** The phone's traffic carries on over the Mac's normal connection.
+- **Turn off cleanly.** The phone needs its proxy setting turned off as well.
+- **Cover everything.** Apps that ignore the proxy setting use the phone's own connection.
+- **Android.** The steps are in the docs, but I haven't tested it.
+
+Next on the [roadmap](https://alenjosesr.github.io/lend/project/roadmap/): pausing when the VPN drops, choosing which sites use the Mac, a browser page, Homebrew, Linux and Windows.
+
+## Try it on your phone
+
+Install it with `uv tool install lend` (or `pipx install lend`), run `lend`, and press <kbd>a</kbd> to add a phone. The [docs](https://alenjosesr.github.io/lend/) have the steps for iPhone and Android.
+
+If you have an Android phone, I'd like to know whether it works. [Open an issue](https://github.com/alenjosesr/lend/issues) and tell me which phone, and what happened.
+
+<RepoCard name="lend" install="uv tool install lend" />

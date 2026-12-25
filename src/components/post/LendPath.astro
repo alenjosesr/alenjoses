@@ -1,0 +1,116 @@
+---
+// Interactive: pick a site on the phone and watch which way it goes. Lend doesn't choose the way:
+// the Mac's own routing does, and Lend labels it. Apps that ignore the proxy never reach the Mac.
+import Choice from './Choice.astro';
+const sites = [
+  { id: 'git', text: 'git.example.com', note: 'only the VPN reaches it' },
+  { id: 'wiki', text: 'wikipedia.org', note: 'a public site' },
+  { id: 'app', text: 'an app that ignores the proxy', note: 'most calls and games too' },
+];
+---
+<figure class="path" data-path>
+  <Choice name="lend-path-vpn" label="Is the Mac's VPN on" options={[{ value: 'on', text: 'VPN on' }, { value: 'drop', text: 'VPN dropped' }]} />
+  <div class="sites" role="group" aria-label="Open a site on the phone">
+    {sites.map((s) => (
+      <button type="button" data-site={s.id}><span>{s.text}</span><small>{s.note}</small></button>
+    ))}
+  </div>
+
+  <ol class="track" aria-hidden="true">
+    <li data-node="phone"><b>iPhone</b><small>Wi-Fi proxy: Automatic</small></li>
+    <li data-node="wifi"><b>your Wi-Fi</b><small>same network</small></li>
+    <li data-node="mac"><b>Mac running lend</b><small>connects like its own browser</small></li>
+    <li class="exits">
+      <span data-node="vpn"><b>VPN</b><small>sites behind the VPN</small></span>
+      <span data-node="net"><b>internet</b><small>everything else</small></span>
+    </li>
+  </ol>
+  <p class="own" data-node="own" aria-hidden="true"><b>phone's own connection</b><small>never reaches the Mac</small></p>
+
+  <p class="answer" role="status" data-answer>Tap a site to open it on the phone.</p>
+  <figcaption>Lend doesn't pick the way. The Mac's routing does, exactly as for its own browser, and lend labels each site VPN or Wi-Fi.</figcaption>
+</figure>
+
+<script>
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
+
+  const ROUTES: Record<string, Record<string, { nodes: string[]; text: string; kind: string }>> = {
+    on: {
+      git: { nodes: ['phone', 'wifi', 'mac', 'vpn'], text: 'git.example.com → Mac → VPN. It opens on the phone, and lend marks it VPN.', kind: 'yes' },
+      wiki: { nodes: ['phone', 'wifi', 'mac', 'net'], text: 'wikipedia.org → Mac → its normal connection. Lend marks it Wi-Fi.', kind: 'yes' },
+      app: { nodes: ['phone', 'own'], text: 'This app skips the proxy setting, so it uses the phone\'s own connection. Lend never sees it.', kind: 'warn' },
+    },
+    drop: {
+      git: { nodes: ['phone', 'wifi', 'mac', 'net'], text: 'The VPN dropped, so the Mac sends it over its normal connection, and lend marks it Wi-Fi. Lend can\'t pause sharing when the VPN drops yet.', kind: 'warn' },
+      wiki: { nodes: ['phone', 'wifi', 'mac', 'net'], text: 'wikipedia.org doesn\'t need the VPN, so nothing changes.', kind: 'yes' },
+      app: { nodes: ['phone', 'own'], text: 'Still the phone\'s own connection. Lend never sees it.', kind: 'warn' },
+    },
+  };
+
+  async function go(fig: HTMLElement, site: string) {
+    const run = String(Date.now());
+    fig.dataset.run = run;
+    const vpn = fig.querySelector<HTMLInputElement>('input:checked')!.value;
+    const route = ROUTES[vpn][site];
+    for (const n of fig.querySelectorAll<HTMLElement>('[data-node]')) delete n.dataset.lit;
+    for (const b of fig.querySelectorAll<HTMLElement>('[data-site]')) b.setAttribute('aria-pressed', String(b.dataset.site === site));
+    const answer = fig.querySelector<HTMLElement>('[data-answer]')!;
+    answer.className = 'answer';
+    answer.textContent = 'Opening…';
+    for (const n of route.nodes) {
+      if (fig.dataset.run !== run) return;
+      fig.querySelector<HTMLElement>(`[data-node="${n}"]`)!.dataset.lit = route.kind;
+      await wait(280);
+    }
+    if (fig.dataset.run !== run) return;
+    answer.className = `answer ${route.kind}`;
+    answer.textContent = route.text;
+  }
+
+  document.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-path] [data-site]');
+    if (b) go(b.closest<HTMLElement>('[data-path]')!, b.dataset.site!);
+  });
+  document.addEventListener('change', (e) => {
+    const fig = (e.target as Element).closest<HTMLElement>('[data-path]');
+    const last = fig?.querySelector<HTMLElement>('[data-site][aria-pressed="true"]');
+    if (fig && last) go(fig, last.dataset.site!);
+  });
+</script>
+
+<style>
+  figure { margin-inline: 0; }
+  .sites { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); margin-bottom: var(--space-4); }
+  .sites button { padding: var(--space-2) var(--space-3); border: 1px solid var(--accent); background: none; color: var(--accent-ink); text-align: left; cursor: pointer; font: 500 var(--step--1)/1.4 var(--font-mono); }
+  .sites button small { display: block; color: var(--muted); font-weight: 400; font-size: 0.78rem; }
+  .sites button:hover, .sites button[aria-pressed='true'] { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .sites button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+  .track { display: grid; grid-template-columns: 1fr 1fr 1.2fr 1fr; gap: var(--space-4); margin: 0; padding: 0; list-style: none; position: relative; }
+  .track > li { position: relative; }
+  .track > li:not(.exits)::after { content: ''; position: absolute; top: 50%; right: calc(-1 * var(--space-4)); width: var(--space-4); border-top: 2px dashed var(--rule); }
+  [data-node] { display: block; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule); background: var(--surface); transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; }
+  .track > li[data-node] { height: 100%; box-sizing: border-box; }
+  .exits { display: grid; gap: var(--space-2); }
+  [data-node] b { display: block; font: 500 var(--step--1)/1.4 var(--font-mono); color: var(--ink); }
+  [data-node] small { display: block; font: 400 0.78rem/1.4 var(--font-mono); color: var(--muted); }
+  [data-node][data-lit='yes'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); box-shadow: 0 0 0 1px var(--accent); }
+  [data-node][data-lit='yes'] b { color: var(--accent-ink); }
+  [data-node][data-lit='warn'] { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, var(--surface)); box-shadow: 0 0 0 1px var(--warn); }
+  [data-node][data-lit='warn'] b { color: var(--warn); }
+  .track > li[data-lit]:not(.exits)::after { border-top-style: solid; border-color: var(--accent); }
+  .own { margin: var(--space-3) 0 0; width: max-content; max-width: 100%; border-style: dashed; }
+
+  .answer { margin: var(--space-4) 0 0; min-height: 3.4em; padding: var(--space-3) var(--space-4); border-left: 3px solid var(--rule); background: var(--surface-2); color: var(--text); font: 400 var(--step--1)/1.6 var(--font-mono); }
+  .answer.yes { border-color: var(--accent); }
+  .answer.warn { border-color: var(--warn); }
+  figcaption { font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); margin-top: var(--space-3); }
+
+  @media (max-width: 640px) {
+    .sites { grid-template-columns: 1fr; }
+    .track { grid-template-columns: 1fr; gap: var(--space-3); }
+    .track > li:not(.exits)::after { top: auto; bottom: calc(-1 * var(--space-3)); left: 1.2rem; right: auto; width: 0; height: var(--space-3); border-top: 0; border-left: 2px dashed var(--rule); }
+    .track > li[data-lit]:not(.exits)::after { border-left-style: solid; border-color: var(--accent); }
+    .exits { grid-template-columns: 1fr 1fr; }
+  }
+</style>

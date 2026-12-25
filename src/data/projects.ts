@@ -39,6 +39,19 @@ export const projects: Project[] = [
     article: 'mcp-registry-and-gateway',
   },
   {
+    name: 'lend',
+    summary: "Your Mac's connection, VPN included, on your phone. Scan a code, check two words, change one Wi-Fi setting.",
+    language: 'Python',
+    licence: 'Apache-2.0',
+    openSource: true,
+    links: [
+      { label: 'GitHub', href: 'https://github.com/alenjosesr/lend', icon: 'github' },
+      { label: 'PyPI', href: 'https://pypi.org/project/lend/', icon: 'pypi' },
+      { label: 'Docs', href: 'https://alenjosesr.github.io/lend/', icon: 'docs' },
+    ],
+    article: 'phone-on-your-macs-vpn',
+  },
+  {
     name: 'meme',
     summary: 'Illustrated macOS desktop companions with eye breaks, focus sessions, and multi-display play.',
     language: 'Swift',
