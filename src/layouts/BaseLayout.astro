@@ -21,8 +21,10 @@ export interface Props {
   motion?: boolean;
   /** Keep this page out of search results. */
   noindex?: boolean;
+  /** Header with only the site name and theme button, for pages opened from a phone app. */
+  slimNav?: boolean;
 }
-const { title, description, ogImage, type, publishedTime, motion = true, noindex = false } = Astro.props;
+const { title, description, ogImage, type, publishedTime, motion = true, noindex = false, slimNav = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -58,7 +60,7 @@ const { title, description, ogImage, type, publishedTime, motion = true, noindex
   </head>
   <body data-motion={motion ? 'on' : 'off'}>
     <a class="skip-link" href="#main">Skip to content</a>
-    <Nav />
+    <Nav slim={slimNav} />
     <main id="main">
       <slot />
     </main>
