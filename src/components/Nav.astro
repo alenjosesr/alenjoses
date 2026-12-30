@@ -1,6 +1,8 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
 import { resume } from '../data/resume';
+interface Props { slim?: boolean }
+const { slim = false } = Astro.props;
 const path = Astro.url.pathname;
 const links = [
   { href: '/work/', label: 'work' },
@@ -14,15 +16,15 @@ const isCurrent = (href: string) => path.startsWith(href);
   <div class="wrap inner">
     <a class="host" href="/">alen@alenjoses.com<span class="faint">:~</span><span class="visually-hidden"> home</span></a>
     <span class="status" aria-hidden="true">agents <span class="dot"></span> online</span>
-    <nav aria-label="Primary">
+    {!slim && <nav aria-label="Primary">
       <ul>
         {links.map((l) => (
           <li><a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a></li>
         ))}
       </ul>
-    </nav>
-    <a class="say-hi" href={`mailto:${resume.email}`}>say hi</a>
-    <button class="cmdk-btn" type="button" data-cmdk-open><span class="keys">⌘K</span><span class="visually-hidden"> jump menu</span></button>
+    </nav>}
+    {!slim && <a class="say-hi" href={`mailto:${resume.email}`}>say hi</a>}
+    {!slim && <button class="cmdk-btn" type="button" data-cmdk-open><span class="keys">⌘K</span><span class="visually-hidden"> jump menu</span></button>}
     <ThemeToggle />
   </div>
 </header>

@@ -1,0 +1,192 @@
+---
+// The page behind "link in bio" on Instagram: the latest Reels, each with its code and article.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import Subscribe from '../components/Subscribe.astro';
+import { getPublishedPosts } from '../lib/blog';
+import { projects } from '../data/projects';
+import { reels } from '../data/reels';
+import { resume } from '../data/resume';
+
+const published = new Set((await getPublishedPosts()).map((p) => p.id));
+const cards = reels.map((reel) => {
+  const project = projects.find((p) => p.name === reel.project);
+  if (!project) throw new Error(`reels.ts: no project called "${reel.project}" in projects.ts`);
+  return { ...reel, ...project, article: project.article && published.has(project.article) ? `/blog/${project.article}/` : undefined };
+});
+const [latest, ...older] = cards;
+// Tiles sit two across on phones and three across on wide screens. An Instagram tile fills a gap in the last row.
+const gap = { phone: older.length % 2, wide: (3 - (older.length % 3)) % 3 };
+const social = [
+  { icon: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/alenjosesr/' },
+  { icon: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/@alenjosesr' },
+  { icon: 'github', label: 'GitHub', href: resume.github },
+  { icon: 'linkedin', label: 'LinkedIn', href: resume.linkedin },
+  { icon: 'email', label: 'Email', href: `mailto:${resume.email}` },
+] as const;
+const explore = [
+  { icon: 'article', title: 'Articles', href: '/blog/' },
+  { icon: 'game', title: 'Games', href: '/play/' },
+  { icon: 'work', title: 'Work', href: '/work/' },
+] as const;
+const url = new URL('/links/', Astro.site ?? 'https://alenjoses.com').href;
+---
+<BaseLayout title="Links · Alen Joses R" description="Saw it in a Reel? Get the code and the article for every project in Alen Joses's videos, all in one place." slimNav>
+  <div class="wrap page">
+    <header class="me rise">
+      <img class="avatar" src="/links/avatar.webp" alt="" width="112" height="112" />
+      <div class="who">
+        <h1>Alen Joses</h1>
+        <p class="muted">AI engineer. I build agents that do real work, and explain how.</p>
+      </div>
+      <ul class="social">
+        {social.map((s) => <li><a class="round" href={s.href} rel={s.icon === 'email' ? undefined : 'me'} aria-label={s.label} title={s.label}><Icon name={s.icon} size={20} /></a></li>)}
+        <li><button class="round" type="button" data-share-page={url} aria-label="Share this page" title="Share this page"><Icon name="share" size={18} /></button></li>
+      </ul>
+      <p class="shared accent" data-share-msg role="status" aria-live="polite"></p>
+    </header>
+
+    <div class="content">
+      <section aria-labelledby="reels">
+        <h2 id="reels" class="label rise" style="--i:1"><span class="accent">//</span> saw it in a Reel?</h2>
+        <article id={latest.name} class="card latest rise" style={`--tint:${latest.tint};--i:1`} data-reel>
+          <a class="cover" href={latest.youtube} aria-label={`Watch on YouTube: ${latest.hook}`}>
+            <img src={`/links/${latest.name}-wide.webp`} alt="" width="1000" height="481" fetchpriority="high" />
+            <span class="play"><Icon name="play" />watch</span>
+          </a>
+          <div class="info">
+            <h3>{latest.name}<span class="badge">latest</span></h3>
+            <p>{latest.summary}</p>
+          </div>
+          <div class="go">
+            <a class="btn" href={latest.links[0].href}><Icon name="github" />Get the code<span class="visually-hidden"> for {latest.name}</span></a>
+            {latest.article && <a class="btn btn-quiet" href={latest.article}><Icon name="article" />Read article<span class="visually-hidden"> about {latest.name}</span></a>}
+          </div>
+        </article>
+        <ul class="grid">
+          {older.map((c, i) => (
+            <li id={c.name} class="card tile rise" style={`--tint:${c.tint};--i:${Math.min(i, 6) + 2}`} data-reel>
+              <a class="cover" href={c.youtube} aria-label={`Watch on YouTube: ${c.hook}`}>
+                <img src={`/links/${c.name}-tall.webp`} alt="" width="400" height="481" loading="lazy" />
+                <span class="play"><Icon name="play" size={13} /></span>
+              </a>
+              <h3>{c.name}</h3>
+              <div class="go">
+                <a class="btn btn-quiet" href={c.links[0].href}><Icon name="github" />Code<span class="visually-hidden"> for {c.name}</span></a>
+                {c.article && <a class="btn btn-quiet" href={c.article}><Icon name="article" />Read<span class="visually-hidden"> the article about {c.name}</span></a>}
+              </div>
+            </li>
+          ))}
+          {(gap.phone > 0 || gap.wide > 0) && (
+            <li class:list={['more', { phone: gap.phone > 0, wide: gap.wide > 0 }]} style={`--span:${gap.wide || 1}`}>
+              <a href={social[0].href}><Icon name="instagram" size={30} /><span>More on Instagram</span></a>
+            </li>
+          )}
+        </ul>
+      </section>
+
+      <Subscribe />
+
+      <section aria-labelledby="explore">
+        <h2 id="explore" class="label"><span class="accent">//</span> more from me</h2>
+        <ul class="explore">
+          {explore.map((e) => (
+            <li><a href={e.href}><Icon name={e.icon} size={24} />{e.title}</a></li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  // The phone's own share menu where there is one. Otherwise copy, and if that is blocked too
+  // (some in-app browsers do), show the address so it can be copied by hand.
+  document.addEventListener('click', async (e) => {
+    const btn = (e.target as Element).closest<HTMLButtonElement>('[data-share-page]');
+    if (!btn) return;
+    const url = btn.dataset.sharePage!;
+    const msg = document.querySelector<HTMLElement>('[data-share-msg]')!;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: document.title, url });
+        return;
+      } catch (err) {
+        if ((err as DOMException).name === 'AbortError') return; // closed by the reader
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      msg.textContent = '✓ link copied';
+      setTimeout(() => { msg.textContent = ''; }, 2500);
+    } catch {
+      msg.textContent = url;
+    }
+  });
+</script>
+
+<style>
+  .page { max-width: 34rem; padding-top: var(--space-5); }
+  .page > *, .content > * { min-width: 0; }
+  ul { list-style: none; margin: 0; padding: 0; }
+
+  /* Entrance is CSS only, so nothing stays hidden if a script fails to load. */
+  :global(html.js:not(.reduced)) .rise { animation: rise 0.7s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 80ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+  .me { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); align-items: center; }
+  .avatar { width: 4.5rem; height: 4.5rem; border-radius: 50%; border: 2px solid var(--accent); box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 35%, transparent); }
+  h1 { font-size: 1.75rem; }
+  .who p { margin: var(--space-1) 0 0; font-size: var(--step--1); line-height: 1.5; }
+  .social { grid-column: 1 / -1; display: flex; justify-content: space-between; }
+  .round { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); cursor: pointer; transition: transform 0.25s var(--ease-out), color 0.2s, border-color 0.2s; }
+  .round:hover { color: var(--accent-ink); border-color: var(--accent-ink); transform: translateY(-2px); }
+  .round:focus-visible { border-radius: 50%; }
+  .shared { grid-column: 1 / -1; margin: 0; font-size: var(--step--1); text-align: center; overflow-wrap: anywhere; }
+  .shared:empty { display: none; }
+
+  .label { font: 500 var(--step--1)/1.4 var(--font-mono); letter-spacing: 0; color: var(--muted); margin: var(--space-5) 0 var(--space-3); }
+  .card { background: var(--surface); border: 1px solid var(--rule); scroll-margin-top: 4.5rem; transition: border-color 0.25s, box-shadow 0.25s; }
+  .card:hover, .card:target { border-color: var(--tint); box-shadow: 0 0 32px color-mix(in srgb, var(--tint) 16%, transparent); }
+  .cover { display: block; position: relative; overflow: hidden; background: #0a0c0b; border-bottom: 2px solid var(--tint); }
+  .cover img { width: 100%; transition: transform 0.6s var(--ease-out); }
+  .cover:hover img { transform: scale(1.04); }
+  .cover:focus-visible { outline-offset: -4px; }
+  .play { position: absolute; right: var(--space-2); bottom: var(--space-2); display: inline-flex; align-items: center; gap: 0.5em; padding: 0.55em 0.7em; background: #0a0c0be0; color: #f2f5ec; border: 1px solid #ffffff40; font: 500 var(--step--1)/1 var(--font-mono); }
+  .cover:hover .play { color: #0a0c0b; background: var(--tint); }
+  .info { padding: var(--space-4) var(--space-4) 0; }
+  h3 { display: flex; align-items: center; gap: var(--space-3); font-size: var(--step-1); letter-spacing: -0.015em; }
+  .badge { font: 500 0.6875rem/1 var(--font-mono); letter-spacing: 0; padding: 0.4em 0.6em; color: var(--accent-ink); border: 1px solid var(--accent-ink); }
+  .info p { margin: var(--space-2) 0 0; font: 400 0.875rem/1.5 var(--font-body); color: var(--text); }
+  .go { display: flex; gap: var(--space-3); padding: var(--space-4); }
+  .go .btn { flex: 1; justify-content: center; min-height: 2.75rem; padding-inline: var(--space-1); white-space: nowrap; }
+  .go :global(svg) { flex: none; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
+  .tile { display: flex; flex-direction: column; }
+  .tile h3 { font-size: 1.0625rem; padding: var(--space-3) var(--space-3) 0; margin-bottom: auto; overflow-wrap: anywhere; }
+  .tile .go { gap: var(--space-2); padding: var(--space-3); }
+  .more { display: none; }
+  .more.phone { display: grid; }
+  .more a, .explore a { display: grid; place-content: center; justify-items: center; gap: var(--space-3); text-align: center; text-decoration: none; background: var(--surface); border: 1px solid var(--rule); color: var(--ink); transition: border-color 0.25s, color 0.2s; }
+  .more a { border-style: dashed; padding: var(--space-4); font-size: var(--step--1); min-height: 8rem; }
+  .more a:hover, .explore a:hover { border-color: var(--accent-ink); color: var(--accent-ink); }
+  .more :global(svg), .explore :global(svg) { color: var(--accent-ink); }
+
+  .explore { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+  .explore a { min-height: 6rem; font: 700 1rem/1.2 var(--font-display); }
+
+  @media (min-width: 900px) {
+    .page { max-width: 60rem; display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: var(--space-7); align-items: start; padding-top: var(--space-7); }
+    .me { position: sticky; top: 6.5rem; grid-template-columns: 1fr; }
+    .avatar { width: 7rem; height: 7rem; }
+    h1 { font-size: var(--step-3); }
+    .who p { font-size: var(--step-0); margin-top: var(--space-3); }
+    .social { flex-wrap: wrap; justify-content: start; gap: var(--space-3); max-width: 11rem; }
+    .shared { text-align: left; }
+    .content > section:first-child .label { margin-top: 0; }
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-4); }
+    .more, .more.phone { display: none; }
+    .more.wide { display: grid; grid-column: span var(--span); }
+  }
+</style>
