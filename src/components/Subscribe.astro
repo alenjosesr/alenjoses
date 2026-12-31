@@ -1,8 +1,8 @@
 ---
 // Newsletter signup. Posts to /api/subscribe; the reader then confirms from their inbox.
-interface Props { variant?: 'box' | 'strip' | 'page'; rss?: boolean }
+interface Props { variant?: 'box' | 'strip' | 'page' | 'inline'; rss?: boolean }
 const { variant = 'box', rss = true } = Astro.props;
-const full = variant !== 'strip';
+const full = variant !== 'strip'; // 'inline' goes in the middle of an article, where 'box' already closes the page
 // Each form on a page needs its own id for aria-describedby.
 const msgId = `sub-msg-${Math.random().toString(36).slice(2, 8)}`;
 ---
@@ -10,6 +10,7 @@ const msgId = `sub-msg-${Math.random().toString(36).slice(2, 8)}`;
   {full && <p class="mono faint">$ subscribe --to writing</p>}
   {variant === 'page' && <h1>Get the next article by email</h1>}
   {variant === 'box' && <h2>Get the next article by email</h2>}
+  {variant === 'inline' && <p class="title">Enjoying this? Get the next one by email</p>}
   {full && <p class="muted pitch">One email when I publish. No spam, no tracking. Leave with one click.</p>}
   <form data-subscribe data-state="idle" action="/api/subscribe" method="post">
     {!full && <span class="lead muted">new posts by email</span>}
@@ -79,6 +80,10 @@ const msgId = `sub-msg-${Math.random().toString(36).slice(2, 8)}`;
   .small { font-size: var(--step--1); margin-top: var(--space-3); }
 
   .sub-box { margin-top: var(--space-6); padding: var(--space-5); background: var(--surface); border: 1px solid var(--rule); border-left: 2px solid var(--accent); }
+  .sub-inline { margin-block: var(--space-6); padding: var(--space-5); border: 1px solid var(--accent); background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 14%, var(--surface)), var(--surface) 55%); }
+  .sub-inline .title { margin-block: var(--space-1) var(--space-2); font: 800 var(--step-2)/1.15 var(--font-display); letter-spacing: -0.02em; color: var(--ink); }
+  .sub-inline .pitch { font-size: 1rem; line-height: 1.6; margin-block: 0 var(--space-4); }
+  .sub-inline .small { margin-top: var(--space-3); }
   .sub-page h1 { font-size: clamp(2rem, 4vw + 0.5rem, 3.25rem); max-width: 18ch; }
   .sub-strip form { border-block: 1px solid var(--rule); padding-block: var(--space-3); }
 
