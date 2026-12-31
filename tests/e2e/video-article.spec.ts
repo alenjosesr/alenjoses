@@ -59,6 +59,33 @@ test('the tool picker shows one answer at a time', async ({ page }) => {
   await expect(page.getByText('An AI coding tool that draws with code')).toBeHidden();
 });
 
+test('the plan slider works out videos a week from the official 5x and 10x', async ({ page }) => {
+  await page.goto(URL);
+  const lab = page.locator('[data-plans]');
+  const numbers = lab.locator('.n b');
+  await expect(numbers).toHaveText(['0', '20', '100', '200']);
+  await lab.getByRole('slider').focus();
+  await page.keyboard.press('End');
+  await expect(lab.locator('[data-cost]')).toHaveText('25%');
+  await expect(numbers).toHaveText(['0', '4', '20', '40']);
+});
+
+test('the newsletter form in the middle works, and replaces the one-line nudge', async ({ page }) => {
+  await page.route('**/api/subscribe', (r) => r.fulfill({ json: { ok: true } }));
+  await page.goto(URL);
+  const box = page.locator('.sub-inline');
+  await box.getByLabel('Email').fill('reader@example.com');
+  await box.getByRole('button', { name: 'subscribe' }).click();
+  await expect(box.getByRole('status')).toContainText('check your inbox');
+  await expect(page.locator('.nudge')).toHaveCount(0);
+  await expect(page.locator('#subscribe')).toHaveCount(1);
+});
+
+test('the star button goes to the repo', async ({ page }) => {
+  await page.goto(URL);
+  await expect(page.getByRole('link', { name: 'Star tellframe' })).toHaveAttribute('href', 'https://github.com/alenjosesr/tellframe');
+});
+
 test('the example video loads from this site, with captions', async ({ page }) => {
   await page.goto(URL);
   const video = page.locator('video');

@@ -17,6 +17,9 @@ import PromptBuilder from '../../components/post/PromptBuilder.astro';
 import Prompt from '../../components/post/Prompt.astro';
 import Shot from '../../components/post/Shot.astro';
 import RepoCard from '../../components/post/RepoCard.astro';
+import StarRepo from '../../components/post/StarRepo.astro';
+import PlanCalc from '../../components/post/PlanCalc.astro';
+import Subscribe from '../../components/Subscribe.astro';
 
 Nobody filmed this video, and nobody opened a video editor. Claude wrote it as code, and a laptop turned the code into 20 seconds of picture and sound.
 
@@ -25,6 +28,8 @@ Nobody filmed this video, and nobody opened a video editor. Claude wrote it as c
 I've posted four videos made this way on YouTube and Instagram. The most useful thing I learned is that you shouldn't ask for a video. Ask for a plan, agree on it, and look at the frames before you render.
 
 This article shows how, step by step. You don't need to know how to code. You need an AI tool that can edit files and run commands, such as [Claude Code](https://code.claude.com/docs/en/overview), and some patience for the first try.
+
+<StarRepo name="tellframe">**Tellframe is free and open source.** If this helps you, a star helps other people find it.</StarRepo>
 
 ## A video is 600 pictures
 
@@ -94,6 +99,8 @@ Which scene is the weakest? Tell me why, and suggest something we could show ins
 
 The first topic for this article was "why is the sky blue". It was correct, and everyone has seen it. Changing it at this stage cost one message.
 
+<Subscribe variant="inline" />
+
 ## Step 3: build one scene at a time
 
 Say yes, and Claude writes the scenes. Remotion has a live preview, so you can watch while it works:
@@ -157,11 +164,27 @@ Watch it once on your phone with sound, and once without. Then check the label r
 
 <Callout kind="warn" title="Check the rules on the day you post">These change often. This is what the official pages said on 31 December 2026.</Callout>
 
-## What it costs
+## How many videos can you make on each plan?
 
-- **Your AI tool.** This is the main cost, if you pay for a plan.
+Anthropic doesn't publish a number of videos, or even a number of tokens. It does publish how the plans compare: Max gives you 5 times as much as Pro every week, and Ultra 10 times. So if you know what one video uses, you can work out the rest.
+
+<PlanCalc />
+
+**What the cloud video used.** I added up its tokens at API prices, and compared that with everything else I'd done and the limits shown for my Pro plan. It came to roughly 4% of one 5-hour limit, or 0.6% of a week, with Opus 5.6. That's the plan, the build and the fixes, but the template was already there. Your first video will need more, so the slider starts at 5%.
+
+**Find your own number.** Type `/usage` in Claude Code before you start and again after the render. The difference is what your video used. Start a new session for each video, because a long conversation uses more with every message.
+
+A few things the slider can't show:
+
+- **You can hit the 5-hour limit first** on Pro and Max. Then you wait for the reset and carry on.
+- **The limits are shared.** Chatting with Claude counts towards the same total.
+- **Team plans** cost $25 a month for each person. A standard seat has more usage than Pro, and a premium seat ($125) has 5 times a standard one. **Enterprise** pays for what it uses.
+- **Without a plan**, you can pay per use with an API key. At [API prices](https://platform.claude.com/docs/en/about-claude/pricing), the cloud video would have cost about $2.50.
+
+## What else it costs
+
 - **Remotion** is [free](https://www.remotion.dev/docs/license) for individuals, non-profits and companies with up to 3 employees, also for commercial videos. Bigger companies need a paid licence.
-- **Voice and music** can be free, as above.
+- **Voice and music** can be free, as in step 3.
 
 ## Start from a template
 
