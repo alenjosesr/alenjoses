@@ -29,7 +29,7 @@ const repo = gh.href.replace('https://github.com/', '');
   .open { color: var(--accent-ink); }
   .summary { margin: var(--space-3) 0 0; font-size: 0.95rem; line-height: 1.6; color: var(--text); }
   .install { margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); background: var(--surface-2); font: 400 var(--step--1)/1.5 var(--font-mono); color: var(--muted); }
-  .install code { background: none; padding: 0; color: var(--ink); font: inherit; }
+  .install code { background: none; padding: 0; overflow-wrap: anywhere; color: var(--ink); font: inherit; }
   .links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
   .links li { margin: 0; }
   .links li::before { content: none; }

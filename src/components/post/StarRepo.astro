@@ -1,0 +1,26 @@
+---
+// One line that points at the project's repo and asks for a star. RepoCard is the full version.
+import { projects } from '../../data/projects';
+import Icon from '../Icon.astro';
+interface Props { name: string }
+const { name } = Astro.props;
+const href = projects.find((p) => p.name === name)!.links[0].href;
+---
+<aside aria-label={`Star ${name} on GitHub`}>
+  <svg class="star" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path d="M24 4l6.2 12.6 13.8 2-10 9.8 2.4 13.8L24 35.700l-12.400 6.500L14 28.400 4 18.600l13.800-2z" /></svg>
+  <p><slot /></p>
+  <a href={href}><Icon name="github" />Star {name}</a>
+</aside>
+
+<style>
+  aside { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-4); align-items: center; margin-block: var(--space-6); padding: var(--space-4) var(--space-5); border: 1px solid var(--accent); background: var(--surface); }
+  .star { fill: var(--accent); overflow: visible; transform-origin: center; animation: twinkle 4s ease-in-out infinite; }
+  @keyframes twinkle { 0%, 70%, 100% { transform: none; } 80% { transform: rotate(-14deg) scale(1.12); } 90% { transform: rotate(8deg); } }
+  p { margin: 0; font-size: 0.98rem; line-height: 1.55; color: var(--text); }
+  p :global(strong) { color: var(--ink); }
+  a { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 2.75rem; padding: 0.4em 1em; background: var(--accent); color: var(--on-accent); font: 500 var(--step--1)/1.4 var(--font-mono); text-decoration: none; white-space: nowrap; }
+  a:hover { filter: brightness(1.08); }
+  a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .star { animation: none; } }
+  @media (max-width: 560px) { aside { grid-template-columns: auto 1fr; padding: var(--space-4); } a { grid-column: 1 / -1; } }
+</style>

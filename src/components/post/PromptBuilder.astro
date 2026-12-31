@@ -1,0 +1,74 @@
+---
+// Interactive: fill in a few choices and copy a first prompt. Without scripts it's a normal prompt to copy by hand.
+const start = { topic: 'why cats purr', who: 'curious people, not experts', length: '20', mood: 'calm', voice: 'yes' };
+const text = (v: typeof start) => `Make a ${v.length}-second vertical video about ${v.topic}. It's for ${v.who}.
+
+Don't build anything yet. First:
+1. Tell me the one thing people should remember.
+2. List the facts you want to use, each with a link to where you read it. If you can't find a source, leave the fact out.
+3. Show me a storyboard: what we see and hear, second by second. The very first frame has to make someone stop scrolling.
+Then stop and wait for my yes.
+
+After that, build one scene at a time. ${v.mood[0].toUpperCase() + v.mood.slice(1)} music. ${v.voice === 'yes' ? "Add a voice that says what the screen doesn't already say." : 'No voice, so the words on screen must tell the whole story.'}
+Before you render, save frames as pictures and look at them yourself. Fix anything cut off, covered or hard to read on a phone. Then show me the frames.`;
+---
+<div class="builder" data-builder>
+  <form autocomplete="off">
+    <label class="wide">What is it about?<input name="topic" value={start.topic} maxlength="120" /></label>
+    <label class="wide">Who is it for?<input name="who" value={start.who} maxlength="120" /></label>
+    <label>Seconds<select name="length"><option>15</option><option selected>20</option><option>30</option></select></label>
+    <label>Music<select name="mood"><option selected>calm</option><option>bright</option><option>tense</option></select></label>
+    <label>Voice<select name="voice"><option selected>yes</option><option>no</option></select></label>
+  </form>
+  <div class="out">
+    <div class="head"><span>your prompt</span><span class="right"><span role="status"></span><button type="button">copy prompt</button></span></div>
+    <pre tabindex="0" aria-label="Your prompt"><code>{text(start)}</code></pre>
+  </div>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-builder]')) {
+    const form = box.querySelector('form')!;
+    const code = box.querySelector('pre code')!;
+    const status = box.querySelector('[role="status"]')!;
+    const original = code.textContent!;
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('input', () => {
+      const v = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      const topic = v.topic.trim() || '[your topic]';
+      const who = v.who.trim() || '[who it’s for]';
+      const lines = original.split('\n');
+      lines[0] = `Make a ${v.length}-second vertical video about ${topic}. It's for ${who}.`;
+      const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+      const at = lines.findIndex((l) => l.startsWith('After that'));
+      const voice = v.voice === 'yes' ? "Add a voice that says what the screen doesn't already say." : 'No voice, so the words on screen must tell the whole story.';
+      lines[at] = `After that, build one scene at a time. ${cap(v.mood)} music. ${voice}`;
+      code.textContent = lines.join('\n');
+    });
+    box.querySelector('button')!.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent!);
+        status.textContent = 'copied';
+      } catch {
+        status.textContent = 'copy failed: select the text instead';
+      }
+      setTimeout(() => { status.textContent = ''; }, 2500);
+    });
+  }
+</script>
+
+<style>
+  .builder { border: 1px solid var(--accent); background: var(--surface); }
+  form { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3) var(--space-4); padding: var(--space-4) var(--space-5) var(--space-5); background: var(--surface-2); }
+  .wide { grid-column: 1 / -1; }
+  label { font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); }
+  input, select { display: block; width: 100%; min-height: 2.75rem; margin-top: var(--space-1); padding: 0.4em 0.7em; border: 1px solid var(--rule); border-radius: 0; background: var(--surface); color: var(--ink); font: 400 1rem/1.4 var(--font-body); }
+  :is(input, select, pre):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-5); border-block: 1px solid var(--rule); font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); }
+  .right { display: flex; align-items: center; gap: var(--space-3); }
+  .right [role='status'] { color: var(--accent-ink); }
+  button { font: inherit; color: var(--on-accent); background: var(--accent); border: 0; padding: 0.2em 0.7em; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .builder pre { margin: 0; border: 0; background: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (max-width: 480px) { form { grid-template-columns: 1fr 1fr; padding-inline: var(--space-4); } .head { padding-inline: var(--space-4); } }
+</style>

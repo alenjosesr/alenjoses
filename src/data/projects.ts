@@ -52,6 +52,18 @@ export const projects: Project[] = [
     article: 'phone-on-your-macs-vpn',
   },
   {
+    name: 'tellframe',
+    summary: 'A studio template for Shorts and Reels: your AI agent plans the video, checks its facts, looks at its own frames and renders it.',
+    language: 'TypeScript',
+    licence: 'Apache-2.0',
+    openSource: true,
+    links: [
+      { label: 'GitHub', href: 'https://github.com/alenjosesr/tellframe', icon: 'github' },
+      { label: 'Docs', href: 'https://alenjosesr.github.io/tellframe/', icon: 'docs' },
+    ],
+    article: 'how-to-make-videos-with-claude',
+  },
+  {
     name: 'meme',
     summary: 'Illustrated macOS desktop companions with eye breaks, focus sessions, and multi-display play.',
     language: 'Swift',

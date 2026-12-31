@@ -1,0 +1,197 @@
+---
+title: 'How to make videos with Claude'
+description: "Claude can make a finished Short with pictures, voice and music. Don't ask it for a video. Ask for a plan, look at the frames, then render."
+pubDate: 2026-12-31
+tags: [claude-code, video, agents, tutorial]
+heroImage: '/blog/how-to-make-videos-with-claude.png'
+heroAlt: 'A strip of frames from a video. One is pulled out in green: on it, a number runs off the edge of a cloud and can’t be read.'
+ogImage: '/blog/how-to-make-videos-with-claude-preview.png'
+newsletter: false
+---
+import CloudVideo from '../../components/post/CloudVideo.astro';
+import FrameLab from '../../components/post/FrameLab.astro';
+import VideoSteps from '../../components/post/VideoSteps.astro';
+import MistakeLab from '../../components/post/MistakeLab.astro';
+import ToolPicker from '../../components/post/ToolPicker.astro';
+import PromptBuilder from '../../components/post/PromptBuilder.astro';
+import Prompt from '../../components/post/Prompt.astro';
+import Shot from '../../components/post/Shot.astro';
+import RepoCard from '../../components/post/RepoCard.astro';
+import StarRepo from '../../components/post/StarRepo.astro';
+import PlanCalc from '../../components/post/PlanCalc.astro';
+import Subscribe from '../../components/Subscribe.astro';
+
+Nobody filmed this video, and nobody opened a video editor. Claude wrote it as code, and a laptop turned the code into 20 seconds of picture and sound.
+
+<CloudVideo />
+
+I've posted four videos made this way on YouTube and Instagram. The most useful thing I learned is that you shouldn't ask for a video. Ask for a plan, agree on it, and look at the frames before you render.
+
+This article shows how, step by step. You don't need to know how to code. You need an AI tool that can edit files and run commands, such as [Claude Code](https://code.claude.com/docs/en/overview), and some patience for the first try.
+
+<StarRepo name="tellframe">**Tellframe is free and open source.** If this helps you, a star helps other people find it.</StarRepo>
+
+## A video is 600 pictures
+
+Claude doesn't create video the way it creates text. It writes a small program that answers one question: what does picture number 45 look like? A free tool called [Remotion](https://www.remotion.dev) asks that question for every picture and joins the answers into a video file.
+
+Try it. Each step on the slider is half a second:
+
+<FrameLab />
+
+This is why the method works so well for explaining things. The words are real words, so they're sharp and spelled right. If a label is too small, you ask for a bigger label, and nothing else changes.
+
+It's also the limit. Everything on screen is drawn, so it will never look like something a camera saw.
+
+## First, is this the right tool?
+
+<ToolPicker />
+
+If your answer was the first one, keep reading.
+
+## The five steps
+
+If you ask for a whole video in one go, Claude has to guess everything at once: the idea, the facts, the look, the timing. You get something that moves, and then you spend a long time asking for changes. Small steps let you correct it while that's still easy.
+
+<VideoSteps />
+
+The next sections go through them with the cloud video as the example.
+
+## Step 1: tell it one thing
+
+A 20-second video has room for one idea. For the cloud video it was: *a cloud is very heavy, but its water is spread so thin that rising air holds it up.*
+
+Say who it's for, too. "For curious people, not experts" changes the words, the speed and what gets left out.
+
+Fill this in and paste it into Claude. It works in any folder, with or without a template:
+
+<PromptBuilder />
+
+The most important line is "stop and wait for my yes". Without it, most tools start building straight away.
+
+## Step 2: fix the plan, not the video
+
+You get back a list of facts and a storyboard. Check the facts first.
+
+For the cloud video, three houses had to weigh less than one cloud, or the whole joke was wrong. The cloud was easy: [USGS](https://www.usgs.gov/water-science-school/science/how-much-does-a-cloud-weigh) works it out as about 500,000 kg of water in a cloud 1 km wide, tall and deep. Houses were harder, because nobody agrees on what a house weighs. The best source was a builder's [worked estimate](https://archive.seattletimes.com/archive/20041219/homehay19/what-does-a-house-weigh-some-mental-heavy-lifting) of about 156,000 kg for a small one with its foundation. So the video says "3 small houses", and not just "3 houses", next to the number.
+
+Then read the storyboard. Here's the start of the real one:
+
+| Seconds | On screen | Sound |
+|---|---|---|
+| 0 to 3 | "This cloud weighs more than 3 houses." A seesaw: a small, happy cloud on the low end, three houses in the air on the other | A small melody, a creak |
+| 3 to 6.5 | The cloud grows until it hits the edges of the screen, and a counter runs up to 500,000 kg | The beat starts |
+| 6.5 to 9.5 | "So why doesn't it fall?" It hangs over a tiny town. One person opens an umbrella | Almost silent |
+
+Read the first row twice. That's the hook, and it decides whether anyone sees the rest. These are good things to say at this point:
+
+<Prompt>
+```text
+The hook is boring. Give me three others: a question, a surprise, and a number.
+```
+</Prompt>
+
+<Prompt>
+```text
+Which scene is the weakest? Tell me why, and suggest something we could show instead of words.
+```
+</Prompt>
+
+The first topic for this article was "why is the sky blue". It was correct, and everyone has seen it. Changing it at this stage cost one message.
+
+<Subscribe variant="inline" />
+
+## Step 3: build one scene at a time
+
+Say yes, and Claude writes the scenes. Remotion has a live preview, so you can watch while it works:
+
+<Shot src="/blog/how-to-make-videos-with-claude/studio.webp" width={2000} height={1253} alt="Remotion Studio in a browser. The first frame of the cloud video is in the middle, with playback buttons below it. At the bottom is a timeline from 0 to 20 seconds, with a bar for each scene, such as 1 Hook and 2 Number." caption="The live preview. Each scene from the storyboard is a bar on the timeline." />
+
+Ask for one scene, look at it, then ask for the next. A mistake in the first scene, such as text that's too small, gets copied into every scene after it.
+
+Two rules save the most trouble:
+
+- **Everything moves by frame number.** Normal web animations look fine in the preview and then break in the finished video, because each picture is drawn on its own.
+- **Keep words away from the edges.** YouTube, Instagram and TikTok put their own buttons and captions on top of your video, mostly at the bottom and on the right.
+
+### Then add the sound
+
+**Music.** Claude can write simple music as code, so there's no licence to buy. It's basic, and enough for 20 seconds. If you use a real song, check that you're allowed to.
+
+**Voice.** The voice in the cloud video is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). It's free and runs on your own computer. [ElevenLabs](https://elevenlabs.io) sounds more expressive, but it's online, and its free plan is [only for non-commercial use, with credit](https://elevenlabs.io/docs/overview/administration/billing).
+
+Most lines come out too long at first. Three of the six lines in the cloud video didn't fit their scenes. Shorten the words, and don't speed up the voice. "Three houses, against one fluffy cloud. The cloud wins." became "One cloud against three houses. Cloud wins."
+
+**Subtitles.** Many people watch without sound, so add them, and make sure the words on screen tell the story alone.
+
+## Step 4: make it look at its own work
+
+This is the step people skip, and the one that makes the biggest difference.
+
+Claude can't see a video by reading its code. But it can save frames as pictures and open them, the same way it can look at a screenshot you send. Ask for a sheet with several frames, so it sees the beginning, middle and end of each scene:
+
+<Shot src="/blog/how-to-make-videos-with-claude/sheet.webp" width={2200} height={1004} alt="A sheet of four frames from the cloud video, each with its frame number and time: a glass box with one drop of water, a smiling drop held up by arrows, and two frames of the last scene, where the cloud floats off the seesaw." caption="A frame sheet, here with another colour theme. The number above each frame tells Claude exactly which moment you mean." />
+
+What does it find? See if you can spot these before it did:
+
+<MistakeLab />
+
+A program can measure some of this. Tellframe, the template I use, checks whether words are cut off, too low, or covered by something. With the second mistake put back on purpose, it says:
+
+```text
+Words to fix (frame first):
+- 560 "look up, and wave" is touched or covered by something
+```
+
+It has nothing to say about the other two. So you need both: a check for what can be measured, and eyes for the rest.
+
+When you see something yourself, use the frame number:
+
+<Prompt>
+```text
+Frame 120: the number runs off the cloud. Fix it, then show me frames 100, 120 and 140 again.
+```
+</Prompt>
+
+## Step 5: render and post
+
+Rendering is one command. The cloud video took about 25 seconds on my MacBook.
+
+Watch it once on your phone with sound, and once without. Then check the label rules, because the apps don't agree:
+
+- **YouTube** wants a label on [realistic content made with AI](https://support.google.com/youtube/answer/14328491). Clearly animated videos don't need it.
+- **Instagram** wants one on Reels with [realistic video or a realistic voice made with AI](https://help.instagram.com/761121959519495). An animated video with an AI voice falls under that, so switch the label on.
+
+<Callout kind="warn" title="Check the rules on the day you post">These change often. This is what the official pages said on 31 December 2026.</Callout>
+
+## How many videos can you make on each plan?
+
+Anthropic doesn't publish a number of videos, or even a number of tokens. It does publish how the plans compare: Max gives you 5 times as much as Pro every week, and Ultra 10 times. So if you know what one video uses, you can work out the rest.
+
+<PlanCalc />
+
+**What the cloud video used.** I added up its tokens at API prices, and compared that with everything else I'd done and the limits shown for my Pro plan. It came to roughly 4% of one 5-hour limit, or 0.6% of a week, with Opus 5.6. That's the plan, the build and the fixes, but the template was already there. Your first video will need more, so the slider starts at 5%.
+
+**Find your own number.** Type `/usage` in Claude Code before you start and again after the render. The difference is what your video used. Start a new session for each video, because a long conversation uses more with every message.
+
+A few things the slider can't show:
+
+- **You can hit the 5-hour limit first** on Pro and Max. Then you wait for the reset and carry on.
+- **The limits are shared.** Chatting with Claude counts towards the same total.
+- **Team plans** cost $25 a month for each person. A standard seat has more usage than Pro, and a premium seat ($125) has 5 times a standard one. **Enterprise** pays for what it uses.
+- **Without a plan**, you can pay per use with an API key. At [API prices](https://platform.claude.com/docs/en/about-claude/pricing), the cloud video would have cost about $2.50.
+
+## What else it costs
+
+- **Remotion** is [free](https://www.remotion.dev/docs/license) for individuals, non-profits and companies with up to 3 employees, also for commercial videos. Bigger companies need a paid licence.
+- **Voice and music** can be free, as in step 3.
+
+## Start from a template
+
+You can do all of this in an empty folder with the prompt above. After a few videos I had the same rules, checks and scene parts in every one, so I put them into a template called Tellframe. The cloud video was made with it, and its code is in there to copy.
+
+<RepoCard name="tellframe" install="git clone https://github.com/alenjosesr/tellframe.git my-videos" />
+
+It has ready-made scenes, three colour themes, music, the free voice, and the checks from step 4. The steps in this article are written down as instructions that Claude Code follows by itself. Codex, Cursor and Antigravity read the same kind of files, but I haven't tested those yet. If you try one, tell me how it went.
+
+Start small. Think of one thing you explained to someone this week, put it into the prompt above, and read the storyboard that comes back. Don't build anything yet. If the first row makes you curious, you have a video.

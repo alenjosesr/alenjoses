@@ -6,12 +6,14 @@ export interface Reel {
   project: string;
   /** The words on the cover. */
   hook: string;
-  youtube: string;
+  /** Leave out until the video is posted: the cover then opens the article, which plays the video. */
+  youtube?: string;
   /** Main colour of the cover, for the card's edge. */
   tint: string;
 }
 
 export const reels: Reel[] = [
+  { project: 'tellframe', hook: 'This cloud weighs more than 3 houses.', tint: '#b6ff4a' },
   { project: 'falsifiable', hook: '“All tests pass.” So what?', youtube: 'https://youtube.com/shorts/NDjnCnCRCSs', tint: '#b6ff4a' },
   { project: 'mcp-gateway', hook: 'One sentence can hijack your AI agent.', youtube: 'https://youtube.com/shorts/qIBDXbMNga0', tint: '#ff6b57' },
   { project: 'lend', hook: 'Your Mac is on the VPN. Your phone isn’t.', youtube: 'https://youtube.com/shorts/fSAmWPUPBAQ', tint: '#5fe0d2' },

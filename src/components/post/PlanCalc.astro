@@ -1,0 +1,69 @@
+---
+// Interactive: how many videos fit in a week on each Claude plan. The reader sets what one video costs,
+// because Anthropic publishes how the plans compare (Max 5x and Ultra 10x Pro per week), not a number of videos.
+const start = 5;
+const plans = [
+  { name: 'Free', price: '$0', times: 0, note: 'Claude Code isn’t included. You can still do steps 1 and 2 in the chat.' },
+  { name: 'Pro', price: '$20 a month', times: 1, note: 'Enough to learn, and to post regularly.' },
+  { name: 'Max', price: '$100 a month', times: 5, note: '5 times Pro, every 5 hours and every week.' },
+  { name: 'Ultra', price: '$200 a month', times: 10, note: '10 times Pro every week, and no 5-hour limit for verified accounts.' },
+];
+const count = (times: number) => Math.floor((100 * times) / start);
+---
+<figure data-plans>
+  <label for="video-cost">If one video uses <b data-cost>{start}%</b> of a Pro week</label>
+  <input id="video-cost" type="range" min="1" max="25" step="1" value={start} autocomplete="off" aria-valuetext={`${start}% of a Pro week`} />
+  <p class="ends" aria-hidden="true"><span>1%: short, few changes</span><span>25%: many changes</span></p>
+  <ul>
+    {plans.map((p) => (
+      <li class:list={{ none: !p.times }}>
+        <p class="plan"><b>{p.name}</b><span>{p.price}</span></p>
+        <p class="n"><b data-times={p.times || undefined}>{count(p.times)}</b><span>videos a week</span></p>
+        <p class="note">{p.note}</p>
+      </li>
+    ))}
+  </ul>
+  <figcaption>An estimate, not a promise. Prices in US dollars, billed monthly, before tax. <a href="https://claude.com/pricing">Claude’s pricing page</a>, 31 December 2026.</figcaption>
+</figure>
+
+<script>
+  for (const figure of document.querySelectorAll<HTMLElement>('[data-plans]')) {
+    const slider = figure.querySelector<HTMLInputElement>('input')!;
+    slider.addEventListener('input', () => {
+      const cost = Number(slider.value);
+      figure.querySelector('[data-cost]')!.textContent = `${cost}%`;
+      slider.setAttribute('aria-valuetext', `${cost}% of a Pro week`);
+      for (const n of figure.querySelectorAll<HTMLElement>('[data-times]')) n.textContent = String(Math.floor((100 * Number(n.dataset.times)) / cost));
+    });
+  }
+</script>
+
+<style>
+  figure { margin-inline: 0; padding: var(--space-5); background: var(--surface); border: 1px solid var(--rule); }
+  p { margin: 0; }
+  label { font: 700 var(--step-1)/1.4 var(--font-display); color: var(--ink); letter-spacing: -0.01em; }
+  label b { display: inline-block; min-width: 2.6em; text-align: center; background: var(--accent); color: var(--on-accent); font-variant-numeric: tabular-nums; }
+  input { display: block; width: 100%; height: 2.5rem; margin: var(--space-2) 0 0; accent-color: var(--accent); cursor: ew-resize; }
+  input:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .ends { display: flex; justify-content: space-between; gap: var(--space-3); font: 400 var(--step--1)/1.5 var(--font-mono); color: var(--muted); }
+  .ends span + span { text-align: right; }
+  ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
+  li { margin: 0; padding: var(--space-4); background: var(--surface-2); border-top: 3px solid var(--accent); }
+  ul li + li { margin: 0; } /* the article adds space between list items */
+  li::before { content: none; }
+  li.none { border-top-color: var(--rule); }
+  .plan b { display: block; font: 700 var(--step-1)/1.3 var(--font-display); color: var(--ink); }
+  .plan span, .n span { font: 400 var(--step--1)/1.5 var(--font-mono); color: var(--muted); }
+  .n { margin-block: var(--space-3); }
+  .n b { display: block; font: 800 var(--step-3)/1 var(--font-display); letter-spacing: -0.03em; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+  .none .n b { color: var(--muted); }
+  .note { font-size: 0.875rem; line-height: 1.5; color: var(--text); }
+  figcaption { margin-top: var(--space-4); font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); }
+  @media (max-width: 640px) {
+    figure { padding: var(--space-4); }
+    ul { grid-template-columns: 1fr; }
+    li { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-4); align-items: center; }
+    .n { margin: 0; text-align: right; }
+    .note { grid-column: 1 / -1; }
+  }
+</style>

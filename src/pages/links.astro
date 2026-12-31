@@ -12,7 +12,10 @@ const published = new Set((await getPublishedPosts()).map((p) => p.id));
 const cards = reels.map((reel) => {
   const project = projects.find((p) => p.name === reel.project);
   if (!project) throw new Error(`reels.ts: no project called "${reel.project}" in projects.ts`);
-  return { ...reel, ...project, article: project.article && published.has(project.article) ? `/blog/${project.article}/` : undefined };
+  const article = project.article && published.has(project.article) ? `/blog/${project.article}/` : undefined;
+  const watch = reel.youtube ?? article;
+  if (!watch) throw new Error(`reels.ts: "${reel.project}" needs a YouTube link or a published article`);
+  return { ...reel, ...project, article, watch, watchLabel: `${reel.youtube ? 'Watch on YouTube' : 'Watch in the article'}: ${reel.hook}` };
 });
 const [latest, ...older] = cards;
 // Tiles sit two across on phones and three across on wide screens. An Instagram tile fills a gap in the last row.
@@ -50,7 +53,7 @@ const url = new URL('/links/', Astro.site ?? 'https://alenjoses.com').href;
       <section aria-labelledby="reels">
         <h2 id="reels" class="label rise" style="--i:1"><span class="accent">//</span> saw it in a Reel?</h2>
         <article id={latest.name} class="card latest rise" style={`--tint:${latest.tint};--i:1`} data-reel>
-          <a class="cover" href={latest.youtube} aria-label={`Watch on YouTube: ${latest.hook}`}>
+          <a class="cover" href={latest.watch} aria-label={latest.watchLabel}>
             <img src={`/links/${latest.name}-wide.webp`} alt="" width="1000" height="481" fetchpriority="high" />
             <span class="play"><Icon name="play" />watch</span>
           </a>
@@ -66,7 +69,7 @@ const url = new URL('/links/', Astro.site ?? 'https://alenjoses.com').href;
         <ul class="grid">
           {older.map((c, i) => (
             <li id={c.name} class="card tile rise" style={`--tint:${c.tint};--i:${Math.min(i, 6) + 2}`} data-reel>
-              <a class="cover" href={c.youtube} aria-label={`Watch on YouTube: ${c.hook}`}>
+              <a class="cover" href={c.watch} aria-label={c.watchLabel}>
                 <img src={`/links/${c.name}-tall.webp`} alt="" width="400" height="481" loading="lazy" />
                 <span class="play"><Icon name="play" size={13} /></span>
               </a>
@@ -153,6 +156,7 @@ const url = new URL('/links/', Astro.site ?? 'https://alenjoses.com').href;
   .cover:hover img { transform: scale(1.04); }
   .cover:focus-visible { outline-offset: -4px; }
   .play { position: absolute; right: var(--space-2); bottom: var(--space-2); display: inline-flex; align-items: center; gap: 0.5em; padding: 0.55em 0.7em; background: #0a0c0be0; color: #f2f5ec; border: 1px solid #ffffff40; font: 500 var(--step--1)/1 var(--font-mono); }
+  .latest .play { top: var(--space-2); bottom: auto; } /* long headlines reach the bottom right corner */
   .cover:hover .play { color: #0a0c0b; background: var(--tint); }
   .info { padding: var(--space-4) var(--space-4) 0; }
   h3 { display: flex; align-items: center; gap: var(--space-3); font-size: var(--step-1); letter-spacing: -0.015em; }

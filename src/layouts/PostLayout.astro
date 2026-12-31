@@ -46,7 +46,7 @@ const url = new URL(`/blog/${post.id}/`, Astro.site ?? 'https://alenjoses.com').
   function nudge() {
     const article = document.querySelector<HTMLElement>('article[data-minutes]');
     const prose = article?.querySelector('.prose');
-    if (!article || !prose || Number(article.dataset.minutes) < 6 || prose.querySelector('.nudge')) return;
+    if (!article || !prose || Number(article.dataset.minutes) < 6 || prose.querySelector('.nudge, form[data-subscribe]')) return;
     const heads = [...prose.querySelectorAll(':scope > h2')];
     if (heads.length < 2) return;
     const middle = prose.getBoundingClientRect().top + prose.scrollHeight / 2;

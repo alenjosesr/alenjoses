@@ -17,7 +17,7 @@ test('every Reel has a cover, the video, the code and the article, and no local 
   for (const [i, reel] of reels.entries()) {
     const card = cards.nth(i);
     await expect(card).toHaveAttribute('id', reel.project);
-    await expect(card.locator('.cover')).toHaveAttribute('href', reel.youtube);
+    await expect(card.locator('.cover')).toHaveAttribute('href', reel.youtube ?? /^\/blog\/.+\/$/);
     await expect(card.getByRole('link', { name: /code for/i })).toHaveAttribute('href', `https://github.com/alenjosesr/${reel.project}`);
     await expect(card.getByRole('link', { name: /article about/i })).toHaveAttribute('href', /^\/blog\/.+\/$/);
     await card.scrollIntoViewIfNeeded();
