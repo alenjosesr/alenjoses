@@ -1,0 +1,112 @@
+---
+// Interactive: three real frames with a mistake in them. Guess what's wrong, then see the fix.
+const dir = '/blog/how-to-make-videos-with-claude';
+const rounds = [
+  {
+    id: 'number', name: 'frame 1', alt: 'A cloud with a face, still growing. The number 338,000 kg is written across its top in dark blue.', fixed: 'The same moment, fixed: the number is smaller and sits fully inside the cloud.',
+    options: ['The cloud isn’t in the middle', 'The number runs off the cloud', 'The headline is cut off'], right: 1,
+    why: 'The first and last letters are dark on a dark background, so you can’t read them. It lasted about a second, while the cloud was growing.', by: 'Found by looking. The automatic check said every word was fine.',
+  },
+  {
+    id: 'end', name: 'frame 2', alt: 'The last scene of a video about the blue sky. A green box with a handle sits right under a line of small text.', fixed: 'The same scene, fixed: there is clear space between the text and the box.',
+    options: ['The green box touches the text', 'The rainbow is cut off', 'The website is missing'], right: 0,
+    why: 'The box covers the bottom of “now you can tell a five-year-old”. It’s only a few pixels, and it looks careless.', by: 'Found by looking. After that, the check learned to measure it.',
+  },
+  {
+    id: 'sunset', name: 'frame 3', alt: 'A sunset scene. Sunlight crosses the air towards an eye on the ground. Under the ground there is a dashed curve and a strip of sky.', fixed: 'The same scene, fixed: the ground reaches the bottom of the picture.',
+    options: ['The sun is the wrong colour', 'The words are too low', 'There is sky under the ground'], right: 2,
+    why: 'The ground was a shape that stopped too early, so the air behind it showed up again below.', by: 'Found by looking. No word was cut off, so a check for words had nothing to say.',
+  },
+];
+---
+<figure data-mistakes>
+  {rounds.map((r, i) => (
+    <section data-round data-right={r.right} hidden={i > 0} aria-label={`Frame ${i + 1} of ${rounds.length}`}>
+      <div class="pic">
+        <img data-before src={`${dir}/${r.id}-before.webp`} alt={r.alt} width="600" height="1067" loading="lazy" decoding="async" />
+        <img data-after src={`${dir}/${r.id}-after.webp`} alt={r.fixed} width="600" height="1067" loading="lazy" decoding="async" hidden />
+        <span class="tag" data-tag>before</span>
+      </div>
+      <div class="side">
+        <p class="q"><span>{i + 1} of {rounds.length}</span>What’s wrong here?</p>
+        <div class="options">
+          {r.options.map((o, k) => <button type="button" data-pick={k}>{o}</button>)}
+        </div>
+        <div role="status" data-result data-why={r.why} data-by={r.by}></div>
+        <div class="next" data-next hidden>
+          <button type="button" data-flip>see the mistake again</button>
+          <button type="button" class="go" data-go>{i + 1 < rounds.length ? 'next frame' : 'start over'}</button>
+        </div>
+      </div>
+    </section>
+  ))}
+  <figcaption>Three real mistakes from the videos in this article. All of them were first found by looking at a frame.</figcaption>
+</figure>
+
+<script>
+  const show = (round: HTMLElement, fixed: boolean) => {
+    round.querySelector<HTMLElement>('[data-before]')!.hidden = fixed;
+    round.querySelector<HTMLElement>('[data-after]')!.hidden = !fixed;
+    round.querySelector<HTMLElement>('[data-tag]')!.textContent = fixed ? 'fixed' : 'before';
+    round.querySelector<HTMLElement>('[data-flip]')!.textContent = fixed ? 'see the mistake again' : 'see the fix';
+  };
+
+  document.addEventListener('click', (e) => {
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-mistakes] button');
+    if (!button) return;
+    const lab = button.closest<HTMLElement>('[data-mistakes]')!;
+    const round = button.closest<HTMLElement>('[data-round]')!;
+    const picks = [...round.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+    const result = round.querySelector<HTMLElement>('[data-result]')!;
+    if (button.dataset.pick) {
+      const right = button.dataset.pick === round.dataset.right;
+      picks.forEach((p) => { p.dataset.state = p.dataset.pick === round.dataset.right ? 'right' : p === button ? 'wrong' : ''; p.setAttribute('aria-disabled', 'true'); });
+      const line = (tag: string, text: string) => Object.assign(document.createElement(tag), { textContent: text });
+      result.replaceChildren(line('b', right ? 'Yes, that’s it.' : 'Not that one. Look for the green answer.'), line('p', result.dataset.why!), line('small', result.dataset.by!));
+      round.querySelector<HTMLElement>('[data-next]')!.hidden = false;
+      show(round, right);
+    } else if ('flip' in button.dataset) {
+      show(round, round.querySelector<HTMLElement>('[data-after]')!.hidden !== false);
+    } else {
+      const rounds = [...lab.querySelectorAll<HTMLElement>('[data-round]')];
+      const next = rounds[(rounds.indexOf(round) + 1) % rounds.length];
+      for (const r of rounds) r.hidden = r !== next;
+      next.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((p) => { delete p.dataset.state; p.removeAttribute('aria-disabled'); });
+      next.querySelector('[data-result]')!.replaceChildren();
+      next.querySelector<HTMLElement>('[data-next]')!.hidden = true;
+      show(next, false);
+      next.querySelector<HTMLButtonElement>('[data-pick]')!.focus({ preventScroll: true });
+    }
+  });
+</script>
+
+<style>
+  figure { margin-inline: 0; }
+  section { display: grid; grid-template-columns: minmax(0, 270px) 1fr; gap: var(--space-5); padding: var(--space-5); background: var(--surface); border: 1px solid var(--rule); }
+  [hidden] { display: none !important; }
+  .pic { position: relative; }
+  .pic img { width: 100%; height: auto; border: 1px solid var(--rule); }
+  .tag { position: absolute; left: 0; top: 0; padding: 0.2em 0.7em; background: var(--ink); color: var(--bg); font: 500 var(--step--1)/1.5 var(--font-mono); }
+  .side { min-width: 0; min-height: 26rem; }
+  .q { margin: 0; font: 700 var(--step-1)/1.3 var(--font-display); color: var(--ink); }
+  .q span { display: block; font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); }
+  .options { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+  button { padding: 0.55em 0.9em; border: 1px solid var(--rule); background: var(--surface-2); color: var(--text); font: 400 var(--step--1)/1.5 var(--font-mono); text-align: left; cursor: pointer; }
+  button:hover { border-color: var(--accent-ink); }
+  button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  button[aria-disabled] { pointer-events: none; }
+  button[data-state='right'] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 500; }
+  button[data-state='wrong'] { border-color: var(--warn); color: var(--warn); }
+  [data-result] { margin-top: var(--space-4); font-size: 0.95rem; line-height: 1.55; }
+  [data-result] :global(b) { color: var(--ink); }
+  [data-result] :global(p) { margin: var(--space-1) 0 var(--space-2); }
+  [data-result] :global(small) { display: block; padding-left: var(--space-3); border-left: 3px solid var(--accent); font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); }
+  .next { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+  .go { border-color: var(--accent); background: none; color: var(--accent-ink); }
+  figcaption { margin-top: var(--space-3); font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); }
+  @media (max-width: 560px) {
+    section { grid-template-columns: 1fr; padding: var(--space-4); }
+    .pic { max-width: 240px; margin-inline: auto; }
+    .side { min-height: 0; }
+  }
+</style>
