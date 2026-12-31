@@ -1,0 +1,64 @@
+---
+// The five steps as a list, with small moving icons. The two steps where the reader decides stand out.
+const steps = [
+  { icon: 'tell', name: 'You tell', what: 'A topic, and who it’s for' },
+  { icon: 'plan', name: 'It plans', what: 'Facts with links, and a storyboard', you: 'You say yes to the plan' },
+  { icon: 'build', name: 'It builds', what: 'One scene at a time, then the sound' },
+  { icon: 'look', name: 'It looks', what: 'At real frames, and fixes what’s wrong', you: 'You say yes to the frames' },
+  { icon: 'play', name: 'It renders', what: 'The video, cover and subtitles' },
+];
+---
+<figure>
+  <ol>
+    {steps.map((s, i) => (
+      <li class:list={[s.icon, { stop: s.you }]}>
+        <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+          {s.icon === 'tell' && <><path d="M6 8h36v24H20l-9 9v-9H6z" /><circle class="d1" cx="16" cy="20" r="2.6" /><circle class="d2" cx="24" cy="20" r="2.6" /><circle class="d3" cx="32" cy="20" r="2.6" /></>}
+          {s.icon === 'plan' && <><path d="M9 5h30v38H9z" /><path class="l1" pathLength="1" d="M16 15h16" /><path class="l2" pathLength="1" d="M16 24h16" /><path class="l3" pathLength="1" d="M16 33h10" /></>}
+          {s.icon === 'build' && <><path class="b1" d="M6 34l18 8 18-8" /><path class="b2" d="M6 25l18 8 18-8" /><path class="b3" d="M24 6L6 15l18 9 18-9z" /></>}
+          {s.icon === 'look' && <><path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24z" /><circle class="eye" cx="24" cy="24" r="5.5" /></>}
+          {s.icon === 'play' && <><circle cx="24" cy="24" r="19" /><circle class="ring" pathLength="1" cx="24" cy="24" r="19" /><path class="tri" d="M20 16l12 8-12 8z" /></>}
+        </svg>
+        <div><b>{i + 1}. {s.name}</b><span>{s.what}</span>{s.you && <strong>{s.you}</strong>}</div>
+      </li>
+    ))}
+  </ol>
+  <figcaption>You decide twice. A storyboard is cheap to change, and a finished video isn’t.</figcaption>
+</figure>
+
+<style>
+  figure { margin-inline: 0; }
+  ol { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border: 1px solid var(--rule); background: var(--surface); }
+  li { display: grid; grid-template-columns: 48px 1fr; gap: var(--space-4); align-items: center; margin: 0; padding: var(--space-4) var(--space-5); border-left: 4px solid transparent; }
+  li + li { margin: 0; border-top: 1px solid var(--rule); }
+  li::before { content: none; }
+  .stop { border-left-color: var(--accent); }
+  div { display: grid; grid-template-columns: 9rem 1fr auto; gap: var(--space-1) var(--space-4); align-items: baseline; }
+  b { font: 700 var(--step-1)/1.3 var(--font-display); color: var(--ink); letter-spacing: -0.01em; }
+  span { font-size: 0.95rem; line-height: 1.5; color: var(--text); }
+  strong { padding: 0.15em 0.6em; background: var(--accent); color: var(--on-accent); font: 500 var(--step--1)/1.5 var(--font-mono); }
+  figcaption { margin-top: var(--space-3); font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); }
+  svg { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  circle.d1, circle.d2, circle.d3, .eye { fill: var(--accent); stroke: none; }
+  .l1, .l2, .l3, .ring { stroke: var(--accent); }
+  .b3, .tri { fill: var(--accent); stroke: var(--accent); }
+  .d1, .d2, .d3 { animation: dot 1.5s infinite; }
+  .d2 { animation-delay: 0.2s; }
+  .d3 { animation-delay: 0.4s; }
+  @keyframes dot { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-4px); } }
+  .l1, .l2, .l3 { stroke-dasharray: 1; animation: draw 4s infinite; }
+  .l2 { animation-delay: 0.35s; }
+  .l3 { animation-delay: 0.7s; }
+  @keyframes draw { 0% { stroke-dashoffset: 1; } 15%, 100% { stroke-dashoffset: 0; } }
+  .b3 { animation: stack 3s var(--ease-out) infinite; }
+  @keyframes stack { 0% { transform: translateY(-5px); } 25%, 100% { transform: none; } }
+  .eye { animation: scan 3.2s ease-in-out infinite; }
+  @keyframes scan { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+  .ring { stroke-dasharray: 1; transform: rotate(-90deg); transform-origin: 24px 24px; animation: draw 4s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { svg * { animation: none !important; } }
+  @media (max-width: 640px) {
+    li { padding: var(--space-4); align-items: start; }
+    div { grid-template-columns: 1fr; }
+    strong { justify-self: start; margin-top: var(--space-1); }
+  }
+</style>
