@@ -1,0 +1,70 @@
+---
+// Interactive: drag through the example video, one beat (15 frames) at a time, next to the storyboard
+// row each frame came from. The pictures are one sheet of 8 by 5 frames.
+const scenes = [
+  { from: 0, name: 'The hook', plan: 'A small, happy cloud sits on the low end of a seesaw. Three houses hang in the air on the other.' },
+  { from: 90, name: 'The number', plan: 'The cloud grows until it hits the edges, and a counter runs up to 500,000 kg.' },
+  { from: 195, name: 'The question', plan: '“So why doesn’t it fall?” It hangs over a tiny town. One person opens an umbrella.' },
+  { from: 285, name: 'Zoom in', plan: 'One box of cloud, 1 metre on each side: only half a gram of water.' },
+  { from: 390, name: 'Held up', plan: 'Tiny drops sink slowly. Rising air pushes them back up.' },
+  { from: 495, name: 'The end', plan: '“Heavy. Just spread really thin.” The cloud floats off, and the houses land with a bump.' },
+];
+---
+<figure data-frames data-scenes={JSON.stringify(scenes)}>
+  <div class="film" aria-hidden="true" data-film></div>
+  <div class="side">
+    <p class="count"><b data-frame>frame 0</b><span data-time>0.0 s</span></p>
+    <label for="frame-slider">Drag to move through the video</label>
+    <input id="frame-slider" type="range" min="0" max="585" step="15" value="0" autocomplete="off" aria-valuetext="frame 0, 0.0 seconds, the hook" />
+    <div class="marks" aria-hidden="true">{scenes.map((s, i) => <i style={`flex:${(scenes[i + 1]?.from ?? 600) - s.from}`} class:list={{ on: i === 0 }}></i>)}</div>
+    <p class="plan"><span>from the storyboard</span><b data-name>{scenes[0].name}</b><em data-plan>{scenes[0].plan}</em></p>
+  </div>
+  <figcaption>600 numbered pictures make 20 seconds. Claude writes the code that turns a number into a picture.</figcaption>
+</figure>
+
+<script>
+  for (const lab of document.querySelectorAll<HTMLElement>('[data-frames]')) {
+    const scenes: { from: number; name: string; plan: string }[] = JSON.parse(lab.dataset.scenes!);
+    const slider = lab.querySelector<HTMLInputElement>('input')!;
+    const $ = (name: string) => lab.querySelector<HTMLElement>(`[data-${name}]`)!;
+    const marks = [...lab.querySelectorAll('.marks i')];
+    slider.addEventListener('input', () => {
+      const frame = Number(slider.value);
+      const i = frame / 15;
+      const at = scenes.findLastIndex((s) => s.from <= frame);
+      const time = (frame / 30).toFixed(1);
+      $('film').style.backgroundPosition = `${((i % 8) / 7) * 100}% ${(Math.floor(i / 8) / 4) * 100}%`;
+      $('frame').textContent = `frame ${frame}`;
+      $('time').textContent = `${time} s`;
+      $('name').textContent = scenes[at].name;
+      $('plan').textContent = scenes[at].plan;
+      slider.setAttribute('aria-valuetext', `frame ${frame}, ${time} seconds, ${scenes[at].name.toLowerCase()}`);
+      marks.forEach((m, k) => m.classList.toggle('on', k === at));
+    });
+  }
+</script>
+
+<style>
+  figure { display: grid; grid-template-columns: minmax(0, 240px) 1fr; gap: var(--space-5); margin-inline: 0; padding: var(--space-5); background: var(--surface); border: 1px solid var(--rule); }
+  .film { aspect-ratio: 9 / 16; border: 1px solid var(--rule); background: #0a0c0b url('/blog/how-to-make-videos-with-claude/frames.webp') 0 0 / 800% 500%; }
+  .side { align-self: center; min-width: 0; }
+  p { margin: 0; }
+  .count { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); font: 400 var(--step--1)/1.4 var(--font-mono); color: var(--muted); }
+  .count b { font: 800 var(--step-2)/1.1 var(--font-display); letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+  label { display: block; margin-top: var(--space-4); font: 400 var(--step--1)/1.5 var(--font-mono); color: var(--muted); }
+  input { display: block; width: 100%; height: 2.25rem; margin: 0; accent-color: var(--accent); cursor: ew-resize; }
+  input:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .marks { display: flex; gap: 3px; }
+  .marks i { height: 5px; background: var(--rule); }
+  .marks i.on { background: var(--accent); }
+  .plan { margin-top: var(--space-5); min-height: 10.5em; font-size: 0.95rem; line-height: 1.55; }
+  .plan span { display: block; font: 400 var(--step--1)/1.5 var(--font-mono); color: var(--muted); }
+  .plan b { display: block; margin-block: var(--space-1); font: 700 var(--step-1)/1.3 var(--font-display); color: var(--ink); }
+  .plan em { font-style: normal; color: var(--text); }
+  figcaption { grid-column: 1 / -1; font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); }
+  @media (max-width: 560px) {
+    figure { grid-template-columns: 1fr; padding: var(--space-4); }
+    .film { width: min(100%, 220px); margin-inline: auto; }
+    .plan { min-height: 9.5em; }
+  }
+</style>
