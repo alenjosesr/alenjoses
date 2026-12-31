@@ -55,7 +55,7 @@ const url = new URL('/links/', Astro.site ?? 'https://alenjoses.com').href;
         <article id={latest.name} class="card latest rise" style={`--tint:${latest.tint};--i:1`} data-reel>
           <a class="cover" href={latest.watch} aria-label={latest.watchLabel}>
             <img src={`/links/${latest.name}-wide.webp`} alt="" width="1000" height="481" fetchpriority="high" />
-            <span class="play"><Icon name="play" />watch</span>
+            <span class="play"><Icon name="play" /></span>
           </a>
           <div class="info">
             <h3>{latest.name}<span class="badge">latest</span></h3>
@@ -156,7 +156,7 @@ const url = new URL('/links/', Astro.site ?? 'https://alenjoses.com').href;
   .cover:hover img { transform: scale(1.04); }
   .cover:focus-visible { outline-offset: -4px; }
   .play { position: absolute; right: var(--space-2); bottom: var(--space-2); display: inline-flex; align-items: center; gap: 0.5em; padding: 0.55em 0.7em; background: #0a0c0be0; color: #f2f5ec; border: 1px solid #ffffff40; font: 500 var(--step--1)/1 var(--font-mono); }
-  .latest .play { top: var(--space-2); bottom: auto; } /* long headlines reach the bottom right corner */
+  .latest .play { top: var(--space-2); bottom: auto; } /* icon only and at the top: headlines run almost to the right edge */
   .cover:hover .play { color: #0a0c0b; background: var(--tint); }
   .info { padding: var(--space-4) var(--space-4) 0; }
   h3 { display: flex; align-items: center; gap: var(--space-3); font-size: var(--step-1); letter-spacing: -0.015em; }
