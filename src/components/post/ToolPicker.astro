@@ -1,0 +1,59 @@
+---
+// Which kind of tool fits the video you want. Radio buttons and CSS only, no script.
+import Choice from './Choice.astro';
+const kinds = [
+  {
+    value: 'explain', text: 'explain an idea', pick: 'An AI coding tool that draws with code',
+    why: 'Words, shapes, charts and characters that move, sharp at any size and easy to change later. This is what the rest of the article is about.',
+    links: [['Tellframe', 'https://github.com/alenjosesr/tellframe'], ['Remotion', 'https://www.remotion.dev/docs/ai/claude-code']],
+    not: 'It won’t look like real life.',
+  },
+  {
+    value: 'footage', text: 'edit my own clips', pick: 'HyperFrames, or a normal video editor',
+    why: 'HyperFrames takes your phone clips, cuts them, and adds captions and music when you ask. It’s open source and works with Claude Code too.',
+    links: [['HyperFrames', 'https://github.com/heygen-com/hyperframes']],
+    not: 'Tellframe can’t cut footage.',
+  },
+  {
+    value: 'real', text: 'show a realistic scene', pick: 'A video model, such as Google’s Veo in Flow',
+    why: 'It creates the pictures themselves from your description. Good for a mood or a short shot.',
+    links: [['Flow', 'https://labs.google/fx/tools/flow/faq']],
+    not: 'Exact words, numbers and small fixes are hard. You ask again and hope. Realistic results also need an AI label.',
+  },
+  {
+    value: 'data', text: 'the same video, new numbers', pick: 'Remotion, with your data as input',
+    why: 'Build the video once, then feed it new numbers every week. The code stays the same, so every version matches.',
+    links: [['Videos with parameters', 'https://www.remotion.dev/docs/parameterized-rendering']],
+    not: 'It takes longer to set up, so it’s only worth it for a series.',
+  },
+];
+---
+<figure>
+  <p class="ask">I want to…</p>
+  <Choice name="video-kind" label="What kind of video do you want to make?" options={kinds.map(({ value, text }) => ({ value, text }))} />
+  {kinds.map((k) => (
+    <div class={`panel ${k.value}`}>
+      <b>{k.pick}</b>
+      <p>{k.why}</p>
+      <p class="not">{k.not}</p>
+      <p class="links">{k.links.map(([name, href]) => <a href={href}>{name}</a>)}</p>
+    </div>
+  ))}
+  <figcaption>“AI video” means very different tools. Pick by what must be exact.</figcaption>
+</figure>
+
+<style>
+  figure { margin-inline: 0; }
+  .ask { margin: 0 0 var(--space-2); font: 700 var(--step-1)/1.3 var(--font-display); color: var(--ink); }
+  .panel { display: none; padding: var(--space-5); background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); min-height: 13rem; }
+  figure:has(:global(input[value='explain']:checked)) .explain,
+  figure:has(:global(input[value='footage']:checked)) .footage,
+  figure:has(:global(input[value='real']:checked)) .real,
+  figure:has(:global(input[value='data']:checked)) .data { display: block; }
+  b { font: 700 var(--step-1)/1.3 var(--font-display); color: var(--ink); }
+  .panel p { margin: var(--space-2) 0 0; font-size: 0.98rem; line-height: 1.6; }
+  .panel .not { padding-left: var(--space-3); border-left: 3px solid var(--warn); }
+  .links { display: flex; flex-wrap: wrap; gap: var(--space-4); font-family: var(--font-mono); }
+  figcaption { margin-top: var(--space-3); font: 400 var(--step--1)/1.6 var(--font-mono); color: var(--muted); }
+  @media (max-width: 560px) { .panel { padding: var(--space-4); min-height: 17rem; } }
+</style>
